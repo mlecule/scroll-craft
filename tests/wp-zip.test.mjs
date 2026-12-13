@@ -63,7 +63,7 @@ test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", 
   for (const e of entries.filter((x) => /\.(php|js|css|json|txt)$/.test(x.name))) assert.ok(!e.data.includes(13), "CRLF in " + e.name);
   // Entries are sorted (reproducible across machines).
   assert.deepEqual(entries.map((e) => e.name), [...entries.map((e) => e.name)].sort());
-  for (const need of ["scroll-craft-wp.php", "uninstall.php", "readme.txt", "blocks/section/block.json", "blocks/section/index.js", "assets/engine/scrollcraft.js", "assets/engine/scrollcraft.scoped.css", "assets/engine/LICENSE-ENGINE-MIT.txt", "assets/frontend.js"]) assert.ok(files.includes(need), "missing " + need);
+  for (const need of ["scroll-craft-wp.php", "uninstall.php", "readme.txt", "blocks/section/block.json", "blocks/section/index.js", "assets/engine/scrollcraft.js", "assets/engine/scrollcraft.scoped.css", "assets/engine/LICENSE-ENGINE-MIT.txt", "assets/frontend.js", "assets/timeline.js", "assets/timeline.css", "assets/elementor-editor.js", "assets/elementor-editor.css", "includes/class-library.php", "includes/class-presets.php", "includes/class-scene-exchange.php", "includes/class-html-export.php"]) assert.ok(files.includes(need), "missing " + need);
   for (const f of files) assert.ok(!/^(tests|vendor|node_modules)\//.test(f) && !/(^|\/)\./.test(f) && !/phpcs|phpstan|composer\./.test(f), "dev file shipped: " + f);
   // Versions agree everywhere.
   assert.equal(JSON.parse(fs.readFileSync(path.join(root, "blocks/section/block.json"), "utf8")).version, version);
@@ -81,6 +81,15 @@ test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", 
   // No outbound requests, no eval, no remote URLs loaded by the shipped runtime code.
   for (const f of files.filter((x) => /\.(php|js)$/.test(x) && !x.startsWith("assets/engine/"))) {
     const src = fs.readFileSync(path.join(root, f), "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
-    assert.ok(!/wp_remote_|curl_init|file_get_contents\(\s*['"]http|\beval\s*\(|new Function|XMLHttpRequest|fetch\(/.test(src), "unexpected network/eval use in " + f);
+    // The one exception: the Elementor editor panel calls this site's own REST API (same origin, cookie + nonce). The test
+    // pins it to exactly one fetch whose URL starts with the localised REST base, so it cannot grow into a remote call.
+    const fetches = src.match(/fetch\(/g) || [];
+    if (f === "assets/elementor-editor.js") {
+      assert.equal(fetches.length, 1, "elementor-editor.js may contain exactly one fetch()");
+      assert.match(src, /fetch\(\s*cfg\.rest \+ path/, "the editor fetch must target the localised REST base only");
+    } else {
+      assert.equal(fetches.length, 0, "unexpected fetch in " + f);
+    }
+    assert.ok(!/wp_remote_|curl_init|file_get_contents\(\s*['"]http|\beval\s*\(|new Function|XMLHttpRequest/.test(src), "unexpected network/eval use in " + f);
   }
 });

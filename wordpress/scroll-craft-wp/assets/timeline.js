@@ -453,6 +453,10 @@
 					state.layers = next.layers.map( normalise );
 					if ( state.selected >= state.layers.length ) { state.selected = Math.max( 0, state.layers.length - 1 ); }
 				}
+				if ( next.device && next.device !== state.device ) {
+					state.device = next.device;
+					Array.prototype.forEach.call( host.querySelectorAll( '.sct__device' ), function ( x ) { x.setAttribute( 'aria-pressed', x.getAttribute( 'data-device' ) === next.device ? 'true' : 'false' ); } );
+				}
 				if ( typeof next.span === 'number' ) { state.span = next.span; ui.len.value = next.span; }
 				if ( typeof next.selected === 'number' ) { state.selected = clamp( next.selected, 0, Math.max( 0, state.layers.length - 1 ) ); }
 				var active = document.activeElement;

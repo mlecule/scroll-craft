@@ -1,0 +1,14 @@
+/* Scroll Craft: Elementor panel (editor only). */
+.sc-el-timeline, .sc-el-library { width: 100%; }
+.sc-el-timeline .sct { --sct-name-w: 150px; }
+.sc-el-stop { margin-top: 8px; }
+.sc-el-note { margin: 8px 0; padding: 6px 10px; border-left: 4px solid #3858e9; background: rgba(56,88,233,.12); }
+.sc-el-library h4 { margin: 14px 0 6px; }
+.sc-el-library textarea, .sc-el-library input[type="text"], .sc-el-library select { width: 100%; margin-bottom: 6px; }
+.sc-el-row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
+.sc-el-presets { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 10px; }
+.sc-el-preset { display: flex; flex-direction: column; gap: 4px; border: 1px solid rgba(128,128,128,.4); border-radius: 4px; padding: 8px; }
+.sc-el-preset__thumb svg { width: 100%; height: auto; display: block; }
+.sc-el-preset__desc, .sc-el-desc { font-size: 11px; opacity: .8; }
+.sc-el-preset__actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.sc-el-preset__actions .elementor-button { padding: 4px 8px; font-size: 11px; }

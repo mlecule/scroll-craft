@@ -23,11 +23,12 @@ final class Elementor_Scene {
 	 * Convert settings.
 	 *
 	 * @param array<string,mixed> $s Widget settings (Elementor's get_settings_for_display()).
-	 * @return array{scene:array<string,mixed>,notes:array<int,string>,spans:array{desktop:float,tablet:float,mobile:float}}
+	 * @return array{scene:array<string,mixed>,notes:array<int,string>,spans:array{desktop:float,tablet:float,mobile:float},map:array<int,int>}
 	 */
 	public static function from_settings( array $s ): array {
 		$notes  = array();
 		$layers = array();
+		$map    = array();
 
 		$raw_layers = isset( $s['layers'] ) && is_array( $s['layers'] ) ? array_values( $s['layers'] ) : array();
 		if ( count( $raw_layers ) > Scene::MAX_LAYERS ) {
@@ -99,6 +100,7 @@ final class Elementor_Scene {
 				}
 			}
 			$layers[] = $layer;
+			$map[]    = $i;
 		}
 
 		$spans = self::spans( $s );
@@ -146,6 +148,7 @@ final class Elementor_Scene {
 			'scene' => $scene,
 			'notes' => $notes,
 			'spans' => $spans,
+			'map'   => $map,
 		);
 	}
 

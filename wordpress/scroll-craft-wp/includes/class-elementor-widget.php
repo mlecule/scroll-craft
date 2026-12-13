@@ -161,9 +161,39 @@ final class Elementor_Widget extends Widget_Base {
 	 */
 	protected function register_controls() {
 		$this->content_controls();
+		$this->timeline_controls();
 		$this->scroll_controls();
 		$this->background_controls();
 		$this->style_controls();
+	}
+
+	/**
+	 * Content tab: the visual timeline and the preset library (editor-only UI controls).
+	 */
+	private function timeline_controls(): void {
+		$this->start_controls_section( 'section_timeline', array( 'label' => __( 'Timeline', 'scroll-craft-wp' ) ) );
+		$this->add_control(
+			'timeline',
+			array(
+				'type'            => 'scroll_craft_timeline',
+				'label_block'     => true,
+				'show_label'      => false,
+				'separator'       => 'none',
+			)
+		);
+		$this->end_controls_section();
+
+		$this->start_controls_section( 'section_library', array( 'label' => __( 'Presets, reuse and export', 'scroll-craft-wp' ) ) );
+		$this->add_control(
+			'library',
+			array(
+				'type'        => 'scroll_craft_library',
+				'label_block' => true,
+				'show_label'  => false,
+				'separator'   => 'none',
+			)
+		);
+		$this->end_controls_section();
 	}
 
 	/**
@@ -207,6 +237,29 @@ final class Elementor_Widget extends Widget_Base {
 				'placeholder' => __( 'Type your text here', 'scroll-craft-wp' ),
 				'dynamic'     => array( 'active' => false ),
 				'ai'          => array( 'active' => false ),
+			)
+		);
+		$r->add_control(
+			'layer_name',
+			array(
+				'label'       => __( 'Name (just for you)', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::TEXT,
+				'placeholder' => __( 'For example: Opening line', 'scroll-craft-wp' ),
+				'description' => __( 'Shown in the timeline and this list. Visitors never see it.', 'scroll-craft-wp' ),
+				'dynamic'     => array( 'active' => false ),
+				'ai'          => array( 'active' => false ),
+			)
+		);
+		$r->add_control(
+			'layer_hidden',
+			array(
+				'label'        => __( 'Hide from the published page', 'scroll-craft-wp' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'default'      => '',
+				'return_value' => 'yes',
+				'label_on'     => __( 'Hidden', 'scroll-craft-wp' ),
+				'label_off'    => __( 'Shown', 'scroll-craft-wp' ),
+				'description'  => __( 'Keeps this piece here so you can bring it back, but visitors do not see it.', 'scroll-craft-wp' ),
 			)
 		);
 		$r->add_control(
@@ -291,7 +344,7 @@ final class Elementor_Widget extends Widget_Base {
 				'label'         => __( 'Text pieces', 'scroll-craft-wp' ),
 				'type'          => Controls_Manager::REPEATER,
 				'fields'        => $r->get_controls(),
-				'title_field'   => '{{{ layer_type == "heading" ? "' . esc_js( __( 'Heading', 'scroll-craft-wp' ) ) . '" : ( layer_type == "button" ? "' . esc_js( __( 'Button', 'scroll-craft-wp' ) ) . '" : "' . esc_js( __( 'Paragraph', 'scroll-craft-wp' ) ) . '" ) }}}: {{{ layer_text }}}',
+				'title_field'   => '{{{ layer_name ? layer_name : ( layer_type == "heading" ? "' . esc_js( __( 'Heading', 'scroll-craft-wp' ) ) . '" : ( layer_type == "button" ? "' . esc_js( __( 'Button', 'scroll-craft-wp' ) ) . '" : "' . esc_js( __( 'Paragraph', 'scroll-craft-wp' ) ) . '" ) ) }}}{{{ layer_hidden == "yes" ? " (' . esc_js( __( 'hidden', 'scroll-craft-wp' ) ) . ')" : "" }}}: {{{ layer_text }}}',
 				'prevent_empty' => false,
 				'default'       => array(
 					array(
@@ -453,8 +506,9 @@ final class Elementor_Widget extends Widget_Base {
 					'type'    => Controls_Manager::COLOR,
 					'default' => $def[1],
 					'alpha'   => false,
-					// The scene needs a plain colour, so global colour variables are not offered here.
-					'global'  => array( 'active' => false ),
+					// Global colours are offered: Elementor resolves the chosen global to its current hex value
+					// before this widget reads the setting, so the scene still gets a plain colour.
+					'global'  => array( 'active' => true ),
 				)
 			);
 		}
@@ -600,6 +654,13 @@ final class Elementor_Widget extends Widget_Base {
 			return;
 		}
 
+		if ( 0 === Renderer::visible_layers( $result['scene'] ) ) {
+			if ( $editor ) {
+				$this->print_notes( array( __( 'Every text piece is hidden, so visitors will see nothing. Show at least one piece.', 'scroll-craft-wp' ) ), true );
+			}
+			return;
+		}
+
 		Assets::enqueue();
 
 		if ( $editor && $notes ) {
@@ -615,11 +676,17 @@ final class Elementor_Widget extends Widget_Base {
 		$spans = $built['spans'];
 		$bp    = self::breakpoints();
 		$live  = isset( $settings['editor_animation'] ) && 'yes' === $settings['editor_animation'];
+		$map   = array();
+		foreach ( $result['scene']['layers'] as $i => $scene_layer ) {
+			if ( empty( $scene_layer['hidden'] ) && isset( $built['map'][ $i ] ) ) {
+				$map[] = (int) $built['map'][ $i ];
+			}
+		}
 
 		$html = Renderer::render(
 			$result['scene'],
 			new Media(),
-			static function ( array $attrs ) use ( $el_id, $spans, $bp, $editor, $live ): string {
+			static function ( array $attrs ) use ( $el_id, $spans, $bp, $editor, $live, $map ): string {
 				$attrs['id']     = $el_id;
 				$attrs['class'] .= ' scroll-craft--elementor';
 				if ( abs( $spans['tablet'] - $spans['desktop'] ) > 0.001 || abs( $spans['mobile'] - $spans['desktop'] ) > 0.001 ) {
@@ -633,6 +700,8 @@ final class Elementor_Widget extends Widget_Base {
 					// In the editor the Elementor handler decides whether to animate.
 					$attrs['data-sc-manual'] = '1';
 					$attrs['data-sc-live']   = $live ? 'yes' : 'no';
+					// Which Elementor list item each shown piece of text came from, so the canvas can edit it in place.
+					$attrs['data-sc-map'] = implode( ',', $map );
 				}
 				$out = '';
 				foreach ( $attrs as $name => $value ) {

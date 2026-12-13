@@ -97,6 +97,16 @@ final class Library_REST {
 				),
 			),
 			array( '/scenes/validate', array( self::post( 'validate' ) ) ),
+			array(
+				'/scenes',
+				array(
+					array(
+						'methods'             => 'GET',
+						'callback'            => array( self::class, 'list_scenes' ),
+						'permission_callback' => array( self::class, 'can_edit' ),
+					),
+				),
+			),
 			array( '/scenes/save', array( self::post( 'save_scene' ) ) ),
 			array( '/scenes/get', array( self::post( 'get_scene' ) ) ),
 			array( '/scenes/import', array( self::post( 'import' ) ) ),
@@ -233,6 +243,33 @@ final class Library_REST {
 				'scene'  => $r['ok'] && null !== $r['scene'] ? Scene::to_input( $r['scene'] ) : null,
 			)
 		);
+	}
+
+	/**
+	 * GET /scenes: the saved scenes the person can edit (id, title, status), newest first.
+	 */
+	public static function list_scenes(): \WP_REST_Response {
+		$posts = get_posts(
+			array(
+				'post_type'        => Scenes::POST_TYPE,
+				'post_status'      => array( 'publish', 'draft', 'private' ),
+				'numberposts'      => 100,
+				'orderby'          => 'date',
+				'order'            => 'DESC',
+				'suppress_filters' => true,
+			)
+		);
+		$out   = array();
+		foreach ( $posts as $post ) {
+			if ( current_user_can( 'edit_post', $post->ID ) ) {
+				$out[] = array(
+					'id'     => $post->ID,
+					'title'  => '' !== $post->post_title ? $post->post_title : '#' . $post->ID,
+					'status' => $post->post_status,
+				);
+			}
+		}
+		return new \WP_REST_Response( array( 'scenes' => $out ) );
 	}
 
 	/**
