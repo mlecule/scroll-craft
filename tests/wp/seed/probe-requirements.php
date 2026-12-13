@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit( 1 );
 }
 $src = file_get_contents( WP_CONTENT_DIR . '/plugins/scroll-craft-wp/scroll-craft-wp.php' );
-if ( ! preg_match( '/function scroll_craft_wp_requirements_error\(\) \{.*?\n\}\n/s', $src, $m ) ) {
+if ( ! preg_match( '/function scroll_craft_wp_requirements_error\(\) \{.*?\r?\n\}\r?\n/s', $src, $m ) ) {
 	echo "PROBE:no-function\n";
 	exit( 0 );
 }

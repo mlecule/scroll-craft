@@ -18,4 +18,6 @@ Key rules (the standard is authoritative if this summary differs):
 
 ## Local lab record (this workstation, no secrets)
 
-- Checked 2026-12-13: LocalWP has sites `Open Minds Psychiatric Services`, `delores-barocco`, `AuthorSuite Testing`. **No `wp-plugin-lab.local` site exists yet**; it still has to be provisioned in LocalWP per the standard, then its path, versions and baseline snapshot recorded here.
+The lab exists: **WordPress Plugin Lab** at `http://wordpress-plugin-lab.local` (note: not `wp-plugin-lab.local`), path `~/Local Sites/wordpress-plugin-lab`, WordPress 7.2, PHP 8.3.17, MySQL 8.4.0. Resting state: theme `ipsum` active; Elementor and Scroll Craft active; Wordfence installed but inactive. Backups are in `~/Local Sites/wordpress-plugin-lab/backups/`.
+
+Full record (versions, backups, tooling workarounds, fixtures, test results, open issues): `docs/WORDPRESS-PLUGIN-LAB.md`. Demo fixtures: `tests/wp/seed/seed-lab-demo.php`. Destructive, clean-install and minimum-version tests run in disposable `wp-env` (see `.github/workflows/wordpress.yml`), never in the shared lab. Do not touch the other LocalWP sites (AuthorSuite Testing, client sites).
