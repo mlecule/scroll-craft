@@ -98,6 +98,7 @@ final class Library_REST {
 			),
 			array( '/scenes/validate', array( self::post( 'validate' ) ) ),
 			array( '/scenes/save', array( self::post( 'save_scene' ) ) ),
+			array( '/scenes/get', array( self::post( 'get_scene' ) ) ),
 			array( '/scenes/import', array( self::post( 'import' ) ) ),
 			array( '/scenes/export', array( self::post( 'export' ) ) ),
 			array( '/scenes/export-html', array( self::post( 'export_html' ) ) ),
@@ -230,6 +231,26 @@ final class Library_REST {
 				'ok'     => $r['ok'],
 				'errors' => $r['errors'],
 				'scene'  => $r['ok'] && null !== $r['scene'] ? Scene::to_input( $r['scene'] ) : null,
+			)
+		);
+	}
+
+	/**
+	 * POST /scenes/get {scene_id}: the scene stored in a saved scene, in compact form (this site's media IDs included).
+	 *
+	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 */
+	public static function get_scene( \WP_REST_Request $request ): \WP_REST_Response {
+		$b = self::body( $request );
+		$r = self::scene_of( array( 'scene_id' => is_int( $b['scene_id'] ?? null ) ? $b['scene_id'] : 0 ) );
+		if ( ! $r['ok'] || null === $r['scene'] ) {
+			return self::errors( $r['errors'], 404 );
+		}
+		return new \WP_REST_Response(
+			array(
+				'ok'    => true,
+				'scene' => Scene::to_input( $r['scene'] ),
+				'name'  => $r['name'],
 			)
 		);
 	}

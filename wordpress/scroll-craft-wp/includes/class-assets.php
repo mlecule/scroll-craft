@@ -21,6 +21,7 @@ final class Assets {
 	public const FRONT_JS   = 'scroll-craft-wp-frontend';
 	public const ENGINE_CSS = 'scroll-craft-wp-engine-style';
 	public const CSS        = 'scroll-craft-wp-style';
+	public const TIMELINE   = 'scroll-craft-wp-timeline';
 
 	/**
 	 * Whether the inline configuration has been attached this request.
@@ -51,6 +52,10 @@ final class Assets {
 		wp_register_script( self::ENGINE_JS, SCROLL_CRAFT_WP_URL . 'assets/engine/scrollcraft.js', array(), self::version( 'assets/engine/scrollcraft.js' ), $script_args );
 		wp_register_script( self::FRONT_JS, SCROLL_CRAFT_WP_URL . 'assets/frontend.js', array( self::ENGINE_JS ), self::version( 'assets/frontend.js' ), $script_args );
 		wp_register_style( self::ENGINE_CSS, SCROLL_CRAFT_WP_URL . 'assets/engine/scrollcraft.scoped.css', array(), self::version( 'assets/engine/scrollcraft.scoped.css' ) );
+		// Editor-only (the visual timeline): registered here so the block and the Elementor panel share one copy.
+		// Nothing enqueues these on the front end.
+		wp_register_script( self::TIMELINE, SCROLL_CRAFT_WP_URL . 'assets/timeline.js', array(), self::version( 'assets/timeline.js' ), array( 'in_footer' => true ) );
+		wp_register_style( self::TIMELINE, SCROLL_CRAFT_WP_URL . 'assets/timeline.css', array(), self::version( 'assets/timeline.css' ) );
 		wp_register_style( self::CSS, SCROLL_CRAFT_WP_URL . 'assets/scroll-craft-wp.css', array( self::ENGINE_CSS ), self::version( 'assets/scroll-craft-wp.css' ) );
 	}
 
