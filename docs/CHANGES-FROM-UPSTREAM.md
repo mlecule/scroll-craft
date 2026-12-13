@@ -79,6 +79,31 @@ Rewritten around a testable `resolveRequest()`; CLI flags unchanged.
 - `tests/engine.test.mjs` (drift, golden CSS, scoper, audit), `tests/engine-browser.test.mjs` (A/B compatibility, theme isolation with a negative control, eight simulated WordPress/Elementor hosts, multi-instance, desktop/tablet/mobile, reduced motion, no-JS, keyboard), `tests/guard.test.mjs` (request guard, device-diag, installed-copy isolation), plus an updated permissions test.
 - New files: `packages/engine/**`, `wordpress/scroll-craft-wp/assets/engine/**` (generated), `tests/fixtures/engine-0.3.1/` (untouched upstream baseline used by the A/B test), `tests/support/**`, `tools/verify-plugin-install.mjs`.
 
+## Phase 2 closeout and Phase 3: WordPress Edition MVP
+
+### HTML Edition: what changes for existing users
+- **No change to the install path** (`plugins/nateherk-design`) or to the classic engine behaviour. `engine/scrollcraft.css` is still byte-identical to upstream 0.3.1. Existing builds keep working; the A/B test against the 0.3.1 file still passes.
+- `scripts/lib/request-guard.mjs`: **redirects are now followed hop by hop and every hop must be approved.** Before, an approved origin could redirect the browser to an unapproved one (Playwright does not re-route redirect hops). Regression tests use two local servers.
+- `scripts/lib/safe-download.mjs`: the temporary file is now opened synchronously. This fixes a rare leftover `.part` file (a flaky test on Node 20), not a change in behaviour.
+- `engine/scrollcraft.js` (classic and scoped): a failed mount now restores visibility instead of leaving content hidden.
+
+### Engine and scoped CSS
+- Scoped mode hides content only after the engine has mounted (`.sc-root.sc-ready`). This replaces the `@media (scripting: none)` fallback from Phase 2 and also covers script-load and init failures. Classic CSS is unchanged.
+- `scope-css.mjs` audit rejects sibling combinators and non-root prefixes; negative tests were added.
+- `engine.mjs` also copies the MIT licence into the WordPress assets (`LICENSE-ENGINE-MIT.txt`).
+
+### New: scene schema v1 (`packages/scene-schema/`)
+Closed-world JSON schema with a JavaScript and a PHP validator, run against the same valid/invalid fixtures (unknown keys, ranges, unsupported features, markup in text, hostile URLs).
+
+### New: WordPress plugin `wordpress/scroll-craft-wp/` (v0.1.0, development build)
+Gutenberg dynamic block `scroll-craft/section`, `[scroll_craft id]` shortcode backed by a non-public scene post type, server-side renderer, Media Library integration, conditional asset loading, accessible server-rendered markup, reduced-motion and no-JS behaviour, editor-only diagnostics, restricted REST access to scenes, non-destructive deactivation and uninstall. GPL-2.0-or-later plugin code; the engine keeps its MIT licence and upstream attribution (shipped in the ZIP). No outbound requests, no AI dependency, no paid dependency. Requires WordPress 6.6+ and PHP 8.2+. See `wordpress/scroll-craft-wp/README.md`.
+
+### New tests, tools and workflows
+- Tests: `wp-renderer.test.mjs`, `php.test.mjs`, `wp-zip.test.mjs`, `browser-required.test.mjs`, `scene-schema.test.mjs`, `tests/wp/wp.test.mjs` (26 tests against real WordPress, run only in CI), PHP runner `tests/php/`, media fixtures `tests/fixtures/media/` (synthetic, generated with ffmpeg).
+- Tools: `tools/build-wp-zip.mjs` (`npm run wp:zip`), `tools/wp-env-config.mjs`.
+- Workflows: `ci.yml` (now requires browser and PHP where expected) and new `wordpress.yml` (PHPCS, PHPStan, wp-env on WordPress 6.6.2/PHP 8.2 and latest/PHP 8.3, Elementor Free, Plugin Check). Actions are SHA-pinned.
+- Dev tooling pins: `@wordpress/env` 12.3.0 (needs Node 22.13+), PHPCS 3.13.6, WPCS 3.4.1, PHPStan 2.1.17 (older PHPCS/WPCS releases are blocked by Composer security advisories).
+
 ## Staying in sync with upstream
 
 ```bash

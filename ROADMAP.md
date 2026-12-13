@@ -85,6 +85,12 @@ to a GitHub Release by CI, containing only `wordpress/scroll-craft-wp/`).
 | ADR-7 | Scoped styles: every selector prefixed by `.sc-root`, tokens on `.sc-root`, no rules on `html`, `body`, `*`; page-background drift becomes root-background drift in scoped mode; `overflow: clip`, never `hidden`, so sticky keeps working | Theme isolation without Shadow DOM, which would break theme typography, forms and accessibility tooling |
 | ADR-8 | Structural moves are byte-identical and golden-tested: the generated `classic` engine must equal today's files until a change is deliberately approved | Protects existing builds and the Claude install |
 | ADR-9 | Licensing: keep MIT for engine and skill with upstream attribution. WordPress Edition code is GPL-2.0-or-later compatible. Legal review before any commercial release | MIT is GPL-compatible; WordPress.org requires GPL-compatible code. Not legal advice |
+| ADR-10 | **Progressive enhancement is enforced in CSS, not hoped for in JS.** In scoped mode the hiding rules (`[data-sc-cue]`, `[data-sc-in]`, `[data-sc-stagger] > *`) apply only under `.sc-root.sc-ready`, and the engine adds `sc-ready` only after it has measured. Mount failures call a fail-safe that restores visibility. The classic CSS is untouched | Replaces the Phase 2 `@media (scripting: none)` rule, which did nothing for script-load or script-init failure and relied on a newer media feature. Verified with JS disabled, engine blocked, and engine throwing during init |
+| ADR-11 | **Scenes are stored as a non-public custom post type** (`scroll_craft_scene`) whose content is one Scroll Craft Section block. The shortcode `[scroll_craft id]` renders that block through the same code path as the block | One editor (the block editor) for both entry points; revisions, export, permissions and trash come from core; no custom tables. Only published, non-password-protected scenes render for visitors |
+| ADR-12 | **Validation happens at render time**, in one choke point, against the closed scene schema, in addition to the editor's light client-side warning. Invalid scenes render nothing for visitors and an error list for people who can edit. The renderer escapes again and re-checks colours | Content can reach the database without passing the editor (imports, `unfiltered_html` users, other plugins). Tested with hostile scenes inserted directly |
+| ADR-13 | **Media is referenced only by Media Library attachment ID**; the renderer looks up and type-checks the attachment (images jpeg/png/gif/webp/avif, video mp4/webm). There are no media URLs in a scene | Removes URL injection and remote-media risk; a deleted attachment degrades to no media |
+| ADR-14 | **The scenes REST controller requires `edit_posts` for every read.** Core's default controller lets anyone list the published posts of a non-public type that has `show_in_rest` | Found by the real-WordPress test, not by review; see Phase 3 results |
+| ADR-15 | Block editor script is plain JavaScript with no build step; block `apiVersion` 3; the editor preview is static | No npm toolchain to ship or audit for the MVP; the visual timeline (Phase 4.4) is the point at which a build step may be justified |
 
 ### 2.5 Elementor and PRO Elements: what is known
 
@@ -127,7 +133,7 @@ Acceptance criteria
 
 Testing requirements: unit tests for URL and path policy; subprocess tests for CLIs; a real-browser smoke test of `shoot.mjs` against a page built on the real engine; repo-policy tests (permissions, pins, secrets scan, manifests).
 
-### Phase 2: Shared engine foundation 🟡
+### Phase 2: Shared engine foundation ✅ (closed out in the Phase 3 pass)
 
 Prerequisite for everything WordPress. Still no WordPress code.
 
@@ -138,8 +144,8 @@ Prerequisite for everything WordPress. Still no WordPress code.
 | 2.3 | Scoped mode: generated `scrollcraft.scoped.css`, `mount(root, { scoped })`, `.sc-root` auto-detection, nothing written to `html`/`body`, no-JS fallback, selector audit | ✅ |
 | 2.4 | Multi-instance: independent progress/drift/destroy, idempotent mount per root, `mountAll()`, cross-instance re-measure ("settle"). **Not done:** one shared rAF scheduler and one set of window listeners (each instance still has its own) | 🟡 |
 | 2.5 | Lazy mounting: an instance only runs while its root is near the viewport | ⬜ deferred |
-| 2.6 | Engine browser tests (see Phase 2 results) | 🟡 pin and flow covered; video scrub and pan are not exercised in scoped hosts |
-| 2.7 | Scene schema v1 (`packages/scene-schema`) | ⬜ not part of this pass |
+| 2.6 | Engine browser tests (see Phase 2 results) | 🟡 pin, flow, no-JS, script-load and init failure, keyboard covered. Pan is still not exercised in scoped hosts; video scrub is covered only at the fetch level (see Phase 3 limitations) |
+| 2.7 | Scene schema v1 (`packages/scene-schema`): closed-world JSON schema, JS and PHP validators run against the same ~66 valid/invalid fixtures | ✅ |
 | 2.8 | Accessibility foundations: reduced-motion verified, no-JS fallback, keyboard focus reaches cues inside pinned acts (fixed in the shared engine, see below), `diagnose()` | ✅ foundations only; full WCAG audit is Phase 5 |
 
 Acceptance criteria
@@ -153,39 +159,94 @@ Acceptance criteria
 
 Executed locally (Linux, Chromium via Playwright, Node 22): static engine tests, 24 real-browser engine tests, guard/diag/isolation tests. See `docs/CHANGES-FROM-UPSTREAM.md` for the full list and the CI run for the cross-OS results.
 
-- **Simulated hosts only.** WordPress block theme, classic theme and Elementor (Free flex container, legacy section, boxed/full) are hand-written approximations in `tests/support/fixtures.mjs`. No real WordPress, theme or Elementor was installed or run. A real-host test with `wp-env` is a Phase 3 gate.
+- **Simulated hosts** (`tests/support/fixtures.mjs`) remain in the engine tests, but real WordPress, real themes and real Elementor Free are now also tested in CI (Phase 3 results). The simulated hosts matched reality for the cases tested: both predicted that a plain container pins and that `overflow: hidden` breaks it.
 - **Chromium only.** No WebKit or Firefox runs. Safari-specific behaviour (iOS video scrub, `overflow: clip` support on old versions) is untested.
 - **Video scrub path** (`data-sc-scrub`) is not covered by the A/B or host tests.
 - **Worldflight** is unsupported in scoped mode (skipped with a console warning).
 - **Reduced motion** is read once at load (unchanged from upstream); toggling the OS setting needs a reload.
-- **No-JS fallback** relies on `@media (scripting: none)`. It is tested in Chromium; older browsers that lack the media feature keep cues hidden when scripts fail. A server-side fallback is a Phase 3 item.
+- **No-JS fallback** is now structural (ADR-10): hiding only applies once the engine has mounted. Tested with JavaScript disabled, the script blocked, and the script throwing during initialisation.
 - **Engine JS-load failure** in classic mode still leaves cues hidden (unchanged).
-- **Shared scheduler and lazy mounting** (2.4 remainder, 2.5) are deferred. Several instances each run their own rAF loop; fine for a handful of sections, wasteful for many.
+- **Shared scheduler and lazy mounting** (2.4 remainder, 2.5) are deferred, as agreed for this pass. Several instances each run their own rAF loop; fine for a handful of sections, wasteful for many. Revisit before advertising pages with many sections.
 - **`allowed-tools` runtime matching** (e.g. that `Edit(scrollcraft/**)` and `${CLAUDE_SKILL_DIR}` rules match as intended in a live session) could not be verified without an interactive session. Rules fail safe: an unmatched rule means a prompt.
 - **Keyboard fix is a behaviour change in the classic engine too.** Focusing a link inside a late cue of a pinned act used to leave focus on an invisible element (reproduced against upstream 0.3.1). The engine now scrolls to the cue's window. It only acts in a situation that was previously broken.
 
 Node support: 20, 22 and 24 run everything. Node 18 (end of life) runs the non-browser scripts and tests; browser tests skip because the pinned Playwright needs Node 20+. macOS and Windows are covered in CI only.
 
-### Phase 3: WordPress Edition MVP ⬜ (do not start before Phase 2 passes)
+#### Phase 2 closeout (done in the Phase 3 pass)
 
-| # | Item |
+| Item | Result |
 |---|---|
-| 3.1 | Plugin skeleton: header, text domain, minimum WordPress and PHP versions, activation checks, `uninstall.php` that removes only its own data |
-| 3.2 | Asset loading: register scripts and styles once, enqueue only on pages that contain a section, `defer` strategy, versioned by file hash, no CDN, no inline user-controlled script |
-| 3.3 | Renderer: scene → markup in PHP, strict sanitising on save and escaping on output, uses real headings and paragraphs from inner content |
-| 3.4 | Gutenberg dynamic block (`block.json`, apiVersion 3) with InnerBlocks for content and Inspector controls; works in classic and block themes; editor preview shows a static frame with a progress slider |
-| 3.5 | Shortcode `[scroll_craft id="…"]` and PHP function for classic themes and page builders without block support |
-| 3.6 | Multiple independent sections per page, with unique IDs and per-section mounting |
-| 3.7 | Reduced-motion and no-JS fallbacks rendered server-side (posters and static layout) |
-| 3.8 | Quality gates in CI: PHPCS (WordPress standards), PHPStan, PHPUnit, WordPress Plugin Check, Playwright on `wp-env` |
+| Redirect handling in `request-guard.mjs` | **A real bypass was confirmed**: Playwright's `route.continue()` does not re-route redirect hops, so an approved origin could redirect to an unapproved one and the second hop was fetched. The guard now follows redirects itself, hop by hop (max 10), requires every hop to be approved, and fails closed on a malformed or missing `Location`. Regression tests use two local servers. |
+| Scoped-CSS containment audit | A selector starting with `.sc-root` is not automatically contained (`.sc-root + p`, `:is(.sc-root, body) p`). `selectorEscapes()` rejects sibling combinators after the root, non-root prefixes, `html`/`body`/`:root` mentions and sibling combinators inside `:is/:where/:not`. Negative tests cover each. |
+| Browser tests silently skipping in CI | `SCROLLCRAFT_REQUIRE_BROWSER=1` turns a missing browser into a failure on every CI job except the documented Node 18 exception. `SCROLLCRAFT_REQUIRE_PHP=1` does the same for PHP on Ubuntu. |
+| Versioned scene schema | `packages/scene-schema` v1 (see 2.7). |
+| PHP minimum discrepancy | Section 4 said "PHP 7.4+ (target to confirm)". Corrected to **PHP 8.2+**, enforced by the plugin header, an activation check and CI on exactly PHP 8.2. |
+| Progressive enhancement | ADR-10. |
+| Backward compatibility with HTML Edition | The classic CSS is still byte-identical to 0.3.1 (golden hash), the A/B test against the 0.3.1 file still passes, and the installed-plugin verification is unchanged. The classic JS gained the fail-safe and the keyboard-focus fix; both only act in situations that were previously broken. |
+| Deferred, as allowed | Shared scheduler, lazy mounting, extra browser coverage (WebKit, Firefox), optional AI provider verification (kie.ai hostnames, 1.10c). |
 
-Acceptance criteria
-- Installs and activates from a zip on a clean WordPress (current and previous major) with no notices, warnings or console errors.
-- Plugin Check reports no errors; PHPCS clean; no unescaped output (audited by test).
-- A page with three sections loads one copy of the engine and each section behaves independently.
-- With JavaScript disabled and with reduced motion, content is complete and readable.
-- A user without `unfiltered_html` cannot cause script injection via any field (tested with hostile fixtures).
-- Deactivating leaves no front-end output; uninstalling removes plugin options and content it created.
+### Phase 3: WordPress Edition MVP ✅ implemented on `development`; see results and limitations below
+
+Source: `wordpress/scroll-craft-wp/` (version 0.1.0, development build). Not merged to `main`, not released, not deployed.
+
+| # | Item | Status |
+|---|---|---|
+| 3.1 | Plugin skeleton: header (WP 6.6+, PHP 8.2+, GPL-2.0-or-later, text domain), version gate that stays parseable on old PHP, activation check, non-destructive deactivation, `uninstall.php` that removes only its own option (saved scenes only with an explicit `SCROLL_CRAFT_WP_DELETE_DATA` constant) | ✅ |
+| 3.2 | Assets registered once, enqueued only on pages that contain a section (early for blocks and shortcodes in post content, at render time otherwise), `defer`, footer, hash-versioned, no CDN, no inline user script | ✅ verified in real WordPress |
+| 3.3 | Renderer: validated scene → markup in PHP with real `<h2>`–`<h4>`, `<p>`, `<a>`; escaped at output | ✅ (from the scene, not from inner content; see decision below) |
+| 3.4 | Dynamic block `scroll-craft/section` (apiVersion 3), Inspector controls, Media Library pickers, static editor preview with a position slider. Works in a block theme and a classic theme | ✅ (**deviation:** a validated `scene` attribute instead of InnerBlocks, so arbitrary blocks cannot enter a section and there is one validation choke point. Revisit for Phase 4) |
+| 3.5 | Shortcode `[scroll_craft id]` backed by scene posts, with a shortcode column in the scene list | ✅ (a PHP function for themes is not provided; `do_shortcode()` works) |
+| 3.6 | Several independent sections per page, unique ids, per-section mounting | ✅ verified in real themes |
+| 3.7 | Reduced-motion and no-JS fallbacks | ✅ (reduced motion: the engine never fetches the clip and the poster stays; no-JS: server-rendered static layout) |
+| 3.8 | Quality gates in CI: PHPCS (WordPress standards + PHP 8.2 compatibility), PHPStan (level 6), WordPress Plugin Check, Playwright on `wp-env` | ✅ except **PHPUnit**: the PHP tests use a dependency-free runner (`tests/php/run.php`) instead, to avoid a Composer dependency for the unit layer; revisit if mocking needs grow |
+
+Acceptance criteria and where each stands
+
+| Criterion | Result |
+|---|---|
+| Installs and activates from a ZIP on a clean WordPress (current and previous major) with no notices, warnings or console errors | ✅ real WordPress 6.6.2 and 7.2 in CI; PHP diagnostics are checked on every request the tests make |
+| Plugin Check reports no errors; PHPCS clean | ✅ with two documented, intentional ignores (slug contains "wp"; `Tested up to` moves with each WordPress release). PHPCS clean after one auto-fix pass. PHPStan clean |
+| No unescaped output (audited by test) | ✅ for the renderer (hostile scenes rendered directly, bypassing validation, plus hostile scenes stored in the database). PHPCS escaping sniffs pass. Not a formal audit of every code path |
+| Three sections load one copy of the engine and behave independently | ✅ real themes |
+| JS disabled and reduced motion leave content complete and readable | ✅ |
+| A user without `unfiltered_html` cannot cause script injection via any field | ✅ fixtures cover markup in text, `javascript:` links, unknown keys, style injection through colours, non-attachment media ids; scene validation runs at render, so even `unfiltered_html` users and direct database writes cannot inject |
+| Deactivating leaves no front-end output; uninstalling removes plugin options and content it created | ✅ deactivation. **Uninstall removes only the plugin's option by default.** Scenes and pages are kept unless the owner opts in, which is a deliberate deviation from the original wording ("content it created") to avoid data loss |
+
+#### Phase 3 results (what was run, and where)
+
+Every claim below is tied to an executed run on commit `7ec6cab` or its parent. "Simulated" means WordPress functions or the host theme were stubbed or hand-written; "real" means an actual WordPress, theme, plugin and browser.
+
+| Layer | What | Result |
+|---|---|---|
+| Static, real | PHPCS 3.13.6 + WPCS 3.4.1 + PHPCompatibilityWP 2.1.7 (testVersion 8.2-); PHPStan 2.1.17 level 6 with `php-stubs/wordpress-stubs` 6.8.1 | clean. PHPStan caught a real bug (a misnamed core method override) |
+| Real WordPress, PHP, Plugin Check | `wp-env`: **WP 6.6.2 + PHP 8.2.36** (minimum) and **WP 7.2 + PHP 8.3.37** (latest stable at run time). Themes Twenty Twenty-Four 1.3 (block) and Twenty Twenty-One 2.4 (classic); Elementor Free 3.28.4; Plugin Check 2.2.0 | 26 of 26 tests pass on each, 0 skipped. Plugin Check: no findings except the two documented ignores |
+| Real WordPress suite coverage | clean install and activation from the built ZIP; deactivate/reactivate; non-destructive uninstall; requirements check; assets absent on pages without a section and loaded exactly once with three sections; deferred, hash-versioned scripts; shortcode with published, draft, missing and wrong-type ids; five hostile scenes stored directly in the database; REST permissions for anonymous, subscriber, contributor, editor; both themes: three independent sections pinned, theme styles outside the section unchanged, desktop/tablet/mobile viewports; JS disabled and engine blocked; reduced motion; Media Library image and video attachments; the real Gutenberg editor (insert, edit through the Inspector, publish, front end shows the edit, no console errors); Elementor Free containers | ✅ |
+| Unit, simulated | `tests/php/run.php`: 179 assertions (scene validator against the shared fixtures, renderer, escaping, block defaults). Run on PHP 8.3.6 locally and inside the CI containers on PHP 8.2.36 and 8.3.37 | ✅ |
+| Browser, real renderer output in simulated hosts | `tests/wp-renderer.test.mjs`: the real PHP renderer, plugin CSS, `frontend.js` and engine in Chromium: three independent sections, desktop/tablet/mobile, JS disabled, engine fails to load, reduced motion, keyboard, theme isolation, diagnostics notice for editors only. Mutation-checked: disabling the no-JS CSS and the editor-only gate each make the tests fail | ✅ |
+| Packaging | `tests/wp-zip.test.mjs`: reproducible ZIP, single top folder, no dev files, versions agree in four places, engine byte-identical to the canonical build, MIT notice with upstream attribution shipped, ABSPATH guards, no network or `eval` in shipped runtime code | ✅ |
+| Main CI (`CI` workflow) | Ubuntu Node 18, 20, 22, 24; Windows Node 22; macOS Node 22 | all green. Counts (pass/fail/skip): Ubuntu 22 and 20: 185/0/26; Windows: 184/0/27; macOS: 173/0/38; Node 18: 137/0/74 (browser tests skip by design). The 26 skips on Ubuntu are the real-WordPress suite, which runs only in the `WordPress edition` workflow |
+
+**Real findings that the real-WordPress run produced (none were visible in simulated tests):**
+1. **The scenes REST API was readable by anonymous visitors.** Core lists the published posts of any `show_in_rest` post type even when `public` is false. Fixed with a controller that requires `edit_posts` (ADR-14). The first fix attempt overrode misspelled method names and did nothing; PHPStan flagged it and the real test confirmed the fix (anonymous now gets 401).
+2. **`wp_insert_post()` needs slashed data.** Unslashed block JSON containing quotes is silently corrupted and the block falls back to its default scene, which made the first version of the hostile-content test vacuous. The test now asserts the hostile payload is actually stored.
+3. Elementor Free 3.28.4, observed in the real DOM (shortcode widget): a **flex container (full or boxed)** and the **Canvas template** pin correctly; a container with **Overflow: Hidden** set does **not** pin (the content stays readable and editors see the diagnostic). Ancestors of the section in these layouts are `overflow: visible`, no transform, no containment.
+4. Twenty Twenty-Four and Twenty Twenty-One: three sections pin and stay independent; no horizontal overflow at 1440, 820 and 390 px wide.
+5. A pre-existing Phase 1 download test was flaky on Node 20 (a leftover `.part` file: `createWriteStream` opens its file asynchronously and could create it after the cleanup). Fixed by opening the descriptor synchronously.
+
+#### Known limitations and unresolved items (Phase 3)
+
+- **Manual tests not performed:** screen-reader pass (VoiceOver, NVDA), real iOS and Android devices, Safari and Firefox, visual review in the real editor beyond the automated insert/edit/publish check, a Gutenberg editor pass on the minimum WordPress version (the editor test runs in CI on both versions; no human looked at it), Elementor editor (the live Elementor editing UI was not driven; only front-end rendering of seeded Elementor pages), PRO Elements, Elementor Pro.
+- **Video scrub is verified only at the contract level.** Playwright's Chromium has no H.264 decoder, so the clip is fetched (and not fetched under reduced motion) but frame-accurate scrubbing was not observed. A WebM fixture or a browser with codecs is needed.
+- **Chromium only.** No WebKit or Firefox.
+- **Elementor:** Free 3.28.4 only, through the shortcode. No native widget (Phase 4, not started). `Overflow: Hidden` on a container or section stops pinning; this is detected and explained to editors, not worked around.
+- **No visual timeline, no presets, no import/export UI** (Phase 4). The editor preview is static.
+- **A freshly inserted, untouched block renders its placeholder text** ("Your headline here") on the front end, as a default block does. Beginners must edit it before publishing.
+- **Invalid or hand-corrupted block JSON falls back to the default scene** (WordPress behaviour), which shows the placeholder text.
+- **PHPUnit is not used** (see 3.8). **Composer lock file is not committed** (tools pinned exactly in `composer.json`; the sandbox could not reach Packagist to generate one).
+- **wp-env dev tooling has moderate `npm audit` findings** in its own transitive tooling (`glob`/`minimatch`/`rimraf`). It is never shipped and runs only against a disposable local environment.
+- **Plugin slug contains "wp"** (`scroll-craft-wp`), which WordPress.org does not allow. Irrelevant for private distribution; rename before any directory submission (Phase 6). `Tested up to` is 7.2 and must be bumped at each WordPress release.
+- **Local sandbox limits** (not a plugin issue): the development sandbox cannot reach `downloads.wordpress.org`, `api.wordpress.org`, Packagist or Docker registries, so all real-WordPress, PHPCS, PHPStan and Plugin Check runs happen in GitHub Actions. To run them locally, a machine needs Docker, PHP 8.2+, Composer and Node 22.13+ (required by `@wordpress/env` 12.3.0), and network access to those hosts.
+- **Plugin Check version is pinned (2.2.0) but its rules follow current WordPress.org policy**; a future run can fail for a new rule without any code change.
 
 ### Phase 4: Elementor and visual controls ⬜
 
@@ -227,6 +288,7 @@ Acceptance criteria
 - Legal review: licence composition (MIT engine inside a GPL-compatible plugin), third-party inventory, trademark use ("for Elementor" naming rules, upstream name and branding), privacy statement.
 - Packaging: reproducible zip from CI, signed release, update mechanism choice (WordPress.org, self-hosted updater, or a commerce platform).
 - Support policy and compatibility statement per tested version.
+- WordPress.org readiness (if chosen): rename the slug (`wp` is restricted), `Tested up to` policy, readme screenshots, a real `.pot` file.
 
 Acceptance criteria: a clean-room install from the released zip passes the full Phase 3 and 4 test suites; legal sign-off recorded; SBOM published.
 
