@@ -1,4 +1,4 @@
-# Scroll Craft for WordPress (development build 0.1.0)
+# Scroll Craft for WordPress (development build 0.1.1)
 
 Native WordPress edition of Scroll Craft. One block, **Scroll Craft Section**, with visual controls. No code, no Claude, no AI credits, no outside services. It uses the same scroll engine as the HTML Edition (`packages/engine`), scoped so it cannot restyle your theme.
 
@@ -6,7 +6,7 @@ Requires WordPress 6.6+ and PHP 8.2+. Elementor is not required; Elementor Free 
 
 ## Install (development)
 
-1. Build the ZIP: `npm ci && npm run wp:zip` (writes `dist/scroll-craft-wp-0.1.0.zip`). CI also uploads it as an artifact of the `WordPress edition` workflow.
+1. Build the ZIP: `npm ci && npm run wp:zip` (writes `dist/scroll-craft-wp-0.1.1.zip`). CI also uploads it as an artifact of the `WordPress edition` workflow.
 2. WordPress admin, Plugins, Add New, Upload Plugin, choose the ZIP, Activate.
 3. Do not install this on a production or client site yet. It is a development build.
 

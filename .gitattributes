@@ -4,3 +4,6 @@ packages/engine/** text eol=lf
 plugins/nateherk-design/skills/scroll-craft/engine/* text eol=lf
 wordpress/**/assets/engine/* text eol=lf
 tests/fixtures/engine-0.3.1/* text eol=lf
+# Plugin sources are LF everywhere so a Windows checkout builds the same ZIP as CI.
+wordpress/scroll-craft-wp/** text eol=lf
+tools/*.mjs text eol=lf

@@ -17,12 +17,13 @@ export const PINS = {
   "plugin-check": "https://downloads.wordpress.org/plugin/plugin-check.2.2.0.zip",
   "twentytwentyfour": "https://downloads.wordpress.org/theme/twentytwentyfour.1.3.zip",
   "twentytwentyone": "https://downloads.wordpress.org/theme/twentytwentyone.2.4.zip",
+  "hello-elementor": "https://downloads.wordpress.org/theme/hello-elementor.3.5.2.zip",
 };
 const cfg = {
   core: core === "latest" ? null : `WordPress/WordPress#${core}`,
   phpVersion: php,
   plugins: [PINS.elementor, PINS["plugin-check"]],
-  themes: [PINS.twentytwentyfour, PINS.twentytwentyone],
+  themes: [PINS.twentytwentyfour, PINS.twentytwentyone, PINS["hello-elementor"]],
   port: 8888,
   testsPort: 8889,
   config: { WP_DEBUG: true, WP_DEBUG_LOG: true, WP_DEBUG_DISPLAY: true, SCRIPT_DEBUG: false, WP_ENVIRONMENT_TYPE: "local", WP_AUTO_UPDATE_CORE: false, AUTOMATIC_UPDATER_DISABLED: true },

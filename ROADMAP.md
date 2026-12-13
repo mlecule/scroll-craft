@@ -187,7 +187,7 @@ Node support: 20, 22 and 24 run everything. Node 18 (end of life) runs the non-b
 
 ### Phase 3: WordPress Edition MVP ✅ implemented on `development`; see results and limitations below
 
-Source: `wordpress/scroll-craft-wp/` (version 0.1.0, development build). Not merged to `main`, not released, not deployed.
+Source: `wordpress/scroll-craft-wp/` (version 0.1.1, development build). Not merged to `main`, not released, not deployed.
 
 | # | Item | Status |
 |---|---|---|
@@ -232,6 +232,18 @@ Every claim below is tied to an executed run on commit `7ec6cab` or its parent. 
 3. Elementor Free 3.28.4, observed in the real DOM (shortcode widget): a **flex container (full or boxed)** and the **Canvas template** pin correctly; a container with **Overflow: Hidden** set does **not** pin (the content stays readable and editors see the diagnostic). Ancestors of the section in these layouts are `overflow: visible`, no transform, no containment.
 4. Twenty Twenty-Four and Twenty Twenty-One: three sections pin and stay independent; no horizontal overflow at 1440, 820 and 390 px wide.
 5. A pre-existing Phase 1 download test was flaky on Node 20 (a leftover `.part` file: `createWriteStream` opens its file asynchronously and could create it after the cleanup). Fixed by opening the descriptor synchronously.
+
+#### Phase 3 closeout: Scroll Craft 0.1.1 (2026-12-13)
+
+| Item | Result |
+|---|---|
+| Hello Elementor sticky bug (`.alignfull{overflow-x:hidden}` made the section a scroll container) | Fixed with `.scroll-craft.alignfull{overflow-x:clip;overflow-y:visible}`: scoped to the plugin's own root, no `!important`, no ancestor or theme setting overridden. An ancestor with Overflow: Hidden still breaks pinning (documented limitation, asserted by a test) |
+| Horizontal overflow on Elementor pages (10 px full-width, 150 px boxed) | Cause: the shortcode renders the block with `alignfull`, and Hello sizes that 100vw with a negative margin, which is wrong inside an Elementor container. Fixed with `.elementor .scroll-craft.alignfull{width:100%;max-width:100%;margin-inline:0}`: the container decides the width. Measured 0 px overflow in the lab |
+| Regression tests with the real Hello Elementor theme | Added to `tests/wp/wp.test.mjs` (theme pinned to 3.5.2 in `tools/wp-env-config.mjs`): block pages pin at three scroll positions, the theme rule is asserted present, the section is not a scroll container, an overflow:hidden ancestor is not overridden, and the Elementor layout test now runs under both Twenty Twenty-Four and Hello and asserts no horizontal overflow. **These run in CI (wp-env); the first CI result is recorded in the closeout report** |
+| Gutenberg usability | Real-editor walkthrough; four defects fixed (empty-layer silent failure, anonymous layer names, no field hints, no pointer to the settings); remaining items listed in `docs/WORDPRESS-PLUGIN-LAB.md`. Inline text editing on the canvas is a Phase 4 candidate |
+| PRO Elements | Vetted, **not installed**; unresolved provenance and supply-chain concerns, owner decision required (see lab record) |
+| Tooling | ZIP builder is pure Node (`tools/zip-lib.mjs`): no `zip` CLI, same bytes on Windows and Linux, sorted entries, fixed timestamps, LF-normalised text; the ZIP test reads the archive with the same library so it now runs on Windows. `wp.test.mjs` runs wp-env through Node instead of `npx` (Windows). `.gitattributes` forces LF for plugin sources |
+| Cancelled macOS CI job | The job ran to its 15 minute limit and was cancelled; its log had expired and could not be retrieved, so the cause is **not established**. The same code had passed on macOS one commit earlier, which points at a hang rather than a failure. CI now has a 12 minute step limit and, on Node 20+, a 240 s per-test limit, so a hang fails by test name |
 
 #### Known limitations and unresolved items (Phase 3)
 

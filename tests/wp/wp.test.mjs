@@ -15,11 +15,14 @@ const REQUIRED = process.env.SCROLLCRAFT_REQUIRE_WP === "1";
 const SKIP = URL_BASE ? BROWSER_SKIP : "no WordPress environment (set SCROLLCRAFT_WP_URL; this suite runs in CI via wordpress.yml)";
 if (REQUIRED && !URL_BASE) throw new Error("SCROLLCRAFT_REQUIRE_WP=1 but SCROLLCRAFT_WP_URL is not set");
 const WPDIR = path.join(ROOT, "wordpress");
+const WPENV = path.join(WPDIR, "node_modules", "@wordpress", "env", "bin", "wp-env");
 const FINDINGS = {}; // written to wp-findings.json for the report
 
 /** Run WP-CLI inside the wp-env "cli" container. Args are passed as an array: no shell quoting. */
 function wp(args, { env = {}, allowFail = false } = {}) {
-  const r = spawnSync("npx", ["wp-env", "run", "cli", "wp", ...args], { cwd: WPDIR, encoding: "utf8", env: { ...process.env, ...env }, timeout: 240000 });
+  // Run wp-env's own entry script with this Node binary instead of "npx": npx is npx.cmd on Windows,
+  // which Node refuses to spawn without a shell (and a shell would mangle WP-CLI's quoted arguments).
+  const r = spawnSync(process.execPath, [WPENV, "run", "cli", "wp", ...args], { cwd: WPDIR, encoding: "utf8", env: { ...process.env, ...env }, timeout: 240000 });
   if (!allowFail) assert.equal(r.status, 0, `wp ${args.join(" ")} failed:\n${r.stdout}\n${r.stderr}`);
   return { out: r.stdout, err: r.stderr, status: r.status };
 }
@@ -44,7 +47,9 @@ async function newPage(ctx = DEVICES.desktop, o = {}) {
 test.before(async () => {
   if (SKIP) return;
   browser = await launch();
-  zipName = fs.readdirSync(path.join(ROOT, "dist")).find((f) => /^scroll-craft-wp-.*\.zip$/.test(f));
+  const pluginVersion = /^\s*\*\s*Version:\s*(\S+)/m.exec(fs.readFileSync(path.join(WPDIR, "scroll-craft-wp/scroll-craft-wp.php"), "utf8"))[1];
+  zipName = `scroll-craft-wp-${pluginVersion}.zip`;
+  if (!fs.existsSync(path.join(ROOT, "dist", zipName))) zipName = undefined;
   assert.ok(zipName, "build the ZIP first: npm run wp:zip");
   versions = {
     wordpress: wp(["core", "version"]).out.trim(),
@@ -116,7 +121,7 @@ test("scripts are deferred, in the footer, and carry content-hash versions", { s
   const r = await http("/?page_id=" + ids.one);
   const tag = /<script[^>]*scrollcraft\.js[^>]*>/.exec(r.text)[0];
   assert.match(tag, /defer/);
-  assert.match(r.text, /scrollcraft\.js\?ver=0\.1\.0-[0-9a-f]{8}/);
+  assert.match(r.text, /scrollcraft\.js\?ver=\d+\.\d+\.\d+-[0-9a-f]{8}/);
   assert.ok(r.text.indexOf("scrollcraft.js") > r.text.indexOf("</main>") || r.text.indexOf("scrollcraft.js") > r.text.length / 2, "script is in the footer");
 });
 
@@ -298,6 +303,13 @@ test("Gutenberg: the block can be inserted and edited in the real editor, and th
   await field.fill("Edited in the editor");
   assert.match(await canvas.locator(".scroll-craft-editor").textContent(), /Edited in the editor/, "static preview follows the inspector");
   assert.ok(clientId);
+  // Usability (0.1.1): layers are named after their text; clearing a layer explains what will happen instead of silently hiding the section.
+  assert.match(await h.p.locator(".scroll-craft-layer__bar").first().textContent(), /Layer 1: Heading .Edited in the editor/);
+  await field.fill("");
+  await h.p.locator(".components-notice", { hasText: "This layer is empty" }).waitFor({ timeout: 5000 });
+  await canvas.locator(".scroll-craft-editor__warn").waitFor({ timeout: 5000 });
+  await field.fill("Edited in the editor");
+  assert.equal(await canvas.locator(".scroll-craft-editor__warn").count(), 0, "warning clears once the text is back");
   const blocks = await h.p.evaluate(() => wp.data.select("core/block-editor").getBlocks().map((b) => b.name));
   assert.deepEqual(blocks, ["scroll-craft/section"]);
   await h.p.evaluate(() => wp.data.dispatch("core/editor").editPost({ title: "SC editor page", status: "publish" }));
@@ -333,8 +345,9 @@ test("uninstall is non-destructive by default", { skip: SKIP }, () => {
   wp(["plugin", "install", `wp-content/sc/dist/${zipName}`, "--activate", "--force"]);
 });
 
-test("Elementor Free: real container behaviour around a Scroll Craft shortcode", { skip: SKIP }, async () => {
-  wp(["theme", "activate", "twentytwentyfour"]);
+for (const theme of ["twentytwentyfour", "hello-elementor"]) {
+test(`Elementor Free: real container behaviour around a Scroll Craft shortcode (theme: ${theme})`, { skip: SKIP }, async () => {
+  wp(["theme", "activate", theme]);
   assert.equal(wp(["plugin", "activate", "elementor"], { allowFail: true }).status, 0, "Elementor Free must activate");
   wp(["elementor", "flush-css"], { allowFail: true });
   const seed = wp(["eval-file", "wp-content/sc/seed/seed-elementor.php", "--user=admin"]);
@@ -357,15 +370,54 @@ test("Elementor Free: real container behaviour around a Scroll Craft shortcode",
     report[name] = { found, mounted, pinned, notice: !!notice, chain, overflowX: await h.p.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
     await h.close();
   }
-  FINDINGS.elementor = { version: versions.elementor, layouts: report };
+  FINDINGS["elementor_" + theme] = { version: versions.elementor, layouts: report };
   console.log("# elementor " + JSON.stringify(report));
   for (const name of ["container_full", "container_boxed", "canvas"]) {
     assert.equal(report[name].found, 1, `${name}: section rendered inside Elementor`);
     assert.equal(report[name].mounted, 1, `${name}: engine mounted`);
     assert.equal(report[name].pinned, true, `${name}: must pin; ancestors ${JSON.stringify(report[name].chain)}`);
+    // 0.1.1: the full-bleed sizing must not push the page sideways inside an Elementor container.
+    assert.ok(report[name].overflowX <= 0, `${name}: horizontal overflow of ${report[name].overflowX}px under ${theme}`);
   }
   // A container with Overflow: Hidden is expected to break pinning; the content must still be there.
   assert.equal(report.container_overflow.found, 1);
   assert.equal(report.container_overflow.pinned, false, "overflow:hidden container is expected to block sticky (documented limitation)");
   wp(["plugin", "deactivate", "elementor"], { allowFail: true });
+});
+}
+
+// Regression for 0.1.0: Hello Elementor styles .alignfull{overflow-x:hidden}, which made the section a scroll
+// container and silently disabled position:sticky on every block-editor page. Uses the REAL Hello Elementor theme.
+test("Hello Elementor: block-editor sections pin (regression: .alignfull overflow-x:hidden broke sticky)", { skip: SKIP }, async () => {
+  assert.equal(wp(["theme", "activate", "hello-elementor"], { allowFail: true }).status, 0, "Hello Elementor must be installed (wp-env-config.mjs pins it)");
+  assert.match(wp(["theme", "get", "hello-elementor", "--field=status"]).out, /active/);
+  for (const [name, pid] of [["one", ids.one], ["three", ids.three]]) {
+    const h = await newPage();
+    await h.p.goto(`${URL_BASE}/?page_id=${pid}`, { waitUntil: "load" });
+    await settle(h.p, 400);
+    assert.ok((await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length)) >= 1, `${name}: mounted`);
+    // The theme rule really is present (otherwise this test proves nothing).
+    const theme = await h.p.evaluate(() => [...document.styleSheets].some((ss) => { try { return [...ss.cssRules].some((r) => /(^|,)\s*\.alignfull\b/.test(r.selectorText || "") && r.style.overflowX === "hidden"); } catch (e) { return false; } }));
+    assert.ok(theme, "Hello Elementor's .alignfull{overflow-x:hidden} must be on the page for this regression to be meaningful");
+    const sc = await h.p.evaluate(() => { const c = getComputedStyle(document.querySelector(".scroll-craft")); return [c.overflowX, c.overflowY]; });
+    assert.deepEqual(sc, ["clip", "visible"], "the section must not be a scroll container");
+    const [top, travel] = await h.p.evaluate(() => { const r = document.querySelector("[data-sc-act=pin]").getBoundingClientRect(); return [scrollY + r.top, r.height - innerHeight]; });
+    for (const frac of [0.25, 0.5, 0.9]) {
+      await scrollTo(h.p, Math.round(top + travel * frac));
+      const stageTop = await h.p.evaluate(() => Math.round(document.querySelector(".sc-stage").getBoundingClientRect().top));
+      assert.ok(Math.abs(stageTop) <= 2, `${name}: stage must stay pinned at ${frac} (top ${stageTop})`);
+    }
+    assert.ok((await h.p.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "no horizontal overflow");
+    await h.close();
+  }
+  // The scope of the fix: an ancestor that deliberately uses overflow:hidden is NOT overridden (documented limitation).
+  const h = await newPage();
+  await h.p.goto(`${URL_BASE}/?page_id=${ids.one}`, { waitUntil: "load" });
+  await settle(h.p, 400);
+  await h.p.evaluate(() => { document.querySelector(".scroll-craft").parentElement.style.overflow = "hidden"; });
+  const [top, travel] = await h.p.evaluate(() => { const r = document.querySelector("[data-sc-act=pin]").getBoundingClientRect(); return [scrollY + r.top, r.height - innerHeight]; });
+  await scrollTo(h.p, Math.round(top + travel * 0.5));
+  const broken = await h.p.evaluate(() => Math.round(document.querySelector(".sc-stage").getBoundingClientRect().top));
+  assert.ok(Math.abs(broken) > 2, "an ancestor with overflow:hidden still blocks sticky; the plugin must not override it");
+  await h.close();
 });

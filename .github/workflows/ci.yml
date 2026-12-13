@@ -46,7 +46,11 @@ jobs:
       - name: Engine copies are in sync with the canonical source
         run: npm run engine:check
       - name: Test
-        run: npm test
+        # A hung test must fail by name instead of the whole job being cancelled at the job
+        # timeout (the cancelled macOS run on 2026-12-13 left no log to diagnose). The per-test
+        # limit needs Node 20+; the step limit applies everywhere.
+        timeout-minutes: 12
+        run: npm test ${{ matrix.node >= 20 && '-- --test-timeout=240000' || '' }}
         env:
           # Browser tests must RUN everywhere except the intentional Node 18
           # exception (the pinned Playwright needs Node 20+). A missing browser

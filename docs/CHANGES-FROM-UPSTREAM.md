@@ -98,6 +98,9 @@ Closed-world JSON schema with a JavaScript and a PHP validator, run against the 
 ### New: WordPress plugin `wordpress/scroll-craft-wp/` (v0.1.0, development build)
 Gutenberg dynamic block `scroll-craft/section`, `[scroll_craft id]` shortcode backed by a non-public scene post type, server-side renderer, Media Library integration, conditional asset loading, accessible server-rendered markup, reduced-motion and no-JS behaviour, editor-only diagnostics, restricted REST access to scenes, non-destructive deactivation and uninstall. GPL-2.0-or-later plugin code; the engine keeps its MIT licence and upstream attribution (shipped in the ZIP). No outbound requests, no AI dependency, no paid dependency. Requires WordPress 6.6+ and PHP 8.2+. See `wordpress/scroll-craft-wp/README.md`.
 
+### WordPress plugin 0.1.1 (Phase 3 closeout)
+Fixes pinning under Hello Elementor and sideways overflow in Elementor containers (scoped CSS, see ROADMAP), editor usability fixes (empty-layer warning, layer names, field hints, settings pointer). New pure-Node ZIP builder and reader (`tools/zip-lib.mjs`), Windows fix for the WordPress test runner, Hello Elementor regression tests, CI hang diagnostics.
+
 ### New tests, tools and workflows
 - Tests: `wp-renderer.test.mjs`, `php.test.mjs`, `wp-zip.test.mjs`, `browser-required.test.mjs`, `scene-schema.test.mjs`, `tests/wp/wp.test.mjs` (26 tests against real WordPress, run only in CI), PHP runner `tests/php/`, media fixtures `tests/fixtures/media/` (synthetic, generated with ffmpeg).
 - Tools: `tools/build-wp-zip.mjs` (`npm run wp:zip`), `tools/wp-env-config.mjs`.

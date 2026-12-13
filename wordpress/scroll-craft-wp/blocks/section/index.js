@@ -127,20 +127,28 @@
 		);
 	}
 
+	function summary( l ) {
+		var t = typeof l.text === 'string' ? l.text.trim() : '';
+		var kind = l.type === 'heading' ? __( 'Heading', 'scroll-craft-wp' ) : l.type === 'button' ? __( 'Button', 'scroll-craft-wp' ) : __( 'Paragraph', 'scroll-craft-wp' );
+		if ( t === '' ) { return kind + ' (' + __( 'empty', 'scroll-craft-wp' ) + ')'; }
+		return kind + ' “' + ( t.length > 22 ? t.slice( 0, 22 ) + '…' : t ) + '”';
+	}
+
 	function LayerEditor( props ) {
 		var l = props.layer;
 		var i = props.index;
 		var set = function ( patch ) {
 			props.onChange( Object.assign( {}, l, patch ) );
 		};
-		var tagged = typeof l.text === 'string' && MARKUP.test( l.text );
+		var empty = typeof l.text === 'string' && l.text.trim() === '';
+			var tagged = typeof l.text === 'string' && MARKUP.test( l.text );
 		return el(
 			'div',
 			{ className: 'scroll-craft-layer' },
 			el(
 				'div',
 				{ className: 'scroll-craft-layer__bar' },
-				el( 'strong', null, sprintf( /* translators: %d: layer number */ __( 'Layer %d', 'scroll-craft-wp' ), i + 1 ) ),
+				el( 'strong', null, sprintf( /* translators: 1: layer number, 2: start of the layer text */ __( 'Layer %1$d: %2$s', 'scroll-craft-wp' ), i + 1, summary( l ) ) ),
 				el(
 					'span',
 					null,
@@ -166,8 +174,9 @@
 				},
 			} ),
 			l.type === 'text'
-				? el( c.TextareaControl, { label: __( 'Text', 'scroll-craft-wp' ), value: l.text, rows: 3, maxLength: 600, onChange: function ( v ) { set( { text: v } ); } } )
-				: el( c.TextControl, { label: __( 'Text', 'scroll-craft-wp' ), value: l.text, maxLength: l.type === 'heading' ? 160 : 60, onChange: function ( v ) { set( { text: v } ); } } ),
+				? el( c.TextareaControl, { label: __( 'Text', 'scroll-craft-wp' ), value: l.text, rows: 3, maxLength: 600, placeholder: __( 'Type the words visitors will read', 'scroll-craft-wp' ), onChange: function ( v ) { set( { text: v } ); } } )
+				: el( c.TextControl, { label: __( 'Text', 'scroll-craft-wp' ), value: l.text, maxLength: l.type === 'heading' ? 160 : 60, placeholder: l.type === 'button' ? __( 'Button label, for example Learn more', 'scroll-craft-wp' ) : __( 'Type your headline', 'scroll-craft-wp' ), onChange: function ( v ) { set( { text: v } ); } } ),
+			empty ? el( c.Notice, { status: 'warning', isDismissible: false }, __( 'This layer is empty. The section will not appear on your page until you type some text here or remove the layer.', 'scroll-craft-wp' ) ) : null,
 			tagged ? el( c.Notice, { status: 'warning', isDismissible: false }, __( 'HTML is not allowed here. This text will not be shown until the tags are removed.', 'scroll-craft-wp' ) ) : null,
 			l.type === 'button'
 				? el( c.TextControl, { label: __( 'Link', 'scroll-craft-wp' ), help: __( 'https://…, /page, #section, mailto: or tel:', 'scroll-craft-wp' ), value: l.url || '', onChange: function ( v ) { set( { url: v } ); } } )
@@ -231,6 +240,16 @@
 			update( { layers: layers } );
 		}
 		var layers = scene.layers || [];
+		function openSettings() {
+			[ 'core/edit-post', 'core/editor' ].some( function ( store ) {
+				var d = wp.data.dispatch( store );
+				if ( d && d.openGeneralSidebar ) {
+					d.openGeneralSidebar( 'edit-post/block' );
+					return true;
+				}
+				return false;
+			} );
+		}
 		var bg = scene.background || { type: 'color' };
 		var palette = scene.palette || {};
 		var swatches = [ '#0b0c10', '#ffffff', '#f4f2ef', '#d8ff3e', '#ff5a36', '#2563eb', '#16a34a', '#f59e0b' ].map( function ( col ) { return { name: col, color: col }; } );
@@ -330,6 +349,15 @@
 				el(
 					'div',
 					{ className: 'scroll-craft-editor__preview' },
+					el(
+						'p',
+						{ className: 'scroll-craft-editor__help' },
+						__( 'Change the words, background and animation in the block settings panel on the right. ', 'scroll-craft-wp' ),
+						el( c.Button, { variant: 'link', onClick: openSettings }, __( 'Open block settings', 'scroll-craft-wp' ) )
+					),
+					layers.some( function ( l ) { return typeof l.text === 'string' && l.text.trim() === ''; } )
+						? el( 'p', { className: 'scroll-craft-editor__warn', role: 'alert' }, __( 'A layer has no text. The section will not appear on your page until every layer has text.', 'scroll-craft-wp' ) )
+						: null,
 					el( c.RangeControl, { label: __( 'Preview position', 'scroll-craft-wp' ), value: Math.round( position * 100 ), min: 0, max: 100, onChange: function ( v ) { setPosition( ( v || 0 ) / 100 ); }, __nextHasNoMarginBottom: true } )
 				)
 			)

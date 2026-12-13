@@ -80,7 +80,7 @@ Checked per page: HTTP 200, no PHP errors in output, no console or page errors, 
 - With Wordfence 9.2.1 active (ipsum and Twenty Twenty-Five): same results, no errors.
 - **Hello Elementor 3.5.2: FAIL on every non-Elementor page** (see issue 1).
 
-## Outstanding issues
+## Outstanding issues (as of 0.1.0; see the 2026-12-13 update below for status)
 
 1. **Scroll Craft does not pin under Hello Elementor on block-editor pages (real compatibility bug in 0.1.0).** Hello Elementor ships `.alignfull{overflow-x:hidden;width:100vw}`. The Scroll Craft block carries `alignfull`, so `.scroll-craft` computes `overflow: hidden auto`, becomes a scroll container, and `position: sticky` stops working: at scrollY 1000 the stage is at top -270 instead of 0. Confirmed by diagnosis: adding `.scroll-craft{overflow:visible!important}` fixes it (stage top 0). Likely fix: a higher-specificity `.scroll-craft.alignfull{overflow:visible}` in `scroll-craft-wp.css`, plus a test using Hello Elementor. Elementor-shortcode pages are unaffected. Not fixed here because 0.1.0 was the version under test.
 2. **Elementor container with Overflow: Hidden breaks pinning** (stage top -900 desktop / -844 mobile) in every theme. This is the documented known limitation; the demo page exists to keep it visible.
@@ -89,3 +89,25 @@ Checked per page: HTTP 200, no PHP errors in output, no console or page errors, 
 5. **Windows tooling gaps (not plugin defects).** `tools/build-wp-zip.mjs` needs a `zip` CLI, absent on Windows (the ZIP here was built with an equivalent Python script using the same file filter and fixed timestamps). Because the checkout uses `core.autocrlf=true`, the Windows-built ZIP contains CRLF files and will not be byte-identical to the CI ZIP; validate the release ZIP from CI. `tests/wp/wp.test.mjs` calls `spawnSync("npx")`, which fails on Windows without a shim. `tests/wp/seed/probe-requirements.php` had a regex that required LF line endings; fixed to accept CRLF.
 6. **Nothing here proves** minimum-version support (WP 6.6 / PHP 8.2), upgrade or uninstall behaviour beyond what the wp-env suite covers, real-editor Gutenberg use by a human, Safari or Firefox, or real devices. Browser coverage was Microsoft Edge (Chromium) only.
 7. Wordfence activation leaves its database tables behind after deactivation; baseline 01 predates that.
+
+## Update 2026-12-13 (Phase 3 closeout, Scroll Craft 0.1.1)
+
+### Full baseline backup (database, media and configuration)
+`backups/03-full-baseline-2026-12-13-pre-0.1.1/` (outside Git): `database.sql` (full dump), `wp-content.zip` (plugins, themes, uploads incl. Elementor uploads), `wp-config.php` (Local-managed; salts and Local default DB credentials), `local-conf.zip` (Local server config), `SHA256SUMS.txt`, `RESTORE.md`. State captured: WP 7.2, Scroll Craft 0.1.0 active, theme ipsum active. Backups 00 to 02 remain database-only. Nothing here is committed.
+
+### WP-CLI on this machine
+Local's PHP needs `-n -d extension_dir=<php>/ext -d extension=mysqli,openssl,curl,mbstring,fileinfo` (the site has no ready php.ini) plus the `DB_HOST=127.0.0.1:10022` require file. A harmless "DB_HOST already defined" warning is printed.
+
+### Scroll Craft 0.1.1 verified in the lab
+Installed from `dist/scroll-craft-wp-0.1.1.zip` (built on Windows with the new pure-Node builder). Browser: Microsoft Edge only. Per theme: 11 demo pages x desktop 1440 and mobile 390 = 22 page loads, checking HTTP 200, no PHP diagnostics, no console errors, engine mounted, stage pinned at mid-scroll, no horizontal overflow, and (for the intentional overflow:hidden Elementor page) pinning broken as documented.
+Themes covered: Hello Elementor 3.5.2, Twenty Twenty-Five (block), Twenty Twenty-Four (block), Twenty Twenty-One (classic), ipsum. See the task report for per-theme results. Issues 1 and 3 of the earlier list are fixed in 0.1.1 (stage top 0 under Hello Elementor on block pages; Elementor pages overflow 0 px, previously 10 and 150 px).
+
+### PRO Elements: NOT installed (decision needed)
+Vetting 2026-12-13 (read-only research, nothing downloaded): latest v4.4.2, repo github.com/proelements/proelements, site proelements.org, GPLv3 per the site, free, requires Elementor Free 4.2+, WordPress 6.8+, PHP 7.4+ (the lab's Elementor 4.4.3, WP 7.2 and PHP 8.3 meet these on paper). Unresolved concerns: maintainers are anonymous; the official source could not be confirmed from an independent second source; no published checksums or signatures (GitHub's digest only proves the file matches GitHub); no advisory records found, but that is absence of evidence and WPScan was not queryable; Wordfence reports an actively exploited critical flaw in Elementor Pro up to 4.2.1 and it was not established whether or when the fork fixed the equivalent code; the updater phones home to GitHub and was not audited; the fork's legal status as an Elementor Pro derivative is contestable. Per the instruction to install only when no unresolved concern remains, it was not installed. If the owner accepts the risk for this isolated lab: download only the GitHub release asset, check its sha256 against GitHub's digest, diff against the tagged source, disable auto-update, snapshot first, never on a client or production site.
+
+### Gutenberg usability evaluation (real editor, Edge, WP 7.2)
+Walked through: inserter search, insert, edit text, add layer, pick background image from the Media Library, save draft, view result.
+Works: the block is found by searching "scroll"; defaults give a readable starting scene; the static preview follows edits; media selection, save and front end work with no console errors.
+Defects found and fixed in 0.1.1: (1) clearing a layer's text silently made the whole section disappear on the front end with no hint in the editor; now a warning appears in the inspector and under the preview. (2) Layers were all called "Layer N"; now "Layer 1: Heading “Welcome…\u201d". (3) Text fields had no hints; added placeholders. (4) Nothing on the canvas said where to change things; added a line and an "Open block settings" button that reopens the sidebar.
+Found, not fixed (outside Phase 3 scope or core behaviour): the media modal opens on the "Upload files" tab on first open in a fresh editor session (WordPress core media frame; the Media Library tab is one click away); text is edited only in the sidebar, not inline on the canvas (a Phase 4 candidate); starter text ("Your headline here", "New text") is real saved content that a user must replace; the preview is static, the animation is seen only on the published page or "View Preview"; no keyboard-only or screen-reader pass was done on the editor UI.
+Method note: login used auth cookies generated by WP-CLI for the existing admin user, so no accounts were created. Synthetic test pages and auto-drafts created by the walkthrough were deleted.

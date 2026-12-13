@@ -7,9 +7,10 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { ROOT, tmp } from "./helpers.mjs";
+import { readZip } from "../tools/zip-lib.mjs";
 
-const have = spawnSync("zip", ["-v"]).status === 0 && spawnSync("unzip", ["-v"]).status === 0;
-const skip = have ? false : "zip/unzip CLI not installed";
+// The builder and this reader are pure Node: no zip/unzip CLI, so this runs on Windows, Linux and macOS.
+const skip = false;
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 
 test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", { skip }, () => {
@@ -22,13 +23,18 @@ test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", 
   const first = sha(zip);
   build();
   assert.equal(sha(zip), first, "build must be reproducible");
+  // Extract with the in-repo reader (verifies CRC and sizes, rejects unsafe names).
   const dir = tmp("zipcheck");
-  assert.equal(spawnSync("unzip", ["-q", zip, "-d", dir]).status, 0);
+  const entries = readZip(fs.readFileSync(zip));
+  for (const e of entries) { const dst = path.join(dir, e.name); fs.mkdirSync(path.dirname(dst), { recursive: true }); fs.writeFileSync(dst, e.data); }
   const top = fs.readdirSync(dir);
   assert.deepEqual(top, ["scroll-craft-wp"], "exactly one top folder named like the slug");
   const root = path.join(dir, "scroll-craft-wp");
-  const all = (d, rel = "") => fs.readdirSync(path.join(d, rel), { withFileTypes: true }).flatMap((e) => e.isDirectory() ? all(d, path.posix.join(rel, e.name)) : [path.posix.join(rel, e.name)]);
-  const files = all(root);
+  const files = entries.map((e) => e.name.replace(/^scroll-craft-wp\//, ""));
+  // Normalised line endings: no CR in any shipped text file, whatever the checkout's autocrlf setting.
+  for (const e of entries.filter((x) => /\.(php|js|css|json|txt)$/.test(x.name))) assert.ok(!e.data.includes(13), "CRLF in " + e.name);
+  // Entries are sorted (reproducible across machines).
+  assert.deepEqual(entries.map((e) => e.name), [...entries.map((e) => e.name)].sort());
   for (const need of ["scroll-craft-wp.php", "uninstall.php", "readme.txt", "blocks/section/block.json", "blocks/section/index.js", "assets/engine/scrollcraft.js", "assets/engine/scrollcraft.scoped.css", "assets/engine/LICENSE-ENGINE-MIT.txt", "assets/frontend.js"]) assert.ok(files.includes(need), "missing " + need);
   for (const f of files) assert.ok(!/^(tests|vendor|node_modules)\//.test(f) && !/(^|\/)\./.test(f) && !/phpcs|phpstan|composer\./.test(f), "dev file shipped: " + f);
   // Versions agree everywhere.

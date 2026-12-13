@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.0
+Stable tag: 0.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,11 @@ The plugin makes no outbound requests and stores no visitor data.
 Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 == Changelog ==
+
+= 0.1.1 =
+* Fix: the animation did not pin under Hello Elementor (and any theme giving .alignfull overflow-x:hidden). Scoped CSS fix; no theme or Elementor setting is overridden.
+* Fix: sideways page overflow when a section sits in an Elementor container.
+* Editor: layers are named after their text, an empty layer now shows a clear warning, text fields have hints, and the canvas points to the block settings.
 
 = 0.1.0 =
 * First development build: block, shortcode scenes, shared scroll engine.

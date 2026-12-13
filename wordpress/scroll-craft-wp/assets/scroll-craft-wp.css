@@ -79,3 +79,30 @@
 .scroll-craft__notice { border-left-color: #dba617; background: #fcf9e8; display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; }
 .scroll-craft__notice button { flex: none; cursor: pointer; }
 .scroll-craft__error ul { margin: 0.5rem 0 0 1.25rem; padding: 0; }
+
+/*
+ * Theme compatibility (0.1.1).
+ *
+ * 1. Some themes (Hello Elementor) style every .alignfull with overflow-x:hidden.
+ *    That turns the section into a scroll container, and position:sticky inside it
+ *    then never sticks, so the animation does not pin. The engine's own value is
+ *    overflow-x:clip, which clips without creating a scroll container. Restore it
+ *    on Scroll Craft's own root only. No ancestor and no other element is touched,
+ *    so an ancestor that deliberately uses overflow:hidden still breaks pinning
+ *    (documented limitation) and is not silently overridden.
+ */
+.scroll-craft.alignfull {
+	overflow-x: clip;
+	overflow-y: visible;
+}
+
+/*
+ * 2. Inside Elementor the container, not the theme, decides the width. A section
+ *    that carries .alignfull would otherwise be sized 100vw and shifted by the
+ *    container's padding or boxed offset, overflowing the page sideways.
+ */
+.elementor .scroll-craft.alignfull {
+	width: 100%;
+	max-width: 100%;
+	margin-inline: 0;
+}
