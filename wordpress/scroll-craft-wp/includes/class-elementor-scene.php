@@ -293,6 +293,13 @@ final class Elementor_Scene {
 			}
 			return $bg;
 		}
+		// A plain colour keeps a non-default overlay so it is still there when a picture is added later.
+		if ( abs( $overlay - 0.35 ) > 0.001 ) {
+			return array(
+				'type'    => 'color',
+				'overlay' => $overlay,
+			);
+		}
 		return null;
 	}
 

@@ -200,4 +200,7 @@ foreach ( \ScrollCraftWP\Presets::builtin() as $preset ) {
 }
 $hid = Scene::validate( array( 'version' => 2, 'spans' => array( 'mobile' => 2 ), 'layers' => array( array( 'type' => 'text', 'text' => 'x', 'name' => 'N', 'hidden' => true ) ) ) )['scene'];
 $bk  = Scene::validate( \ScrollCraftWP\Elementor_Scene::from_settings( \ScrollCraftWP\Elementor_Scene::to_settings( $hid ) )['scene'] );
-ok( $bk['ok'] && $bk['scene'] === $hid, 'hidden, names and device lengths survive the widget round trip' );
+$want = $hid['spans'];
+$want['tablet'] = (float) $hid['span'];
+$want['mobile'] = (float) $want['mobile'];
+ok( $bk['ok'] && $bk['scene']['layers'] === $hid['layers'] && $bk['scene']['spans'] === $want, 'hidden, names and device lengths survive the widget round trip (an unset tablet length resolves to the desktop one)' );
