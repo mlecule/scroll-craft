@@ -23,6 +23,8 @@ final class Plugin {
 	public static function init(): void {
 		add_action( 'init', array( self::class, 'on_init' ) );
 		Elementor::init();
+		Library_REST::init();
+		Admin::init();
 		add_action( 'wp_enqueue_scripts', array( Assets::class, 'maybe_enqueue_for_request' ) );
 		add_action( 'admin_notices', array( self::class, 'activation_notice' ) );
 	}
@@ -33,6 +35,7 @@ final class Plugin {
 	public static function on_init(): void {
 		Assets::register();
 		Scenes::register();
+		Presets::register();
 		Block::register();
 	}
 

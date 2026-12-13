@@ -91,6 +91,64 @@ final class Scene {
 	}
 
 	/**
+	 * The compact, re-validatable form of a normalised scene: what is stored and exported.
+	 * Defaults and nulls are dropped, so Scene::validate( Scene::to_input( $s ) ) accepts it
+	 * and returns an identical scene.
+	 *
+	 * @param array<string,mixed> $scene Normalised scene (from validate()).
+	 * @return array<string,mixed>
+	 */
+	public static function to_input( array $scene ): array {
+		$out = array(
+			'version' => self::VERSION,
+			'span'    => $scene['span'],
+			'align'   => $scene['align'],
+		);
+		if ( '' !== $scene['title'] ) {
+			$out = array( 'version' => self::VERSION, 'title' => $scene['title'] ) + array_slice( $out, 1, null, true );
+		}
+		$spans = array_filter( (array) ( $scene['spans'] ?? array() ), static fn( $v ) => null !== $v );
+		if ( $spans ) {
+			$out['spans'] = $spans;
+		}
+		$bg = $scene['background'];
+		$b  = array(
+			'type'    => $bg['type'],
+			'overlay' => $bg['overlay'],
+		);
+		foreach ( array( 'image', 'video', 'poster' ) as $k ) {
+			if ( ! empty( $bg[ $k ] ) ) {
+				$b[ $k ] = (int) $bg[ $k ];
+			}
+		}
+		$out['background'] = $b;
+		$out['palette']    = $scene['palette'];
+		$layers            = array();
+		foreach ( $scene['layers'] as $l ) {
+			$row = array(
+				'type'   => $l['type'],
+				'text'   => $l['text'],
+				'effect' => $l['effect'],
+				'from'   => $l['from'],
+			);
+			foreach ( array( 'to', 'level', 'url' ) as $k ) {
+				if ( null !== $l[ $k ] ) {
+					$row[ $k ] = $l[ $k ];
+				}
+			}
+			if ( '' !== ( $l['name'] ?? '' ) ) {
+				$row['name'] = $l['name'];
+			}
+			if ( ! empty( $l['hidden'] ) ) {
+				$row['hidden'] = true;
+			}
+			$layers[] = $row;
+		}
+		$out['layers'] = $layers;
+		return $out;
+	}
+
+	/**
 	 * Validate a decoded scene.
 	 *
 	 * @param mixed $input Decoded JSON (associative arrays).

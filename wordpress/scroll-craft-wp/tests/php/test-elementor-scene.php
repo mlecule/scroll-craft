@@ -174,4 +174,30 @@ ok( 'left' === $r['scene']['align'], 'unknown position falls back to left' );
 
 // Nothing the widget can emit may carry keys the validator forbids.
 $r = sc_el( $defaults + array( 'html' => '<script>', 'css' => 'x', 'class' => 'y' ), 'unknown settings ignored' );
-ok( array() === array_diff( array_keys( $r['scene'] ), array( 'version', 'span', 'align', 'layers', 'title', 'palette', 'background' ) ), 'only schema keys are emitted' );
+ok( array() === array_diff( array_keys( $r['scene'] ), array( 'version', 'span', 'spans', 'align', 'layers', 'title', 'palette', 'background' ) ), 'only schema keys are emitted' );
+
+// Names, hidden state and device lengths flow from the widget into the scene.
+$r = sc_el( array(
+	'scroll_length'        => 4,
+	'scroll_length_mobile' => 2,
+	'layers'               => array(
+		array( 'layer_type' => 'heading', 'layer_text' => 'Hello', 'layer_name' => '  Main <b>line</b> ', 'effect_heading' => 'rise' ),
+		array( 'layer_type' => 'text', 'layer_text' => 'Draft', 'layer_hidden' => 'yes' ),
+	),
+), 'names and hidden' );
+ok( 'Main line' === $r['scene']['layers'][0]['name'] && true === $r['scene']['layers'][1]['hidden'], 'layer name (tags stripped) and hidden flag reach the scene' );
+ok( 2.0 === $r['scene']['spans']['mobile'] && 4.0 === $r['scene']['spans']['tablet'], 'device scroll lengths reach the scene' );
+
+// Reverse mapping: every built-in preset loads into the widget and comes back identical.
+require_once dirname( __DIR__, 2 ) . '/includes/class-scene-exchange.php';
+require_once dirname( __DIR__, 2 ) . '/includes/class-presets.php';
+foreach ( \ScrollCraftWP\Presets::builtin() as $preset ) {
+	$scene    = Scene::validate( $preset['scene'] )['scene'];
+	$settings = \ScrollCraftWP\Elementor_Scene::to_settings( $scene );
+	$back     = \ScrollCraftWP\Elementor_Scene::from_settings( $settings );
+	$again    = Scene::validate( $back['scene'] );
+	ok( $again['ok'] && $again['scene'] === $scene && array() === $back['notes'], 'preset ' . $preset['id'] . ' survives scene -> widget settings -> scene unchanged', json_encode( $again['errors'] ) . json_encode( $back['notes'] ) );
+}
+$hid = Scene::validate( array( 'version' => 2, 'spans' => array( 'mobile' => 2 ), 'layers' => array( array( 'type' => 'text', 'text' => 'x', 'name' => 'N', 'hidden' => true ) ) ) )['scene'];
+$bk  = Scene::validate( \ScrollCraftWP\Elementor_Scene::from_settings( \ScrollCraftWP\Elementor_Scene::to_settings( $hid ) )['scene'] );
+ok( $bk['ok'] && $bk['scene'] === $hid, 'hidden, names and device lengths survive the widget round trip' );

@@ -62,6 +62,13 @@ final class Elementor_Scene {
 				'type' => $type,
 				'text' => $text,
 			);
+			$name  = self::clean_text( isset( $l['layer_name'] ) ? $l['layer_name'] : '', false );
+			if ( '' !== $name ) {
+				$layer['name'] = mb_substr( $name, 0, Scene::NAME_MAX, 'UTF-8' );
+			}
+			if ( isset( $l['layer_hidden'] ) && 'yes' === $l['layer_hidden'] ) {
+				$layer['hidden'] = true;
+			}
 
 			if ( 'heading' === $type ) {
 				$level           = isset( $l['heading_level'] ) ? (int) $l['heading_level'] : 2;
@@ -103,6 +110,13 @@ final class Elementor_Scene {
 			'layers'  => $layers,
 		);
 
+		if ( abs( $spans['tablet'] - $spans['desktop'] ) > 0.001 || abs( $spans['mobile'] - $spans['desktop'] ) > 0.001 ) {
+			$scene['spans'] = array(
+				'tablet' => $spans['tablet'],
+				'mobile' => $spans['mobile'],
+			);
+		}
+
 		$title = self::clean_text( isset( $s['section_label'] ) ? $s['section_label'] : '', false );
 		if ( '' !== $title ) {
 			$scene['title'] = mb_substr( $title, 0, Scene::TITLE_MAX, 'UTF-8' );
@@ -133,6 +147,85 @@ final class Elementor_Scene {
 			'notes' => $notes,
 			'spans' => $spans,
 		);
+	}
+
+	/**
+	 * The reverse mapping: widget settings that reproduce a validated scene.
+	 *
+	 * This is what lets a preset, a saved scene (shortcode or Gutenberg) or an
+	 * imported file be loaded into an Elementor widget. Media are set only when the
+	 * scene holds attachment IDs of this site; `$media_url` resolves the preview URL.
+	 *
+	 * @param array<string,mixed>         $scene     Validated scene.
+	 * @param callable(int):string|null   $media_url Returns a URL for an attachment ID.
+	 * @return array<string,mixed>
+	 */
+	public static function to_settings( array $scene, ?callable $media_url = null ): array {
+		$layers = array();
+		foreach ( $scene['layers'] as $i => $l ) {
+			$row = array(
+				'_id'           => substr( md5( 'sc-layer-' . $i . '-' . $l['text'] ), 0, 7 ),
+				'layer_type'    => $l['type'],
+				'layer_text'    => $l['text'],
+				'layer_name'    => (string) ( $l['name'] ?? '' ),
+				'layer_hidden'  => ! empty( $l['hidden'] ) ? 'yes' : '',
+				'appears_at'    => array(
+					'unit' => '%',
+					'size' => (int) round( $l['from'] * 100 ),
+				),
+				'disappears_at' => array(
+					'unit' => '%',
+					'size' => null !== $l['to'] ? (int) round( $l['to'] * 100 ) : 0,
+				),
+			);
+			if ( 'heading' === $l['type'] ) {
+				$row['heading_level']  = (string) $l['level'];
+				$row['effect_heading'] = $l['effect'];
+			} elseif ( 'text' === $l['type'] ) {
+				$row['effect_text'] = $l['effect'];
+			} else {
+				$row['button_link'] = array(
+					'url'               => (string) $l['url'],
+					'is_external'       => '',
+					'nofollow'          => '',
+					'custom_attributes' => '',
+				);
+			}
+			$layers[] = $row;
+		}
+		$bg       = $scene['background'];
+		$settings = array(
+			'layers'               => $layers,
+			'section_label'        => $scene['title'],
+			'scroll_length'        => $scene['span'],
+			'scroll_length_tablet' => $scene['spans']['tablet'] ?? '',
+			'scroll_length_mobile' => $scene['spans']['mobile'] ?? '',
+			'text_position'        => $scene['align'],
+			'color_canvas'         => $scene['palette']['canvas'],
+			'color_ink'            => $scene['palette']['ink'],
+			'color_accent'         => $scene['palette']['accent'],
+			'bg_type'              => $bg['type'],
+			'bg_overlay'           => array(
+				'unit' => '%',
+				'size' => (int) round( $bg['overlay'] * 100 ),
+			),
+		);
+		$media    = static function ( $id ) use ( $media_url ): array {
+			return array(
+				'id'  => (int) $id,
+				'url' => null !== $media_url ? $media_url( (int) $id ) : '',
+			);
+		};
+		if ( ! empty( $bg['image'] ) ) {
+			$settings['bg_image'] = $media( $bg['image'] );
+		}
+		if ( ! empty( $bg['video'] ) ) {
+			$settings['bg_video'] = $media( $bg['video'] );
+		}
+		if ( ! empty( $bg['poster'] ) ) {
+			$settings['bg_poster'] = $media( $bg['poster'] );
+		}
+		return $settings;
 	}
 
 	/**

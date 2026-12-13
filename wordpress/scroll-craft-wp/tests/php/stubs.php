@@ -35,3 +35,6 @@ function esc_attr__( $text, $domain = 'default' ) {
 function current_user_can( $cap ) {
 	return $GLOBALS['sc_can'] ?? false;
 }
+function _n( $single, $plural, $number, $domain = 'default' ) {
+	return 1 === (int) $number ? $single : $plural;
+}
