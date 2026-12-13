@@ -28,7 +28,7 @@ const BAD_PHP = /(?:Fatal error|Parse error|Warning|Notice|Deprecated)<\/b>:|(?:
 
 let browser, ids, zipName, versions;
 const opened = [];
-async function http(p, opts = {}) { const r = await fetch(URL_BASE + p, { redirect: "manual", ...opts }); return { status: r.status, text: await r.text(), headers: r.headers }; }
+async function http(p, opts = {}) { const r = await fetch(URL_BASE + p, { redirect: "follow", ...opts }); return { status: r.status, text: await r.text(), headers: r.headers }; }
 async function newPage(ctx = DEVICES.desktop, o = {}) {
   const context = await browser.newContext({ ...ctx, ...o });
   const p = await context.newPage();
@@ -85,14 +85,9 @@ test("clean install and activation from the built ZIP", { skip: SKIP }, () => {
   FINDINGS.seeded = Object.keys(ids);
 });
 
-test("activation refuses to run below the supported PHP/WordPress (requirements check logic)", { skip: SKIP }, () => {
-  const r = wp(["eval", `
-    define('SCROLL_CRAFT_WP_MIN_PHP','99.0'); define('SCROLL_CRAFT_WP_MIN_WP','6.6'); define('SCROLL_CRAFT_WP_FILE','x');
-    $src = file_get_contents(WP_CONTENT_DIR.'/plugins/scroll-craft-wp/scroll-craft-wp.php');
-    preg_match('/function scroll_craft_wp_requirements_error\\(\\) \\{.*?\\n\\}\\n/s', $src, $m);
-    eval(str_replace('scroll_craft_wp_requirements_error','sc_probe',$m[0]));
-    echo sc_probe();`]);
-  assert.match(r.out, /needs PHP 99\.0 or newer/);
+test("the requirements check reports an unsupported PHP version (activation refuses below PHP 8.2 / WP 6.6)", { skip: SKIP }, () => {
+  const r = wp(["eval-file", "wp-content/sc/seed/probe-requirements.php"]);
+  assert.match(r.out, /PROBE:Scroll Craft needs PHP 99\.0 or newer/);
 });
 
 test("page WITHOUT a section loads none of the plugin's assets", { skip: SKIP }, async () => {
@@ -162,9 +157,13 @@ test("permissions: REST scene creation and publishing", { skip: SKIP }, async ()
   assert.equal((await post("contributor", "publish")).status, 403, "contributor cannot publish");
   const pub = await post("editor", "publish");
   assert.equal(pub.status, 201, "editor can publish");
-  // Listing is not public.
+  // Scenes are not public: anonymous visitors get no scene from the REST API (an empty list or a refusal), never its content.
   const list = await fetch(`${URL_BASE}/?rest_route=/wp/v2/scroll-craft-scenes`);
-  assert.ok([401, 403].includes(list.status), "anonymous listing must be refused, got " + list.status);
+  const listBody = await list.text();
+  assert.ok([401, 403].includes(list.status) || (list.status === 200 && JSON.parse(listBody).length === 0), `anonymous listing must expose nothing, got ${list.status} ${listBody.slice(0, 200)}`);
+  assert.doesNotMatch(listBody, /Shortcoded|Scene pub/);
+  const single = await fetch(`${URL_BASE}/?rest_route=/wp/v2/scroll-craft-scenes/${ids.scene}`);
+  assert.ok([401, 403, 404].includes(single.status), "anonymous single read must be refused, got " + single.status);
   // Unprivileged users cannot see draft scenes through the shortcode either.
   const draftPage = await http("/?page_id=" + ids.shortcode_draft);
   assert.doesNotMatch(draftPage.text, /Hidden/);
@@ -278,14 +277,16 @@ test("Gutenberg: the block can be inserted and edited in the real editor, and th
   await h.p.goto(`${URL_BASE}/wp-admin/post-new.php?post_type=page`);
   await h.p.waitForFunction(() => window.wp && wp.data && wp.data.select("core/block-editor") && wp.blocks.getBlockType("scroll-craft/section"), null, { timeout: 60000 });
   await h.p.evaluate(() => { try { wp.data.dispatch("core/preferences").set("core/edit-post", "welcomeGuide", false); wp.data.dispatch("core/preferences").set("core/edit-post", "fullscreenMode", false); } catch (e) {} });
-  await h.p.evaluate(() => { const b = wp.blocks.createBlock("scroll-craft/section"); wp.data.dispatch("core/block-editor").insertBlock(b); });
-  await h.p.waitForSelector(".scroll-craft-editor", { timeout: 20000 });
-  assert.match(await h.p.textContent(".scroll-craft-editor"), /Your headline here/);
-  // Edit through the real Inspector UI.
-  await h.p.click(".scroll-craft-editor");
+  const clientId = await h.p.evaluate(() => { const b = wp.blocks.createBlock("scroll-craft/section"); wp.data.dispatch("core/block-editor").insertBlock(b); wp.data.dispatch("core/block-editor").selectBlock(b.clientId); try { wp.data.dispatch("core/edit-post").openGeneralSidebar("edit-post/block"); } catch (e) {} return b.clientId; });
+  // apiVersion 3 blocks render inside the editor's canvas iframe (WordPress 6.6 always iframes them).
+  const canvas = (await h.p.$('iframe[name="editor-canvas"]')) ? h.p.frameLocator('iframe[name="editor-canvas"]') : h.p;
+  await canvas.locator(".scroll-craft-editor").waitFor({ timeout: 30000 });
+  assert.match(await canvas.locator(".scroll-craft-editor").textContent(), /Your headline here/);
+  // Edit through the real Inspector UI (main document, not the iframe).
   const field = h.p.getByLabel("Text", { exact: true }).first();
   await field.fill("Edited in the editor");
-  assert.match(await h.p.textContent(".scroll-craft-editor"), /Edited in the editor/, "static preview follows the inspector");
+  assert.match(await canvas.locator(".scroll-craft-editor").textContent(), /Edited in the editor/, "static preview follows the inspector");
+  assert.ok(clientId);
   const blocks = await h.p.evaluate(() => wp.data.select("core/block-editor").getBlocks().map((b) => b.name));
   assert.deepEqual(blocks, ["scroll-craft/section"]);
   await h.p.evaluate(() => wp.data.dispatch("core/editor").editPost({ title: "SC editor page", status: "publish" }));

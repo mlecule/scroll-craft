@@ -11,10 +11,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (n, d) => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : d; };
 const core = arg("core", "latest");
 const php = arg("php", "8.2");
-// Third-party versions are pinned exactly. Plugin Check follows "latest stable" because its checks track current WordPress.org rules; the resolved version is recorded in the CI log.
+// Third-party versions are pinned exactly; the versions that actually ran are printed by the CI job and recorded in dist/wp-findings.json.
 export const PINS = {
   elementor: "https://downloads.wordpress.org/plugin/elementor.3.28.4.zip",
-  "plugin-check": "https://downloads.wordpress.org/plugin/plugin-check.latest-stable.zip",
+  "plugin-check": "https://downloads.wordpress.org/plugin/plugin-check.2.2.0.zip",
   "twentytwentyfour": "https://downloads.wordpress.org/theme/twentytwentyfour.1.3.zip",
   "twentytwentyone": "https://downloads.wordpress.org/theme/twentytwentyone.2.4.zip",
 };
