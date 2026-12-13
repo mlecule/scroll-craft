@@ -50,6 +50,13 @@ final class Scene_Exchange {
 
 	private const ENVELOPE_KEYS = array( 'format', 'exchange_version', 'generator', 'name', 'description', 'scene', 'media' );
 	private const MEDIA_KEYS    = array( 'role', 'kind', 'filename', 'mime', 'width', 'height', 'alt' );
+	/** File extensions a media entry may carry, per kind. A file name is only a hint for a person; it is never used to write a file. */
+	private const EXT           = array(
+		'image' => array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif' ),
+		'video' => array( 'mp4', 'webm', 'm4v' ),
+	);
+	/** Executable or active-content extensions that may not appear anywhere in a name (blocks "shell.php.png" style tricks). */
+	private const BAD_SEGMENT   = '/^(php\d?|phtml|pht|phps|phar|html?|xhtml|svgz?|js|mjs|exe|dll|sh|bat|cmd|com|scr|msi|asp|aspx|jsp|cgi|pl|py|htaccess)$/i';
 	private const MIME          = array(
 		'image' => array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif' ),
 		'video' => array( 'video/mp4', 'video/webm' ),
@@ -78,11 +85,12 @@ final class Scene_Exchange {
 			}
 			$kind = self::ROLES[ $role ];
 			$info = null !== $describe ? $describe( (int) $id, $kind ) : null;
+			$mime = is_array( $info ) && isset( $info['mime'] ) && in_array( $info['mime'], self::MIME[ $kind ], true ) ? $info['mime'] : self::MIME[ $kind ][0];
 			$row  = array(
 				'role'     => $role,
 				'kind'     => $kind,
-				'filename' => self::safe_filename( is_array( $info ) && isset( $info['filename'] ) ? (string) $info['filename'] : $kind ),
-				'mime'     => is_array( $info ) && isset( $info['mime'] ) && in_array( $info['mime'], self::MIME[ $kind ], true ) ? $info['mime'] : self::MIME[ $kind ][0],
+				'filename' => self::export_filename( is_array( $info ) && isset( $info['filename'] ) ? (string) $info['filename'] : $kind, $kind, $mime ),
+				'mime'     => $mime,
 			);
 			foreach ( array( 'width', 'height' ) as $dim ) {
 				if ( is_array( $info ) && isset( $info[ $dim ] ) && is_int( $info[ $dim ] ) && $info[ $dim ] >= 1 && $info[ $dim ] <= 20000 ) {
@@ -322,6 +330,12 @@ final class Scene_Exchange {
 					'code'    => 'format',
 					'message' => 'Must be a plain file name (no folders, no special characters).',
 				);
+			} elseif ( ! self::extension_ok( $fn, $kind ) ) {
+				$errors[] = array(
+					'path'    => $path . '.filename',
+					'code'    => 'format',
+					'message' => 'The file name must end in ' . implode( ', ', self::EXT[ $kind ] ) . ' and must not contain an executable extension.',
+				);
 			} else {
 				$row['filename'] = $fn;
 			}
@@ -436,6 +450,56 @@ final class Scene_Exchange {
 	 */
 	private static function one_line( string $s ): string {
 		return trim( preg_replace( '/\s+/u', ' ', preg_replace( '/[\x00-\x1F\x7F]/', ' ', $s ) ?? '' ) ?? '' );
+	}
+
+	/**
+	 * A name for an export that the importer will accept: plain characters, a known extension, nothing executable inside.
+	 *
+	 * @param string $name Original name.
+	 * @param string $kind image|video.
+	 * @param string $mime The entry's MIME type (decides the extension when the name has none we accept).
+	 */
+	private static function export_filename( string $name, string $kind, string $mime ): string {
+		$name = self::safe_filename( $name );
+		if ( self::extension_ok( $name, $kind ) ) {
+			return $name;
+		}
+		$ext  = array(
+			'image/jpeg' => 'jpg',
+			'image/png'  => 'png',
+			'image/gif'  => 'gif',
+			'image/webp' => 'webp',
+			'image/avif' => 'avif',
+			'video/mp4'  => 'mp4',
+			'video/webm' => 'webm',
+		);
+		$stem = preg_replace( '/[^\p{L}\p{N}_\- ]+/u', '-', pathinfo( $name, PATHINFO_FILENAME ) ) ?? '';
+		$stem = trim( $stem, ' -' );
+		return ( '' === $stem ? $kind : mb_substr( $stem, 0, 100, 'UTF-8' ) ) . '.' . ( $ext[ $mime ] ?? self::EXT[ $kind ][0] );
+	}
+
+	/**
+	 * Is this file name's extension one we accept for the media kind, with no executable extension hidden in it?
+	 *
+	 * @param string $name File name.
+	 * @param string $kind image|video.
+	 */
+	private static function extension_ok( string $name, string $kind ): bool {
+		$parts = explode( '.', $name );
+		if ( count( $parts ) < 2 ) {
+			return false;
+		}
+		$last = strtolower( (string) array_pop( $parts ) );
+		if ( ! in_array( $last, self::EXT[ $kind ], true ) ) {
+			return false;
+		}
+		array_shift( $parts );
+		foreach ( $parts as $segment ) {
+			if ( 1 === preg_match( self::BAD_SEGMENT, trim( $segment ) ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**

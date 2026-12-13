@@ -11,6 +11,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const { chromium } = require("playwright-core");
+import { record, unexplained } from "../support/error-compare.mjs";
 
 const BASE = process.env.SC_WP_BASE || "http://wordpress-plugin-lab.local";
 const POST = process.env.SC_WP_POST;
@@ -20,7 +21,11 @@ if (!POST || !EXE) { console.error("need SC_WP_POST and a Chromium-family browse
 
 const results = [];
 const check = (name, pass, detail = "") => { results.push({ name, pass: !!pass, detail: String(detail) }); };
+// Errors are captured with their FULL message and stack, never just a snippet. A baseline error excuses a later one only when
+// the message is identical and the top stack frames come from the same scripts; a stack that touches a Scroll Craft file is
+// never excused (see the comparison at the end). Stack traces stay in the report so a failure can be diagnosed.
 const errors = [];
+const rec = (list, kind, message, stack) => list.push(record(kind, message, stack));
 const browser = await chromium.launch({ executablePath: EXE, headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 950 } });
 const host = new URL(BASE).hostname;
@@ -64,8 +69,8 @@ let promosDismissed = 0;
 
 async function openEditor(post) {
   const page = await ctx.newPage();
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message} @ ${String(e.stack || "").split("\n").slice(1, 3).map((l) => l.trim().replace(/\?ver=[^ )]*/g, "")).join(" <- ")}`));
-  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) errors.push(`console: ${m.text().slice(0, 200)}`); });
+  page.on("pageerror", (e) => rec(errors, "pageerror", e.message, e.stack));
+  page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) { const loc = m.location(); rec(errors, "console", m.text(), `x\n${loc.url || ""}:${loc.lineNumber}:${loc.columnNumber}`); } });
   await page.goto(`${BASE}/wp-admin/post.php?post=${post}&action=elementor`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.elementor?.documents?.getCurrent?.() && document.querySelector("#elementor-preview-iframe")?.contentWindow?.document?.querySelector(".elementor-widget-scroll-craft-section .sc-root"), null, { timeout: 90000 });
   await page.waitForTimeout(1200);
@@ -257,18 +262,18 @@ if (OVERFLOW_POST) {
 const baseline = [];
 if (process.env.SC_WP_BASELINE_POST) {
   const bp = await ctx.newPage();
-  bp.on("pageerror", (e) => baseline.push(e.message));
-  bp.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) baseline.push(`console: ${m.text().slice(0, 200)}`); });
+  bp.on("pageerror", (e) => rec(baseline, "pageerror", e.message, e.stack));
+  bp.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) { const loc = m.location(); rec(baseline, "console", m.text(), `x\n${loc.url || ""}:${loc.lineNumber}:${loc.columnNumber}`); } });
   await bp.goto(`${BASE}/wp-admin/post.php?post=${process.env.SC_WP_BASELINE_POST}&action=elementor`, { waitUntil: "domcontentloaded" });
   await bp.waitForFunction(() => window.elementor?.documents?.getCurrent?.(), null, { timeout: 90000 });
   await bp.waitForTimeout(2500);
   await dismissElementorPromos(bp);
   await bp.close();
 }
-const known = (e) => baseline.some((b) => e.includes(b.replace(/^console: /, "")));
-const ours = errors.filter((e) => !known(e));
-check("no JavaScript errors from Scroll Craft in the editor or preview", ours.length === 0, ours.slice(0, 5).join(" || "));
-check("(info) errors that Elementor itself raises with no Scroll Craft widget on the page", true, baseline.length ? `${baseline.length} on a plain page: ${[...new Set(baseline)].slice(0, 3).join(" || ")}` : "none");
+const ours = unexplained(errors, baseline);
+const show = (e) => `${e.kind}: ${e.message.slice(0, 300)} @ ${e.raw}`;
+check("no JavaScript errors from Scroll Craft in the editor or preview", ours.length === 0, ours.slice(0, 5).map(show).join(" || "));
+check("(info) errors that Elementor itself raises with no Scroll Craft widget on the page", true, baseline.length ? `${baseline.length} on a plain page: ${[...new Set(baseline.map(show))].slice(0, 3).join(" || ")}` : "none");
 await browser.close();
 const failed = results.filter((r) => !r.pass);
 console.log(JSON.stringify({ base: BASE, passed: results.length - failed.length, failed: failed.length, results }, null, 1));

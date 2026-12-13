@@ -159,6 +159,16 @@ test("hostile scenes stored directly in the database never reach visitors", { sk
   for (const id of Object.values(ids.evil)) { await h.p.goto(`${URL_BASE}/?page_id=${id}`); assert.equal(await h.p.evaluate(() => window.__pwn), undefined); }
 });
 
+test("library: REST permissions, ownership, hostile imports, export privacy (in-process, synthetic users)", { skip: SKIP }, () => {
+  const r = wp(["eval-file", "wp-content/sc/seed/test-library-security.php", "--user=admin"]);
+  const m = /SECURITY:(.*)/.exec(r.out);
+  assert.ok(m, "the security test must print its result: " + r.out.slice(-500) + r.err.slice(-500));
+  const d = JSON.parse(m[1]);
+  console.log(`# library-security ${d.passed}/${d.count} passed`);
+  assert.equal(d.failed, 0, "failures: " + JSON.stringify(d.failures));
+  assert.ok(d.count >= 50, "the suite must really run (got " + d.count + " checks)");
+});
+
 test("permissions: REST scene creation and publishing", { skip: SKIP }, async () => {
   const auth = (role) => "Basic " + Buffer.from(`${ids.users[role].login}:${ids.users[role].app_password}`).toString("base64");
   const body = (status) => JSON.stringify({ title: "REST scene", status, content: '<!-- wp:scroll-craft/section {"scene":{"version":1,"layers":[{"type":"text","text":"x"}]}} /-->' });

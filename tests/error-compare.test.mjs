@@ -1,0 +1,12 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { record, unexplained } from "./support/error-compare.mjs";
+const el = (msg, file = "editor.js") => record("pageerror", msg, `Error: ${msg}\n    at f (http://x/wp-content/plugins/elementor/assets/js/${file}?ver=1:10:5)\n    at g (http://x/wp-content/plugins/elementor/assets/js/${file}?ver=1:20:1)`);
+const sc = (msg) => record("pageerror", msg, `Error: ${msg}\n    at h (http://x/wp-content/plugins/scroll-craft-wp/assets/elementor.js?ver=0.3.0:5:9)`);
+test("an identical baseline error is excused", () => assert.equal(unexplained([el("Cannot read x")], [el("Cannot read x")]).length, 0));
+test("a similar but different message is NOT excused", () => assert.equal(unexplained([el("Cannot read x of undefined")], [el("Cannot read x")]).length, 1));
+test("the same message from a different script is NOT excused", () => assert.equal(unexplained([el("boom", "other.js")], [el("boom")]).length, 1));
+test("an error from Scroll Craft is never excused, even with the baseline's exact text", () => assert.equal(unexplained([sc("Cannot read x")], [el("Cannot read x")]).length, 1));
+test("a baseline error excuses only one occurrence", () => assert.equal(unexplained([el("a"), el("a"), el("a")], [el("a")]).length, 2));
+test("a Scroll Craft error that mimics a baseline message in its text is still reported", () => assert.equal(unexplained([record("console", "Cannot read x", "x\nhttp://x/wp-content/plugins/scroll-craft-wp/assets/timeline.js:1:1")], [record("console", "Cannot read x", "x\nhttp://x/elementor.js:1:1")]).length, 1));
+test("stack traces are kept for diagnosis", () => assert.match(sc("m").raw, /scroll-craft-wp\/assets\/elementor\.js/));
