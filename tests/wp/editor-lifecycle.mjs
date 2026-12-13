@@ -43,6 +43,25 @@ if (process.env.SC_WP_THROTTLE) {
   ctx.on("page", async (pg) => { const c = await ctx.newCDPSession(pg); await c.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SC_WP_THROTTLE) }); });
 }
 
+// A user's first visit to the Elementor editor can show Elementor's own announcement dialog (an AI trial promotion) over the whole
+// editor. It is not part of this plugin; a person would close it, so the test does too (and records that it appeared).
+async function dismissElementorPromos(page) {
+  for (let i = 0; i < 3; i++) {
+    const overlay = page.locator("#e-announcements-root .announcements-screen-overlay").first();
+    if (!(await overlay.isVisible().catch(() => false))) {
+      await page.waitForTimeout(700);
+      if (!(await overlay.isVisible().catch(() => false))) return;
+    }
+    promosDismissed++;
+    // The dialog's close control is its only <button>; "Skip" is plain text. Fall back to Escape.
+    const close = page.locator("#e-announcements-root button").first();
+    if (await close.isVisible().catch(() => false)) await close.click({ timeout: 5000 }).catch(() => {});
+    else await page.keyboard.press("Escape");
+    await page.waitForTimeout(500);
+  }
+}
+let promosDismissed = 0;
+
 async function openEditor(post) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
@@ -50,6 +69,7 @@ async function openEditor(post) {
   await page.goto(`${BASE}/wp-admin/post.php?post=${post}&action=elementor`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.elementor?.documents?.getCurrent?.() && document.querySelector("#elementor-preview-iframe")?.contentWindow?.document?.querySelector(".elementor-widget-scroll-craft-section .sc-root"), null, { timeout: 90000 });
   await page.waitForTimeout(1200);
+  await dismissElementorPromos(page);
   return page;
 }
 // State of the preview frame, read from inside it.
