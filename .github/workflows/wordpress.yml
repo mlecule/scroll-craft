@@ -68,7 +68,7 @@ jobs:
           cache-dependency-path: |
             package-lock.json
             wordpress/package-lock.json
-      - name: Install (root tooling: Playwright core only)
+      - name: "Install root tooling (Playwright core only)"
         run: npm ci --ignore-scripts
       - name: Install wp-env (pinned in wordpress/package-lock.json)
         working-directory: wordpress
