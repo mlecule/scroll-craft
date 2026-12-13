@@ -20,9 +20,9 @@ interface Media_Source {
 	 * missing or is not an allowed image type.
 	 *
 	 * @param int    $id    Attachment ID.
-	 * @param string $class CSS class for the image.
+	 * @param string $css_class CSS class for the image.
 	 */
-	public function image_html( int $id, string $class ): string;
+	public function image_html( int $id, string $css_class ): string;
 
 	/**
 	 * Local URL of a video attachment, or null if it is missing or not an

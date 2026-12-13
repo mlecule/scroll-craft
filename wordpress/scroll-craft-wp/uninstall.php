@@ -22,7 +22,7 @@ delete_option( 'scroll_craft_wp_version' );
 delete_transient( 'scroll_craft_wp_activated' );
 
 if ( defined( 'SCROLL_CRAFT_WP_DELETE_DATA' ) && true === SCROLL_CRAFT_WP_DELETE_DATA ) {
-	$scene_ids = get_posts(
+	$scroll_craft_wp_scene_ids = get_posts(
 		array(
 			'post_type'      => 'scroll_craft_scene',
 			'post_status'    => 'any',
@@ -31,7 +31,7 @@ if ( defined( 'SCROLL_CRAFT_WP_DELETE_DATA' ) && true === SCROLL_CRAFT_WP_DELETE
 			'no_found_rows'  => true,
 		)
 	);
-	foreach ( $scene_ids as $scene_id ) {
-		wp_delete_post( (int) $scene_id, true );
+	foreach ( $scroll_craft_wp_scene_ids as $scroll_craft_wp_scene_id ) {
+		wp_delete_post( (int) $scroll_craft_wp_scene_id, true );
 	}
 }

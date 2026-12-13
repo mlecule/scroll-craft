@@ -43,8 +43,23 @@ jobs:
         working-directory: wordpress
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
       - name: PHPStan
+        if: success() || failure()
         working-directory: wordpress
         run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+      - name: Auto-fixable style issues, as a patch to review (only when PHPCS failed)
+        if: failure()
+        working-directory: wordpress
+        run: |
+          vendor/bin/phpcbf --standard=phpcs.xml.dist || true
+          git diff --no-color -- scroll-craft-wp > "$RUNNER_TEMP/phpcbf.patch" || true
+          wc -l "$RUNNER_TEMP/phpcbf.patch"
+      - name: Upload the patch
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phpcbf-patch
+          path: ${{ runner.temp }}/phpcbf.patch
+          if-no-files-found: ignore
 
   # Real WordPress in Docker (wp-env), installed from the built ZIP.
   wordpress:

@@ -139,7 +139,13 @@ test("hostile scenes stored directly in the database never reach visitors", { sk
     assert.equal(r.status, 200, kind);
     assert.doesNotMatch(r.text, BAD_PHP, kind);
     assert.doesNotMatch(r.text, /<script>window\.__pwn|onerror=|javascript:window|evil\.example/, `${kind}: payload leaked`);
-    assert.doesNotMatch(r.text, /class="[^"]*\bscroll-craft\b/, `${kind}: an invalid scene must not render for visitors`);
+    if (kind === "media") {
+      // Valid scene whose media id is not a Media Library attachment: renders as a plain section, never a broken or foreign image.
+      assert.match(r.text, /class="[^"]*\bscroll-craft\b/, "media: section still renders");
+      assert.doesNotMatch(r.text, /sc-stage__poster|<video/, "media: nothing is rendered for a non-attachment id");
+    } else {
+      assert.doesNotMatch(r.text, /class="[^"]*\bscroll-craft\b/, `${kind}: an invalid scene must not render for visitors`);
+    }
   }
   // Guard against a vacuous test: the stored content must really be the hostile scene (not WordPress-mangled JSON that falls back to the default scene).
   const stored = wp(["post", "get", String(ids.evil.markup), "--field=post_content"]).out;
@@ -160,6 +166,8 @@ test("permissions: REST scene creation and publishing", { skip: SKIP }, async ()
   assert.equal((await post("contributor", "publish")).status, 403, "contributor cannot publish");
   const pub = await post("editor", "publish");
   assert.equal(pub.status, 201, "editor can publish");
+  const probe = wp(["eval-file", "wp-content/sc/seed/probe-rest.php"]);
+  console.log("# rest-probe " + probe.out.replace(/\n/g, " "));
   // Scenes are not public: anonymous visitors get no scene from the REST API (an empty list or a refusal), never its content.
   const list = await fetch(`${URL_BASE}/?rest_route=/wp/v2/scroll-craft-scenes`);
   const listBody = await list.text();

@@ -431,11 +431,11 @@ final class Scene {
 	 *
 	 * @param array<mixed>      $obj  Object.
 	 * @param string            $key  Key.
-	 * @param array<int,string> $list Allowed values.
+	 * @param array<int,string> $allowed Allowed values.
 	 * @param string            $path Path.
 	 * @param string            $def  Default.
 	 */
-	private function enum_of( array $obj, string $key, array $list, string $path, string $def ): string {
+	private function enum_of( array $obj, string $key, array $allowed, string $path, string $def ): string {
 		if ( ! array_key_exists( $key, $obj ) ) {
 			return $def;
 		}
@@ -444,8 +444,8 @@ final class Scene {
 			$this->err( $path, 'type', 'Must be a string.' );
 			return $def;
 		}
-		if ( ! in_array( $v, $list, true ) ) {
-			$this->err( $path, 'enum', 'Must be one of: ' . implode( ', ', $list ) . '.' );
+		if ( ! in_array( $v, $allowed, true ) ) {
+			$this->err( $path, 'enum', 'Must be one of: ' . implode( ', ', $allowed ) . '.' );
 			return $def;
 		}
 		return $v;

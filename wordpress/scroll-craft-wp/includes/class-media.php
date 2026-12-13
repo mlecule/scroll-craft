@@ -35,9 +35,9 @@ final class Media implements Media_Source {
 	 * {@inheritdoc}
 	 *
 	 * @param int    $id    Attachment ID.
-	 * @param string $class CSS class.
+	 * @param string $css_class CSS class.
 	 */
-	public function image_html( int $id, string $class ): string {
+	public function image_html( int $id, string $css_class ): string {
 		if ( ! $this->is_allowed( $id, self::IMAGE_TYPES ) ) {
 			return '';
 		}
@@ -47,7 +47,7 @@ final class Media implements Media_Source {
 			'full',
 			false,
 			array(
-				'class'    => $class,
+				'class'    => $css_class,
 				'alt'      => '',
 				'loading'  => 'lazy',
 				'decoding' => 'async',

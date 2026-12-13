@@ -28,6 +28,11 @@
 		</properties>
 	</rule>
 
+	<!-- WordPress' own build convention names the block dependency file index.asset.php. -->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>*/blocks/*/index.asset.php</exclude-pattern>
+	</rule>
+
 	<!-- Minimum supported versions. -->
 	<config name="minimum_wp_version" value="6.6"/>
 	<config name="testVersion" value="8.2-"/>
