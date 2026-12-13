@@ -238,7 +238,7 @@ Acceptance criteria: a clean-room install from the released zip passes the full 
 | `playwright-core` 1.66.0 (exact) | verification harness, browser tests | Pinned in root and build template |
 | Chrome, Chromium or Edge | harness, smoke and browser tests | Present on GitHub runners |
 | Full ffmpeg | HTML Edition encoding and contact sheets | Not needed for tests |
-| PHP 7.4+ (target to confirm), WordPress current and previous major | Phases 3 to 6 | Decide minimums in 3.1 |
+| PHP 8.2+ and WordPress 6.6+ (decided; enforced by plugin headers, an activation check and CI on exactly those versions) | Phases 3 to 6 | Not changed without an ADR |
 | `@wordpress/env`, PHPCS, PHPStan, PHPUnit | Phase 3 CI | Pin exact versions when introduced |
 | Elementor Free, PRO Elements, Elementor Pro licence | Phase 4 | Pro cannot be redistributed in CI; manual licensed run |
 | kie.ai account | optional, HTML Edition and AI add-on | Never required |

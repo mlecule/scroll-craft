@@ -38,6 +38,10 @@ foreach ( get_posts( array( 'post_type' => array( 'post', 'page', 'scroll_craft_
 }
 
 $make = static function ( array $args ): int {
+	// wp_insert_post() expects SLASHED data: without wp_slash() WordPress strips the backslashes that escape quotes in the block JSON and corrupts it.
+	if ( isset( $args['post_content'] ) ) {
+		$args['post_content'] = wp_slash( $args['post_content'] );
+	}
 	$id = wp_insert_post( array_merge( array( 'post_status' => 'publish', 'post_type' => 'page', 'post_author' => 1, 'meta_input' => array( '_sc_seed' => 1 ) ), $args ), true );
 	if ( is_wp_error( $id ) ) {
 		fwrite( STDERR, $id->get_error_message() . "\n" );

@@ -100,6 +100,7 @@ jobs:
           SCROLLCRAFT_REQUIRE_BROWSER: "1"
           SCROLLCRAFT_EXPECT_WP: ${{ matrix.expect }}
       - name: Plugin Check (WordPress.org rules) against the installed ZIP
+        if: success() || failure()
         working-directory: wordpress
         run: |
           npx wp-env run cli wp plugin activate plugin-check

@@ -1,21 +1,61 @@
-# Scroll Craft for WordPress (working name)
+# Scroll Craft for WordPress (development build 0.1.0)
 
-**Status: not started.** This folder currently holds only the generated engine assets that the WordPress Edition will ship. There is no plugin file, no PHP, no block and no Elementor widget yet; those are Phase 3 and 4 of `ROADMAP.md`.
+Native WordPress edition of Scroll Craft. One block, **Scroll Craft Section**, with visual controls. No code, no Claude, no AI credits, no outside services. It uses the same scroll engine as the HTML Edition (`packages/engine`), scoped so it cannot restyle your theme.
 
-- `assets/engine/scrollcraft.js`: the shared animation engine, identical to the HTML Edition's.
-- `assets/engine/scrollcraft.scoped.css`: the same stylesheet with every rule contained under `.sc-root`, so it cannot restyle a theme.
+Requires WordPress 6.6+ and PHP 8.2+. Elementor is not required; Elementor Free works through the shortcode today (a native widget is Phase 4, not started).
 
-Both files are **generated** from `packages/engine/src` by `npm run engine:build`. Do not edit them here.
+## Install (development)
 
-Targets: WordPress 6.6+, PHP 8.2+, Elementor Free and PRO Elements (no Elementor Pro required), no AI required.
+1. Build the ZIP: `npm ci && npm run wp:zip` (writes `dist/scroll-craft-wp-0.1.0.zip`). CI also uploads it as an artifact of the `WordPress edition` workflow.
+2. WordPress admin, Plugins, Add New, Upload Plugin, choose the ZIP, Activate.
+3. Do not install this on a production or client site yet. It is a development build.
 
-Using the assets by hand on any page today:
+## Use
 
-```html
-<link rel="stylesheet" href="scrollcraft.scoped.css">
-<div class="sc-root"> ...acts with data-sc-* attributes... </div>
-<script src="scrollcraft.js"></script>
-<script>ScrollCraft.mountAll();</script>
+1. Edit a page and add **Scroll Craft Section** (Design category).
+2. In the sidebar: change the heading and text, add layers (heading, paragraph, button), pick how each appears and when, choose a background (colour, Media Library image, or scroll-controlled video with a poster), the scroll length and colours.
+3. The editor shows a static preview with a position slider. The animation runs on the published page.
+
+### Reusable scenes and the shortcode
+
+**Scroll Craft > Add new scene** creates a scene: an ordinary non-public post containing one Scroll Craft Section. Insert it anywhere (classic themes, widgets, page builders) with `[scroll_craft id="123"]`; the scene list shows each shortcode. Only **published**, non-password-protected scenes render for visitors. Editors who view a page with a bad id or an unpublished scene see a short notice; visitors see nothing.
+
+## Behaviour you can rely on
+
+- **Content first.** The text is real HTML rendered by PHP. With JavaScript off, blocked, or failing, visitors get a normal readable section (no pinned stage, nothing hidden).
+- **Reduced motion.** The scrub video is never downloaded and the poster stays.
+- **Assets load only on pages that contain a section**, once, deferred, in the footer, versioned by file hash. No CDN, no inline user script.
+- **Several sections per page** are independent (unique ids, per-section mounting).
+- **Diagnostics.** If a parent element (theme or page-builder setting such as Elementor "Overflow: Hidden") clips scrolling, pinning cannot work. Users who can edit see a dismissable notice naming the element. Visitors never do.
+- **No outbound requests, no AI, no paid dependency.** Nothing is sent anywhere.
+- **Safe by construction.** Scenes are validated against a closed schema (`packages/scene-schema`) at render time: unknown keys, out-of-range numbers, markup in text, unsafe links and non-Media-Library media are rejected. An invalid scene shows editors an error list and visitors nothing. Output is escaped again at the point of printing.
+- **Uninstall keeps your content.** Deleting the plugin removes only its own option. To also delete saved scenes add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to `wp-config.php` first.
+
+## Layout
+
+```
+scroll-craft-wp.php        main file: headers, PHP/WP version gate, activation/deactivation
+includes/class-scene.php   scene validation (mirror of packages/scene-schema/validate.mjs)
+includes/class-renderer.php  scene -> markup (pure, unit-tested without WordPress)
+includes/class-block.php   dynamic block + render callback
+includes/class-scenes.php  scene post type, shortcode, admin column
+includes/class-assets.php  register/enqueue once, conditional loading
+includes/class-media.php   Media Library lookups (images jpeg/png/gif/webp/avif, video mp4/webm)
+blocks/section/            block.json + editor script (plain JS, no build step)
+assets/                    frontend.js, plugin CSS, assets/engine/* (GENERATED, do not edit)
+tests/php/                 dependency-free PHP unit tests (php tests/php/run.php)
 ```
 
-If an ancestor has `overflow: hidden`, `auto` or `scroll`, pinned acts cannot stick. The engine reports this in the console (`ScrollCraft.diagnose(root)`).
+`assets/engine/` is generated from `packages/engine/src` by `npm run engine:build`. CI fails if it drifts.
+
+## Tests
+
+`php tests/php/run.php` (unit, simulated WordPress functions), `npm test` (includes real-browser tests of the renderer output), and the real-WordPress suite in CI (`.github/workflows/wordpress.yml`, `tests/wp/`). See `ROADMAP.md` for exactly what has and has not been verified.
+
+## Known limitations
+
+See ROADMAP.md, Phase 3 results. In short: no visual timeline yet, no Elementor widget (Phase 4), worldflight mode is not available in scoped mode, Chromium is the only browser tested, and the editor preview is static.
+
+## Licence
+
+Plugin code: GPL-2.0-or-later. The bundled engine in `assets/engine/` is MIT, copyright Nate Herk (upstream) with this fork's changes; its licence ships next to it (`LICENSE-ENGINE-MIT.txt`).

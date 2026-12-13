@@ -13,5 +13,6 @@ require_once __DIR__ . '/class-media.php';
 require_once __DIR__ . '/class-renderer.php';
 require_once __DIR__ . '/class-assets.php';
 require_once __DIR__ . '/class-block.php';
+require_once __DIR__ . '/class-scenes-rest-controller.php';
 require_once __DIR__ . '/class-scenes.php';
 require_once __DIR__ . '/class-plugin.php';

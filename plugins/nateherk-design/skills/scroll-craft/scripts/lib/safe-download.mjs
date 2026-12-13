@@ -65,8 +65,11 @@ export async function safeDownload(rawUrl, out, opts = {}) {
       cb(null, chunk);
     },
   });
+  // Open synchronously: createWriteStream(path) opens asynchronously, so on an early failure the file could be
+  // created AFTER the cleanup below and be left behind (seen as a flaky leftover .part file on Node 20).
+  const fd = fs.openSync(tmp, "w");
   try {
-    await pipeline(Readable.fromWeb(res.body), cap, fs.createWriteStream(tmp));
+    await pipeline(Readable.fromWeb(res.body), cap, fs.createWriteStream(tmp, { fd }));
     fs.renameSync(tmp, dest);
   } catch (e) {
     try { fs.rmSync(tmp, { force: true }); } catch {}

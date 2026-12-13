@@ -79,7 +79,7 @@ test("clean install and activation from the built ZIP", { skip: SKIP }, () => {
   assert.match(wp(["eval", "echo WP_Block_Type_Registry::get_instance()->is_registered('scroll-craft/section') ? 'yes' : 'no';"]).out, /yes/, "block registered");
   assert.match(wp(["eval", "echo post_type_exists('scroll_craft_scene') ? 'yes' : 'no';"]).out, /yes/, "scene post type registered");
   assert.match(wp(["eval", "echo shortcode_exists('scroll_craft') ? 'yes' : 'no';"]).out, /yes/, "shortcode registered");
-  const seed = wp(["eval-file", "wp-content/sc/seed/seed.php"]);
+  const seed = wp(["eval-file", "wp-content/sc/seed/seed.php", "--user=admin"]);
   assert.doesNotMatch(seed.out.replace(/SEED_JSON:.*/, "") + seed.err, BAD_PHP);
   ids = seedJson(seed.out);
   FINDINGS.seeded = Object.keys(ids);
@@ -107,7 +107,7 @@ test("block renders; assets load exactly once even with three sections; markup i
       assert.equal((r.text.match(asset) || []).length, 1, `${asset} must appear once on a page with ${n} sections`);
     }
     assert.match(r.text, /<h2 class="sc-display sc-display--md"/);
-    const idsInPage = [...r.text.matchAll(/<section id="(scroll-craft-\d+)"/g)].map((m) => m[1]);
+    const idsInPage = [...r.text.matchAll(/<section[^>]*\bid="(scroll-craft-\d+)"/g)].map((m) => m[1]);
     assert.equal(new Set(idsInPage).size, n, "unique ids");
   }
 });
@@ -141,6 +141,9 @@ test("hostile scenes stored directly in the database never reach visitors", { sk
     assert.doesNotMatch(r.text, /<script>window\.__pwn|onerror=|javascript:window|evil\.example/, `${kind}: payload leaked`);
     assert.doesNotMatch(r.text, /class="[^"]*\bscroll-craft\b/, `${kind}: an invalid scene must not render for visitors`);
   }
+  // Guard against a vacuous test: the stored content must really be the hostile scene (not WordPress-mangled JSON that falls back to the default scene).
+  const stored = wp(["post", "get", String(ids.evil.markup), "--field=post_content"]).out;
+  assert.match(stored, /<script>window\.__pwn=1<\/script>/, "the hostile payload must actually be stored");
   const h = await newPage();
   for (const id of Object.values(ids.evil)) { await h.p.goto(`${URL_BASE}/?page_id=${id}`); assert.equal(await h.p.evaluate(() => window.__pwn), undefined); }
 });
@@ -326,7 +329,7 @@ test("Elementor Free: real container behaviour around a Scroll Craft shortcode",
   wp(["theme", "activate", "twentytwentyfour"]);
   assert.equal(wp(["plugin", "activate", "elementor"], { allowFail: true }).status, 0, "Elementor Free must activate");
   wp(["elementor", "flush-css"], { allowFail: true });
-  const seed = wp(["eval-file", "wp-content/sc/seed/seed-elementor.php"]);
+  const seed = wp(["eval-file", "wp-content/sc/seed/seed-elementor.php", "--user=admin"]);
   const eids = seedJson(seed.out);
   const report = {};
   for (const [name, pid] of Object.entries(eids)) {

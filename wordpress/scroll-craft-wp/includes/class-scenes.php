@@ -50,6 +50,7 @@ final class Scenes {
 				'show_in_admin_bar'   => false,
 				'show_in_rest'        => true,
 				'rest_base'           => 'scroll-craft-scenes',
+				'rest_controller_class' => Scenes_REST_Controller::class,
 				'menu_icon'           => 'dashicons-images-alt2',
 				'menu_position'       => 58,
 				'capability_type'     => 'post',
