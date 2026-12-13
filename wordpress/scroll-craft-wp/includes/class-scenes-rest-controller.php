@@ -20,26 +20,26 @@ final class Scenes_REST_Controller extends \WP_REST_Posts_Controller {
 	/**
 	 * Reading the collection needs edit_posts.
 	 *
-	 * @param \WP_REST_Request $request Request.
+	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
 	 * @return true|\WP_Error
 	 */
-	public function get_items_permission_check( $request ) {
+	public function get_items_permissions_check( $request ) {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to list scenes.', 'scroll-craft-wp' ), array( 'status' => rest_authorization_required_code() ) );
 		}
-		return parent::get_items_permission_check( $request );
+		return parent::get_items_permissions_check( $request );
 	}
 
 	/**
 	 * Reading one scene needs edit_posts.
 	 *
-	 * @param \WP_REST_Request $request Request.
+	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
 	 * @return true|\WP_Error
 	 */
-	public function get_item_permission_check( $request ) {
+	public function get_item_permissions_check( $request ) {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to read scenes.', 'scroll-craft-wp' ), array( 'status' => rest_authorization_required_code() ) );
 		}
-		return parent::get_item_permission_check( $request );
+		return parent::get_item_permissions_check( $request );
 	}
 }

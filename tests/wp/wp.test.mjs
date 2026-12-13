@@ -149,7 +149,7 @@ test("hostile scenes stored directly in the database never reach visitors", { sk
   }
   // Guard against a vacuous test: the stored content must really be the hostile scene (not WordPress-mangled JSON that falls back to the default scene).
   const stored = wp(["post", "get", String(ids.evil.markup), "--field=post_content"]).out;
-  assert.match(stored, /<script>window\.__pwn=1<\/script>/, "the hostile payload must actually be stored");
+  assert.match(stored, /<script>window\.__pwn=1<\\?\/script>/, "the hostile payload must actually be stored (JSON escapes the slash)");
   const h = await newPage();
   for (const id of Object.values(ids.evil)) { await h.p.goto(`${URL_BASE}/?page_id=${id}`); assert.equal(await h.p.evaluate(() => window.__pwn), undefined); }
 });
