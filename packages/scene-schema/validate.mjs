@@ -1,5 +1,10 @@
 /**
- * Scroll Craft scene schema, version 1: the validator.
+ * Scroll Craft scene schema, version 2: the validator.
+ *
+ * Version 2 is a strict superset of version 1. Version 1 scenes (saved by
+ * Scroll Craft 0.1.x and 0.2.0) stay valid and are normalised to version 2.
+ * New in 2: layer `name` and `hidden`, root `spans` (per-device scroll length).
+ * Those keys are refused in a document that says version 1.
  *
  * A *scene* is the one validated shape that editor UIs, the PHP renderer,
  * import/export and any optional automation all share. Nothing else may reach
@@ -22,19 +27,23 @@
  * length, format, not_allowed, too_many, too_large, markup_not_allowed.
  */
 
-export const SCENE_VERSION = 1;
+export const SCENE_VERSION = 2;
+export const SUPPORTED_VERSIONS = Object.freeze([1, 2]);
 export const LIMITS = Object.freeze({
   maxJsonChars: 20000, maxLayers: 12,
-  titleMax: 120, headingMax: 160, textMax: 600, buttonMax: 60, urlMax: 2048,
+  titleMax: 120, nameMax: 60, headingMax: 160, textMax: 600, buttonMax: 60, urlMax: 2048,
   spanMin: 1.5, spanMax: 8, overlayMax: 0.85,
 });
 
 const DEFAULT_PALETTE = Object.freeze({ canvas: "#0b0c10", ink: "#f4f2ef", accent: "#d8ff3e" });
-export const KEYS = { root: ["version", "title", "span", "align", "background", "palette", "layers"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url"] };
-const ROOT_KEYS = ["version", "title", "span", "align", "background", "palette", "layers"];
+export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden"], spans: ["tablet", "mobile"] };
+const V2_ROOT = ["spans"];
+const V2_LAYER = ["name", "hidden"];
+const ROOT_KEYS = KEYS.root;
 const BG_KEYS = ["type", "image", "video", "poster", "overlay"];
 const PALETTE_KEYS = ["canvas", "ink", "accent"];
-const LAYER_KEYS = ["type", "text", "effect", "from", "to", "level", "url"];
+const LAYER_KEYS = KEYS.layer;
+const SPANS_KEYS = KEYS.spans;
 // Things people (or tools) will try to smuggle in. Named so the message is useful.
 const UNSUPPORTED = new Set(["mode", "worldflight", "html", "rawhtml", "css", "customcss", "style", "class", "classname", "js", "script", "onclick", "attributes", "attrs", "id", "src", "href", "iframe", "embed"]);
 
@@ -111,12 +120,21 @@ export function validateScene(input) {
   checkKeys(input, ROOT_KEYS, "");
 
   if (input.version === undefined) err("version", "required", "version is required.");
-  else if (input.version !== SCENE_VERSION) err("version", "enum", `Unsupported scene version (this validator understands ${SCENE_VERSION}).`);
+  else if (!SUPPORTED_VERSIONS.includes(input.version)) err("version", "enum", `Unsupported scene version (this validator understands ${SUPPORTED_VERSIONS.join(" and ")}).`);
+  const isV1 = input.version === 1;
+  if (isV1) { for (const k of V2_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 2.`); }
 
-  const scene = { version: SCENE_VERSION, title: "", span: 3, align: "left", background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
+  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
 
   if (input.title !== undefined) scene.title = plain(input.title, 0, LIMITS.titleMax, "title");
   scene.span = num(input.span, LIMITS.spanMin, LIMITS.spanMax, "span", 3);
+  if (input.spans !== undefined && !isV1) {
+    if (!isObj(input.spans)) err("spans", "type", "Must be an object.");
+    else {
+      checkKeys(input.spans, SPANS_KEYS, "spans");
+      for (const k of SPANS_KEYS) scene.spans[k] = num(input.spans[k], LIMITS.spanMin, LIMITS.spanMax, `spans.${k}`, null);
+    }
+  }
   scene.align = enumOf(input.align, ["left", "center", "right"], "align", "left");
 
   // background
@@ -161,7 +179,13 @@ export function validateScene(input) {
       checkKeys(l, LAYER_KEYS, path);
       const type = l.type === undefined ? (err(`${path}.type`, "required", "type is required."), "text") : enumOf(l.type, ["heading", "text", "button"], `${path}.type`, "text");
       const max = type === "heading" ? LIMITS.headingMax : type === "button" ? LIMITS.buttonMax : LIMITS.textMax;
-      const out = { type, text: "", effect: "rise", from: 0, to: null, level: null, url: null };
+      const out = { type, text: "", effect: "rise", from: 0, to: null, level: null, url: null, name: "", hidden: false };
+      if (isV1) {
+        for (const k of V2_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" needs scene version 2.`);
+      } else {
+        if (l.name !== undefined) out.name = plain(l.name, 0, LIMITS.nameMax, `${path}.name`);
+        if (l.hidden !== undefined) { if (typeof l.hidden !== "boolean") err(`${path}.hidden`, "type", "Must be true or false."); else out.hidden = l.hidden; }
+      }
       if (l.text === undefined) err(`${path}.text`, "required", "text is required.");
       else out.text = plain(l.text, 1, max, `${path}.text`, { multiline: type === "text" });
       out.effect = enumOf(l.effect, ["rise", "kinetic", "reveal"], `${path}.effect`, "rise");

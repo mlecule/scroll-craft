@@ -1,0 +1,21 @@
+{
+  "name": "hidden-string",
+  "input": {
+    "version": 2,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "hidden": "yes"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].hidden",
+        "code": "type"
+      }
+    ]
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "v1-with-spans",
+  "input": {
+    "version": 1,
+    "spans": {
+      "mobile": 2
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "spans",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "v1-legacy",
+  "input": {
+    "version": 1,
+    "title": "Old",
+    "span": 4,
+    "layers": [
+      {
+        "type": "heading",
+        "text": "Saved by 0.2.0",
+        "effect": "kinetic",
+        "from": 0.1,
+        "to": 0.6
+      },
+      {
+        "type": "button",
+        "text": "Go",
+        "url": "/contact"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "version": 2,
+      "span": 4,
+      "spans.tablet": null,
+      "spans.mobile": null,
+      "layers[0].name": "",
+      "layers[0].hidden": false,
+      "layers[1].url": "/contact"
+    }
+  }
+}

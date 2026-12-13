@@ -1,0 +1,21 @@
+{
+  "name": "v1-with-hidden",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "hidden": true
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].hidden",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "v1-with-name",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "name": "n"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].name",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

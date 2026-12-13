@@ -1,0 +1,23 @@
+{
+  "name": "spans-range",
+  "input": {
+    "version": 2,
+    "spans": {
+      "tablet": 12
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "spans.tablet",
+        "code": "range"
+      }
+    ]
+  }
+}

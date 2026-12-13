@@ -1,0 +1,21 @@
+{
+  "name": "name-markup",
+  "input": {
+    "version": 2,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "name": "<b>x</b>"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].name",
+        "code": "markup_not_allowed"
+      }
+    ]
+  }
+}

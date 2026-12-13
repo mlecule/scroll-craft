@@ -1,0 +1,21 @@
+{
+  "name": "spans-not-object",
+  "input": {
+    "version": 2,
+    "spans": 3,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "spans",
+        "code": "type"
+      }
+    ]
+  }
+}

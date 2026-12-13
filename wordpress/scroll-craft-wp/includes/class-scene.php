@@ -1,6 +1,6 @@
 <?php
 /**
- * Scene validation (scene schema v1).
+ * Scene validation (scene schema v2; v1 documents are accepted and normalised).
  *
  * This is the PHP implementation of packages/scene-schema/validate.mjs. The two
  * are held to one specification by running the same fixtures through both
@@ -19,11 +19,17 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Scene {
 
-	public const VERSION = 1;
+	public const VERSION = 2;
+
+	/**
+	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content.
+	 */
+	public const SUPPORTED_VERSIONS = array( 1, 2 );
 
 	public const MAX_JSON_CHARS = 20000;
 	public const MAX_LAYERS     = 12;
 	public const TITLE_MAX      = 120;
+	public const NAME_MAX       = 60;
 	public const HEADING_MAX    = 160;
 	public const TEXT_MAX       = 600;
 	public const BUTTON_MAX     = 60;
@@ -32,10 +38,13 @@ final class Scene {
 	public const SPAN_MAX       = 8;
 	public const OVERLAY_MAX    = 0.85;
 
-	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'align', 'background', 'palette', 'layers' );
+	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers' );
+	private const SPANS_KEYS      = array( 'tablet', 'mobile' );
+	private const V2_ROOT         = array( 'spans' );
+	private const V2_LAYER        = array( 'name', 'hidden' );
 	private const BG_KEYS         = array( 'type', 'image', 'video', 'poster', 'overlay' );
 	private const PALETTE_KEYS    = array( 'canvas', 'ink', 'accent' );
-	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url' );
+	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden' );
 	private const UNSUPPORTED     = array( 'mode', 'worldflight', 'html', 'rawhtml', 'css', 'customcss', 'style', 'class', 'classname', 'js', 'script', 'onclick', 'attributes', 'attrs', 'id', 'src', 'href', 'iframe', 'embed' );
 	private const DEFAULT_PALETTE = array(
 		'canvas' => '#0b0c10',
@@ -49,6 +58,13 @@ final class Scene {
 	 * @var array<int, array{path:string,code:string,message:string}>
 	 */
 	private array $errors = array();
+
+	/**
+	 * Whether the document being validated says version 1.
+	 *
+	 * @var bool
+	 */
+	private bool $v1 = false;
 
 	/**
 	 * A starting scene that is valid, so a new block works immediately.
@@ -160,14 +176,26 @@ final class Scene {
 
 		if ( ! array_key_exists( 'version', $input ) ) {
 			$this->err( 'version', 'required', 'version is required.' );
-		} elseif ( self::VERSION !== $input['version'] && ! ( is_float( $input['version'] ) && (float) self::VERSION === $input['version'] ) ) {
-			$this->err( 'version', 'enum', 'Unsupported scene version (this validator understands ' . self::VERSION . ').' );
+		} elseif ( ! self::supported_version( $input['version'] ) ) {
+			$this->err( 'version', 'enum', 'Unsupported scene version (this validator understands ' . implode( ' and ', self::SUPPORTED_VERSIONS ) . ').' );
+		}
+		$this->v1 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 1 === (int) $input['version'];
+		if ( $this->v1 ) {
+			foreach ( self::V2_ROOT as $k ) {
+				if ( array_key_exists( $k, $input ) ) {
+					$this->err( $k, 'not_allowed', '"' . $k . '" needs scene version 2.' );
+				}
+			}
 		}
 
 		$scene = array(
 			'version'    => self::VERSION,
 			'title'      => '',
 			'span'       => 3,
+			'spans'      => array(
+				'tablet' => null,
+				'mobile' => null,
+			),
 			'align'      => 'left',
 			'background' => null,
 			'palette'    => self::DEFAULT_PALETTE,
@@ -178,6 +206,16 @@ final class Scene {
 			$scene['title'] = $this->plain( $input['title'], 0, self::TITLE_MAX, 'title' );
 		}
 		$scene['span']  = $this->num( $input, 'span', self::SPAN_MIN, self::SPAN_MAX, 'span', 3 );
+		if ( array_key_exists( 'spans', $input ) && ! $this->v1 ) {
+			if ( ! self::is_obj( $input['spans'] ) ) {
+				$this->err( 'spans', 'type', 'Must be an object.' );
+			} else {
+				$this->check_keys( $input['spans'], self::SPANS_KEYS, 'spans' );
+				foreach ( self::SPANS_KEYS as $k ) {
+					$scene['spans'][ $k ] = $this->num( $input['spans'], $k, self::SPAN_MIN, self::SPAN_MAX, 'spans.' . $k, null );
+				}
+			}
+		}
 		$scene['align'] = $this->enum_of( $input, 'align', array( 'left', 'center', 'right' ), 'align', 'left' );
 
 		$scene['background'] = $this->background( $input );
@@ -325,7 +363,27 @@ final class Scene {
 				'to'     => null,
 				'level'  => null,
 				'url'    => null,
+				'name'   => '',
+				'hidden' => false,
 			);
+			if ( $this->v1 ) {
+				foreach ( self::V2_LAYER as $k ) {
+					if ( array_key_exists( $k, $l ) ) {
+						$this->err( $path . '.' . $k, 'not_allowed', '"' . $k . '" needs scene version 2.' );
+					}
+				}
+			} else {
+				if ( array_key_exists( 'name', $l ) ) {
+					$layer['name'] = $this->plain( $l['name'], 0, self::NAME_MAX, $path . '.name' );
+				}
+				if ( array_key_exists( 'hidden', $l ) ) {
+					if ( ! is_bool( $l['hidden'] ) ) {
+						$this->err( $path . '.hidden', 'type', 'Must be true or false.' );
+					} else {
+						$layer['hidden'] = $l['hidden'];
+					}
+				}
+			}
 			if ( ! array_key_exists( 'text', $l ) ) {
 				$this->err( $path . '.text', 'required', 'text is required.' );
 			} else {
@@ -376,6 +434,15 @@ final class Scene {
 	}
 
 	// ------------------------------------------------------------------ helpers.
+
+	/**
+	 * Is this a version number this validator reads (1 or 2, whole)?
+	 *
+	 * @param mixed $v Value.
+	 */
+	private static function supported_version( $v ): bool {
+		return self::is_whole( $v ) && in_array( (int) $v, self::SUPPORTED_VERSIONS, true );
+	}
 
 	/**
 	 * Is this an "object" (associative array)? Nested empty arrays count as empty

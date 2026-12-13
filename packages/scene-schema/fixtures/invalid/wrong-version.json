@@ -1,7 +1,7 @@
 {
   "name": "wrong-version",
   "input": {
-    "version": 2,
+    "version": 3,
     "layers": [
       {
         "type": "text",

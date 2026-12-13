@@ -14,7 +14,7 @@
 		"scene": {
 			"type": "object",
 			"default": {
-				"version": 1,
+				"version": 2,
 				"span": 3,
 				"align": "left",
 				"layers": [
@@ -35,7 +35,7 @@
 	"example": {
 		"attributes": {
 			"scene": {
-				"version": 1,
+				"version": 2,
 				"layers": [ { "type": "heading", "text": "Scroll to reveal" } ]
 			}
 		}

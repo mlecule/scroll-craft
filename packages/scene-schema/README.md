@@ -1,4 +1,4 @@
-# Scene schema v1
+# Scene schema v2 (v1 still accepted)
 
 A **scene** is one scroll-driven section: a background, a palette, and up to 12 text layers that appear as the visitor scrolls. It is the single validated shape shared by the block editor, the PHP renderer, the shortcode, and import/export. Nothing else reaches the renderer.
 
@@ -23,4 +23,12 @@ A **scene** is one scroll-driven section: a background, a palette, and up to 12 
 
 ## Versioning
 
-`version` is required and must equal `1`. A future incompatible change adds `2` and a migration; a v1 reader never guesses at a newer scene.
+`version` is required and is `1` or `2`. **2 is current.** It is a strict superset of 1:
+
+| New in 2 | Meaning |
+| --- | --- |
+| `layers[].name` | Editor label (plain text, 60 characters). Never shown to visitors. |
+| `layers[].hidden` | `true` keeps the layer in the scene but does not render it. |
+| `spans.tablet`, `spans.mobile` | Per-device scroll length (1.5 to 8). Omitted means "same as `span`". |
+
+Migration is automatic and lossless: a version 1 scene validates unchanged and is normalised to version 2 with empty names, nothing hidden and no device overrides. Nothing is rewritten in the database until someone saves the scene again. A version 1 document that contains a version 2 key is refused (`not_allowed`), so the version number always tells the truth about the content. Any other version (0, 3, a string) is refused (`enum`); a reader never guesses at a newer scene.

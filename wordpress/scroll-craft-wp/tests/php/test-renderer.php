@@ -90,3 +90,19 @@ ok( $bd['ok'], 'block.json default scene validates', wp_json_encode( $bd['errors
 $ds = Scene::validate( Scene::default_scene() );
 ok( $ds['ok'] && $ds['scene'] == $bd['scene'], 'block.json default equals Scene::default_scene()' );
 ok( 3 === $block['apiVersion'] && 'scroll-craft/section' === $block['name'], 'block is apiVersion 3 with the expected name' );
+
+// v2: hidden layers are kept in the scene but never rendered; per-device spans reach the markup.
+$v2 = sc_render( array(
+	'version' => 2,
+	'span'    => 4,
+	'spans'   => array( 'mobile' => 2.5 ),
+	'layers'  => array(
+		array( 'type' => 'heading', 'text' => 'Shown', 'name' => 'Main' ),
+		array( 'type' => 'text', 'text' => 'Draft copy', 'hidden' => true ),
+	),
+) );
+ok( str_contains( $v2, 'Shown' ) && ! str_contains( $v2, 'Draft copy' ), 'hidden layer is not rendered' );
+ok( str_contains( $v2, 'data-sc-span-desktop="4"' ) && str_contains( $v2, 'data-sc-span-mobile="2.5"' ) && str_contains( $v2, 'data-sc-span-tablet="4"' ), 'device spans fall back tablet to desktop' );
+ok( ! str_contains( $v2, 'Main' ), 'layer names never reach visitors' );
+$v1 = sc_render( array( 'version' => 1, 'layers' => array( array( 'type' => 'text', 'text' => 'Old' ) ) ) );
+ok( ! str_contains( $v1, 'data-sc-span-mobile' ), 'a scene without device spans emits no per-device attributes' );

@@ -1,0 +1,21 @@
+{
+  "name": "v2-spans-partial",
+  "input": {
+    "version": 2,
+    "spans": {
+      "mobile": 2
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "spans.tablet": null,
+      "spans.mobile": 2
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "v2-names-hidden-spans",
+  "input": {
+    "version": 2,
+    "span": 4,
+    "spans": {
+      "tablet": 3,
+      "mobile": 2.5
+    },
+    "layers": [
+      {
+        "type": "heading",
+        "text": "Visible",
+        "name": "Main headline"
+      },
+      {
+        "type": "text",
+        "text": "Hidden for now",
+        "hidden": true,
+        "name": "Draft copy"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "version": 2,
+      "spans.tablet": 3,
+      "spans.mobile": 2.5,
+      "layers[0].name": "Main headline",
+      "layers[0].hidden": false,
+      "layers[1].hidden": true,
+      "layers[1].name": "Draft copy"
+    }
+  }
+}

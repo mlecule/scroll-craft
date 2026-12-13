@@ -99,6 +99,10 @@ final class Renderer {
 
 		$layers = '';
 		foreach ( $scene['layers'] as $layer ) {
+			// Hidden layers stay in the saved scene (so they can be switched back on) but are never rendered.
+			if ( ! empty( $layer['hidden'] ) ) {
+				continue;
+			}
 			$layers .= self::layer_html( $layer );
 		}
 
@@ -111,6 +115,18 @@ final class Renderer {
 		if ( '' !== $scene['title'] ) {
 			$root['aria-label'] = $scene['title'];
 		}
+		$spans = isset( $scene['spans'] ) && is_array( $scene['spans'] ) ? $scene['spans'] : array();
+		if ( isset( $spans['tablet'] ) || isset( $spans['mobile'] ) ) {
+			// Per-device scroll length. frontend.js copies the right one onto the pinned act and remounts
+			// when the window crosses a breakpoint. Elementor overrides the breakpoints with its own.
+			$tablet                      = isset( $spans['tablet'] ) ? (float) $spans['tablet'] : (float) $scene['span'];
+			$mobile                      = isset( $spans['mobile'] ) ? (float) $spans['mobile'] : $tablet;
+			$root['data-sc-span-desktop'] = self::num( $scene['span'] );
+			$root['data-sc-span-tablet']  = self::num( $tablet );
+			$root['data-sc-span-mobile']  = self::num( $mobile );
+			$root['data-sc-bp-tablet']    = '1024';
+			$root['data-sc-bp-mobile']    = '767';
+		}
 		$attr_string = null !== $attributes ? (string) $attributes( $root ) : self::attribute_string( $root );
 
 		// $attr_string is escaped by WordPress or attribute_string(); $media_html by Media /
@@ -119,6 +135,21 @@ final class Renderer {
 			'<div data-sc-act="pin" data-sc-span="' . esc_attr( self::num( $scene['span'] ) ) . '">' .
 			'<div class="sc-stage">' . $media_html . '<div class="' . esc_attr( $copy_class ) . '">' . $layers . '</div></div>' .
 			'</div></section>';
+	}
+
+	/**
+	 * Number of layers that will be shown.
+	 *
+	 * @param array<string,mixed> $scene Validated scene.
+	 */
+	public static function visible_layers( array $scene ): int {
+		$n = 0;
+		foreach ( $scene['layers'] as $layer ) {
+			if ( empty( $layer['hidden'] ) ) {
+				++$n;
+			}
+		}
+		return $n;
 	}
 
 	/**

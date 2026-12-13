@@ -50,6 +50,13 @@ final class Block {
 			return '<div class="scroll-craft__error" role="alert"><strong>' . esc_html__( 'Scroll Craft: this section has settings that cannot be used, so it is not shown to visitors.', 'scroll-craft-wp' ) . '</strong><ul>' . $items . '</ul></div>';
 		}
 
+		if ( 0 === Renderer::visible_layers( $result['scene'] ) ) {
+			if ( ! current_user_can( 'edit_posts' ) ) {
+				return '';
+			}
+			return '<div class="scroll-craft__error" role="alert">' . esc_html__( 'Scroll Craft: every text piece in this section is hidden, so nothing is shown to visitors. Show at least one piece.', 'scroll-craft-wp' ) . '</div>';
+		}
+
 		Assets::enqueue();
 		return Renderer::render(
 			$result['scene'],

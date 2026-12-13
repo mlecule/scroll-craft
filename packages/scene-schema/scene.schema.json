@@ -1,34 +1,111 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mlecule/scroll-craft/packages/scene-schema/scene.schema.json",
-  "title": "Scroll Craft scene, version 1",
+  "title": "Scroll Craft scene, version 2 (version 1 documents are still accepted)",
   "description": "Documentation and editor-tooling copy of the contract. The AUTHORITATIVE implementations are validate.mjs (JS) and the plugin's PHP validator; both are tested against fixtures/. Constraints JSON Schema cannot express (no HTML tags in text, link shape, cross-field rules) are described in README.md and enforced by the validators.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["version", "layers"],
+  "required": [
+    "version",
+    "layers"
+  ],
   "properties": {
-    "version": { "const": 1 },
-    "title": { "type": "string", "maxLength": 120 },
-    "span": { "type": "number", "minimum": 1.5, "maximum": 8, "default": 3 },
-    "align": { "enum": ["left", "center", "right"], "default": "left" },
+    "version": {
+      "enum": [
+        1,
+        2
+      ],
+      "description": "2 is current. 1 documents (Scroll Craft 0.1.x and 0.2.0) are accepted and normalised to 2. The keys marked v2 are refused in a version 1 document."
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "span": {
+      "type": "number",
+      "minimum": 1.5,
+      "maximum": 8,
+      "default": 3
+    },
+    "spans": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "v2. Per-device scroll length; omitted means 'same as span'.",
+      "properties": {
+        "tablet": {
+          "type": "number",
+          "minimum": 1.5,
+          "maximum": 8
+        },
+        "mobile": {
+          "type": "number",
+          "minimum": 1.5,
+          "maximum": 8
+        }
+      }
+    },
+    "align": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "default": "left"
+    },
     "background": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "type": { "enum": ["color", "image", "video"], "default": "color" },
-        "image": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Media Library attachment ID" },
-        "video": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Media Library attachment ID" },
-        "poster": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Media Library attachment ID of the poster image" },
-        "overlay": { "type": "number", "minimum": 0, "maximum": 0.85, "default": 0.35 }
+        "type": {
+          "enum": [
+            "color",
+            "image",
+            "video"
+          ],
+          "default": "color"
+        },
+        "image": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Media Library attachment ID"
+        },
+        "video": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Media Library attachment ID"
+        },
+        "poster": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647,
+          "description": "Media Library attachment ID of the poster image"
+        },
+        "overlay": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.85,
+          "default": 0.35
+        }
       }
     },
     "palette": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "canvas": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
-        "ink": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
-        "accent": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" }
+        "canvas": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$"
+        }
       }
     },
     "layers": {
@@ -38,15 +115,63 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["type", "text"],
+        "required": [
+          "type",
+          "text"
+        ],
         "properties": {
-          "type": { "enum": ["heading", "text", "button"] },
-          "text": { "type": "string", "minLength": 1, "maxLength": 600 },
-          "effect": { "enum": ["rise", "kinetic", "reveal"], "default": "rise" },
-          "from": { "type": "number", "minimum": 0, "maximum": 0.95 },
-          "to": { "type": "number", "minimum": 0.02, "maximum": 1 },
-          "level": { "enum": [2, 3, 4], "default": 2 },
-          "url": { "type": "string", "maxLength": 2048 }
+          "type": {
+            "enum": [
+              "heading",
+              "text",
+              "button"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "effect": {
+            "enum": [
+              "rise",
+              "kinetic",
+              "reveal"
+            ],
+            "default": "rise"
+          },
+          "from": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 0.95
+          },
+          "to": {
+            "type": "number",
+            "minimum": 0.02,
+            "maximum": 1
+          },
+          "level": {
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "default": 2
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "v2. Editor label; not shown to visitors."
+          },
+          "hidden": {
+            "type": "boolean",
+            "default": false,
+            "description": "v2. A hidden layer is kept in the scene but not rendered."
+          }
         }
       }
     }

@@ -1,0 +1,23 @@
+{
+  "name": "spans-unknown-key",
+  "input": {
+    "version": 2,
+    "spans": {
+      "watch": 2
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "spans.watch",
+        "code": "unknown_key"
+      }
+    ]
+  }
+}
