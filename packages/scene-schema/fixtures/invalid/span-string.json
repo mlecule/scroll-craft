@@ -1,0 +1,21 @@
+{
+  "name": "span-string",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "span": "3"
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "span",
+        "code": "type"
+      }
+    ]
+  }
+}

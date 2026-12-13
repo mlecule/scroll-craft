@@ -1,0 +1,17 @@
+{
+  "name": "unicode",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "heading",
+        "text": "Bienvenue \u00e0 la Nouvelle-Orl\u00e9ans \ud83c\udfb7"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "layers[0].text": "Bienvenue \u00e0 la Nouvelle-Orl\u00e9ans \ud83c\udfb7"
+    }
+  }
+}

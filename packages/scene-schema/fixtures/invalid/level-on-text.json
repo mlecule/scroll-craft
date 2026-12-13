@@ -1,0 +1,21 @@
+{
+  "name": "level-on-text",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "level": 2
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].level",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

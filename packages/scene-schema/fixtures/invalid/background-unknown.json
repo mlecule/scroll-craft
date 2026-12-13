@@ -1,0 +1,23 @@
+{
+  "name": "background-unknown",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "src": "x.mp4"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.src",
+        "code": "unsupported_feature"
+      }
+    ]
+  }
+}

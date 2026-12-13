@@ -1,0 +1,21 @@
+{
+  "name": "js-url-case",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "x",
+        "url": "JaVaScRiPt:alert(1)"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].url",
+        "code": "format"
+      }
+    ]
+  }
+}

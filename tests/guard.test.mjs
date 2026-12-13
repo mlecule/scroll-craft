@@ -9,7 +9,7 @@ import { pathToFileURL } from "node:url";
 import { ROOT, SKILL, SCRIPTS, read, tmp } from "./helpers.mjs";
 import { SKIP, CHROME, launch, serve, settle } from "./support/browser.mjs";
 
-const { createRequestPolicy, parseAllowOrigins, flagValues } = await import(pathToFileURL(path.join(SCRIPTS, "lib", "request-guard.mjs")).href);
+const { createRequestPolicy, parseAllowOrigins, flagValues, newGuardedPage } = await import(pathToFileURL(path.join(SCRIPTS, "lib", "request-guard.mjs")).href);
 
 test("policy: target origin and local-only schemes pass, everything else is refused", () => {
   const p = createRequestPolicy({ target: "http://localhost:4500/page" });
@@ -44,7 +44,7 @@ function run(args, env = {}) {
 test("shoot.mjs blocks an off-origin request, and loads it only when approved", { skip: SKIP, timeout: 200000 }, async () => {
   // A second server on another port plays "the internet". It records every hit.
   const hits = [];
-  const external = http.createServer((req, res) => { hits.push(req.url); res.writeHead(200, { "Content-Type": "image/gif" }).end(Buffer.from("R0lGODlhAQABAAAAACw=", "base64")); });
+  const external = http.createServer((req, res) => { hits.push(req.url); res.writeHead(200, { "Content-Type": "image/gif" }).end(Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64")); });
   await new Promise((r) => external.listen(0, "127.0.0.1", r));
   const extOrigin = `http://127.0.0.1:${external.address().port}`;
   const page = `<!doctype html><html><head><meta charset="utf-8"><link rel="icon" href="data:,"><link rel="stylesheet" href="/scrollcraft.css"></head><body>
@@ -67,6 +67,71 @@ test("shoot.mjs blocks an off-origin request, and loads it only when approved", 
     assert.ok(hits.length >= 1, "approved origin should have been contacted");
     assert.equal(rep2.blocked.length, 0);
   } finally { await site.close(); await new Promise((r) => external.close(r)); }
+});
+
+// ------------------------------------------------------------- redirects ----
+// Regression: Playwright routing only sees the first request of a redirect chain.
+// With route.continue() an APPROVED origin could 302 the browser to any host.
+async function twoServers() {
+  const hitsB = [];
+  const B = http.createServer((q, r) => { hitsB.push(q.url); r.writeHead(200, { "Content-Type": "image/gif" }).end(Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64")); });
+  await new Promise((r) => B.listen(0, "127.0.0.1", r));
+  const bo = `http://127.0.0.1:${B.address().port}`;
+  const A = http.createServer((q, r) => {
+    const u = q.url;
+    if (u.startsWith("/to-b")) return r.writeHead(302, { Location: bo + "/via-redirect.gif" }).end();
+    if (u.startsWith("/hop1")) return r.writeHead(301, { Location: "/hop2.gif" }).end();      // same-origin hop, then off-origin
+    if (u.startsWith("/hop2")) return r.writeHead(307, { Location: bo + "/via-two-hops.gif" }).end();
+    if (u.startsWith("/same-origin-redirect")) return r.writeHead(302, { Location: "/ok.gif" }).end();
+    if (u.startsWith("/ok.gif")) return r.writeHead(200, { "Content-Type": "image/gif" }).end(Buffer.from("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7", "base64"));
+    if (u.startsWith("/dir")) return u === "/dir" ? r.writeHead(301, { Location: "/dir/" }).end() : r.writeHead(200, { "Content-Type": "text/html" }).end('<!doctype html><p id="ok">dir ok</p>');
+    r.writeHead(200, { "Content-Type": "text/html" }).end(`<!doctype html><img id="a" src="/to-b.gif"><img id="b" src="/hop1.gif"><img id="c" src="/same-origin-redirect.gif">`);
+  });
+  await new Promise((r) => A.listen(0, "127.0.0.1", r));
+  return { ao: `http://127.0.0.1:${A.address().port}`, bo, hitsB, close: () => Promise.all([new Promise((r) => A.close(r)), new Promise((r) => B.close(r))]) };
+}
+
+test("redirect from an approved origin to an unapproved one is blocked (single and multi-hop); same-origin redirects still work", { skip: SKIP, timeout: 90000 }, async () => {
+  const s = await twoServers();
+  const b = await launch();
+  try {
+    const blocked = [];
+    const page = await newGuardedPage(b, {}, createRequestPolicy({ target: s.ao + "/" }), blocked);
+    await page.goto(s.ao + "/"); await settle(page, 500);
+    assert.deepEqual(s.hitsB, [], "the unapproved origin must never be contacted, including through redirects");
+    assert.ok(blocked.some((x) => /via-redirect\.gif/.test(x.url)), "single-hop redirect recorded as blocked");
+    assert.ok(blocked.some((x) => /via-two-hops\.gif/.test(x.url)), "multi-hop redirect recorded as blocked");
+    assert.ok(blocked.every((x) => x.reason), "each blocked entry says why");
+    // a legitimate same-origin redirect (asset, and a directory slash redirect for a document) keeps working
+    assert.equal(await page.evaluate(() => document.getElementById("c").naturalWidth), 1);
+    await page.goto(s.ao + "/dir"); await settle(page, 100);
+    assert.equal(await page.evaluate(() => document.getElementById("ok") && document.getElementById("ok").textContent), "dir ok");
+  } finally { await b.close(); await s.close(); }
+});
+
+test("an explicitly approved origin may be reached through a redirect", { skip: SKIP, timeout: 90000 }, async () => {
+  const s = await twoServers();
+  const b = await launch();
+  try {
+    const blocked = [];
+    const page = await newGuardedPage(b, {}, createRequestPolicy({ target: s.ao + "/", allowOrigins: [s.bo] }), blocked);
+    await page.goto(s.ao + "/"); await settle(page, 500);
+    assert.ok(s.hitsB.length >= 1, "approved origin should have been reached via the redirect");
+    assert.deepEqual(blocked, []);
+  } finally { await b.close(); await s.close(); }
+});
+
+test("a redirect with a malformed or missing Location fails closed", { skip: SKIP, timeout: 60000 }, async () => {
+  const A = http.createServer((q, r) => q.url.startsWith("/bad") ? r.writeHead(302).end() : r.writeHead(200, { "Content-Type": "text/html" }).end('<!doctype html><img src="/bad.gif">'));
+  await new Promise((r) => A.listen(0, "127.0.0.1", r));
+  const ao = `http://127.0.0.1:${A.address().port}`;
+  const b = await launch();
+  try {
+    const blocked = [];
+    const page = await newGuardedPage(b, {}, createRequestPolicy({ target: ao + "/" }), blocked);
+    await page.goto(ao + "/"); await settle(page, 300);
+    assert.ok(blocked.some((x) => /bad\.gif/.test(x.url)));
+  } finally { await b.close(); await new Promise((r) => A.close(r)); }
 });
 
 test("shoot.mjs rejects a malformed --allow-origin before launching a browser", { skip: SKIP }, async () => {

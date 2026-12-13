@@ -1,0 +1,31 @@
+{
+  "name": "unsupported-css-js",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "css": "body{}",
+    "script": "alert(1)",
+    "onclick": "x()"
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "css",
+        "code": "unsupported_feature"
+      },
+      {
+        "path": "script",
+        "code": "unsupported_feature"
+      },
+      {
+        "path": "onclick",
+        "code": "unsupported_feature"
+      }
+    ]
+  }
+}

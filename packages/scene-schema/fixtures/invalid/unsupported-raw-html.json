@@ -1,0 +1,21 @@
+{
+  "name": "unsupported-raw-html",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "html": "<b>x</b>"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].html",
+        "code": "unsupported_feature"
+      }
+    ]
+  }
+}

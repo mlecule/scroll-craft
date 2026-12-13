@@ -1,0 +1,15 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+	level: 6
+	phpVersion: 80200
+	paths:
+		- scroll-craft-wp
+	excludePaths:
+		- scroll-craft-wp/tests
+		- scroll-craft-wp/assets
+	scanFiles:
+		- scroll-craft-wp/scroll-craft-wp.php
+	bootstrapFiles:
+		- tests/phpstan-bootstrap.php

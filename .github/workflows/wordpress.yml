@@ -1,0 +1,125 @@
+name: WordPress edition
+
+on:
+  push:
+    branches: [main, development]
+    paths:
+      - "wordpress/**"
+      - "packages/**"
+      - "tests/**"
+      - "tools/**"
+      - ".github/workflows/wordpress.yml"
+  pull_request:
+    branches: [main, development]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wp-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Static checks. These are real tool runs on the plugin source.
+  lint:
+    name: phpcs + phpstan (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.3"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tool versions
+        run: php -v && composer --version
+      - name: Install dev tools (composer)
+        working-directory: wordpress
+        run: composer install --no-interaction --no-progress --prefer-dist
+      - name: PHPCS (WordPress coding standards + PHP 8.2 compatibility)
+        working-directory: wordpress
+        run: vendor/bin/phpcs --standard=phpcs.xml.dist
+      - name: PHPStan
+        working-directory: wordpress
+        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
+
+  # Real WordPress in Docker (wp-env), installed from the built ZIP.
+  wordpress:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "WP 6.6.2 (minimum) + PHP 8.2", core: "6.6.2", php: "8.2", expect: "6.6" }
+          - { name: "WP latest stable + PHP 8.3", core: "latest", php: "8.3", expect: "" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            wordpress/package-lock.json
+      - name: Install (root tooling: Playwright core only)
+        run: npm ci --ignore-scripts
+      - name: Install wp-env (pinned in wordpress/package-lock.json)
+        working-directory: wordpress
+        run: npm ci --ignore-scripts
+      - name: Engine copies are in sync
+        run: npm run engine:check
+      - name: Build the installable ZIP
+        run: npm run wp:zip
+      - name: Write the wp-env config for this matrix cell
+        run: node tools/wp-env-config.mjs --core "${{ matrix.core }}" --php "${{ matrix.php }}"
+      - name: Start WordPress
+        working-directory: wordpress
+        run: npx wp-env start
+      - name: Versions actually running
+        working-directory: wordpress
+        run: |
+          npx wp-env run cli wp core version
+          npx wp-env run cli php -v
+          npx wp-env run cli wp theme list --fields=name,version,status
+          npx wp-env run cli wp plugin list --fields=name,version,status
+      - name: PHP unit tests inside the WordPress container (PHP ${{ matrix.php }})
+        working-directory: wordpress
+        run: npx wp-env run cli php wp-content/sc/wordpress/scroll-craft-wp/tests/php/run.php
+      - name: Install the ZIP and run the real-WordPress suite
+        run: node --test tests/wp/wp.test.mjs
+        env:
+          SCROLLCRAFT_WP_URL: http://localhost:8888
+          SCROLLCRAFT_REQUIRE_WP: "1"
+          SCROLLCRAFT_REQUIRE_BROWSER: "1"
+          SCROLLCRAFT_EXPECT_WP: ${{ matrix.expect }}
+      - name: Plugin Check (WordPress.org rules) against the installed ZIP
+        working-directory: wordpress
+        run: |
+          npx wp-env run cli wp plugin activate plugin-check
+          npx wp-env run cli wp plugin check scroll-craft-wp --format=table --exclude-directories=assets/engine
+      - name: Container logs on failure
+        if: failure()
+        working-directory: wordpress
+        run: |
+          npx wp-env logs --watch=false || true
+          npx wp-env run cli bash -c 'tail -n 100 wp-content/debug.log 2>/dev/null || echo "no debug.log"' || true
+      - name: Upload ZIP and findings
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scroll-craft-wp-${{ matrix.core }}-php${{ matrix.php }}
+          path: |
+            dist/*.zip
+            dist/wp-findings.json
+          if-no-files-found: warn
+      - name: Stop WordPress
+        if: always()
+        working-directory: wordpress
+        run: npx wp-env destroy --force || true

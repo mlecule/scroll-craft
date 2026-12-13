@@ -14,7 +14,8 @@
     "audit": "npm audit --omit=optional",
     "engine:build": "node packages/engine/engine.mjs build",
     "engine:check": "node packages/engine/engine.mjs check",
-    "verify:install": "node tools/verify-plugin-install.mjs"
+    "verify:install": "node tools/verify-plugin-install.mjs",
+    "wp:zip": "node tools/build-wp-zip.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

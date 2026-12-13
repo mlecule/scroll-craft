@@ -1,0 +1,23 @@
+<?php
+/**
+ * Test double for the Media Library.
+ */
+
+use ScrollCraftWP\Media_Source;
+
+final class Stub_Media implements Media_Source {
+	/** @var array<int,string> */
+	public array $images = array();
+	/** @var array<int,string> */
+	public array $videos = array();
+
+	public function image_html( int $id, string $class ): string {
+		return isset( $this->images[ $id ] )
+			? '<img class="' . esc_attr( $class ) . '" src="' . esc_url( $this->images[ $id ] ) . '" alt="">'
+			: '';
+	}
+
+	public function video_url( int $id ): ?string {
+		return $this->videos[ $id ] ?? null;
+	}
+}

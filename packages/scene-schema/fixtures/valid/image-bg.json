@@ -1,0 +1,22 @@
+{
+  "name": "image-bg",
+  "input": {
+    "version": 1,
+    "background": {
+      "type": "image",
+      "image": 7
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "Plain"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "background.image": 7,
+      "background.overlay": 0.35
+    }
+  }
+}

@@ -237,19 +237,52 @@ test("reduced motion: cues still fade in by scroll, but nothing moves", { skip: 
   await t.close();
 });
 
-test("no JavaScript: content is visible via @media (scripting: none)", { skip: SKIP }, async (tc) => {
+test("no JavaScript: all content is visible (scoped CSS hides nothing until the engine is ready)", { skip: SKIP }, async () => {
   const t = await open(engineFiles("scoped"), page("block-theme", section("s1"), { engine: "scoped" }), DEVICES.desktop, { js: false });
-  const supported = await cdpEval(t.p, `matchMedia("(scripting: none)").matches`);
-  if (!supported) { await t.close(); return tc.skip("this Chromium does not evaluate (scripting: none)"); }
-  const o = await cdpEval(t.p, `["s1-h","s1-p","s1-link"].map((id) => +getComputedStyle(document.getElementById(id)).opacity)`);
-  assert.deepEqual(o, [1, 1, 1]);
+  const o = await cdpEval(t.p, `["s1-h","s1-p","s1-link","s1-rev","s1-in"].map((id) => +getComputedStyle(document.getElementById(id)).opacity)`);
+  assert.deepEqual(o, [1, 1, 1, 1, 1]);
   await t.close();
 });
 
-test("negative control: without the no-JS rule (classic CSS, JS off) cues stay invisible", { skip: SKIP }, async () => {
+test("script fails to LOAD (blocked / 404): content stays visible", { skip: SKIP }, async () => {
+  const srv = await serve({ ...engineFiles("scoped"), "/index.html": page("block-theme", section("s1"), { engine: "scoped" }) });
+  const ctx = await browser.newContext(DEVICES.desktop); const p = await ctx.newPage();
+  await ctx.route("**/scrollcraft.js", (r) => r.abort());       // e.g. an ad blocker, a CDN outage, a firewall
+  p.on("pageerror", () => {}); p.on("console", () => {});
+  await p.goto(srv.url + "/"); await p.waitForTimeout(300);
+  const o = await p.evaluate(() => ["s1-h", "s1-p", "s1-link", "s1-in"].map((id) => +getComputedStyle(document.getElementById(id)).opacity));
+  assert.deepEqual(o, [1, 1, 1, 1]);
+  await ctx.close(); await srv.close();
+});
+
+test("script fails during INITIALISATION: content stays visible", { skip: SKIP }, async () => {
+  const marker = "initPointer();\n    scTickFrame";
+  assert.ok(ENGINE.scoped.js.includes(marker), "engine layout changed: update this test's injection point");
+  const broken = ENGINE.scoped.js.replace(marker, "throw new Error('simulated init failure');\n    scTickFrame");
+  const srv = await serve({ "/scrollcraft.css": ENGINE.scoped.css, "/scrollcraft.js": broken, "/index.html": page("block-theme", section("s1"), { engine: "scoped" }) });
+  const ctx = await browser.newContext(DEVICES.desktop); const p = await ctx.newPage();
+  const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text() + " " + m.args().length));
+  await p.goto(srv.url + "/"); await p.waitForTimeout(300);
+  assert.ok(errs.some((e) => /failed to mount/.test(e)), "mountAll should report the failed section: " + errs);
+  assert.equal(await p.evaluate(() => document.getElementById("s1").classList.contains("sc-ready")), false);
+  const o = await p.evaluate(() => ["s1-h", "s1-p", "s1-link", "s1-in"].map((id) => +getComputedStyle(document.getElementById(id)).opacity));
+  assert.deepEqual(o, [1, 1, 1, 1]);
+  await ctx.close(); await srv.close();
+});
+
+test("no flash: after mount the first painted frame already has cues at their scroll state", { skip: SKIP }, async () => {
+  const t = await open(engineFiles("scoped"), page("block-theme", section("s1"), { engine: "scoped" }));
+  // Scroll to a spot where the late link cue must still be hidden, then check inline style exists.
+  await scrollTo(t.p, await t.p.evaluate(() => { const r = document.getElementById("s1-act").getBoundingClientRect(); return scrollY + r.top + 5; }));
+  assert.ok(await t.p.evaluate(() => +getComputedStyle(document.getElementById("s1-link")).opacity) < 0.1, "late cue is hidden once ready");
+  assert.ok(await t.p.evaluate(() => document.getElementById("s1-link").style.opacity !== ""), "engine wrote inline opacity");
+  await t.close();
+});
+
+test("negative control: classic CSS, JS never runs: cues stay invisible (documented classic behaviour)", { skip: SKIP }, async () => {
   const t = await open(engineFiles("classic"), page("block-theme", section("s1"), { engine: "classic", mount: "" }), DEVICES.desktop, { js: false });
   const o = await cdpEval(t.p, `+getComputedStyle(document.getElementById("s1-h")).opacity`);
-  assert.equal(o, 0, "classic behaviour (documented limitation): cues are hidden when JS never runs");
+  assert.equal(o, 0);
   await t.close();
 });
 

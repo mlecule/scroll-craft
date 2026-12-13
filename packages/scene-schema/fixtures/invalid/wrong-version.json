@@ -1,0 +1,20 @@
+{
+  "name": "wrong-version",
+  "input": {
+    "version": 2,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "version",
+        "code": "enum"
+      }
+    ]
+  }
+}

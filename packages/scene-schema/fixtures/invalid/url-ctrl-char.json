@@ -1,0 +1,21 @@
+{
+  "name": "url-ctrl-char",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "x",
+        "url": "https://a.example/\u0001"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].url",
+        "code": "format"
+      }
+    ]
+  }
+}

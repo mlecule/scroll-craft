@@ -1,0 +1,14 @@
+{
+  "name": "no-layers",
+  "input": {
+    "version": 1
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers",
+        "code": "required"
+      }
+    ]
+  }
+}

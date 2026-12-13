@@ -1,0 +1,23 @@
+{
+  "name": "proto-key",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "__proto__": {
+      "admin": true
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "__proto__",
+        "code": "unknown_key"
+      }
+    ]
+  }
+}

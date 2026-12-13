@@ -93,6 +93,17 @@ function splitTopLevel(s) {
   return out.map((x) => x.trim()).filter(Boolean);
 }
 
+/**
+ * Progressive enhancement. The classic stylesheet hides these until the engine
+ * has painted its first frame. That is fine on a page that owns its scripts and
+ * wrong inside a CMS, where the script can be blocked, delayed, minified into
+ * an error or never enqueued. In scoped output they are hidden only while
+ * `.sc-ready` is on the root, and the engine adds that class only after it has
+ * written the first frame of inline styles. No script, or a script that fails
+ * before that point, leaves the content visible.
+ */
+const GATED_ON_READY = new Set(["[data-sc-cue]", "[data-sc-in]", "[data-sc-stagger] > *"]);
+
 const HTML_BODY_ROOT = /(^|[\s>+~(,])(html|body|:root)(?![\w-])/;
 
 // ---------------------------------------------------------------- rewriting ----
@@ -107,6 +118,7 @@ export function rewriteSelector(sel) {
     throw new Error(`scope-css: selector needs explicit handling: ${s}`);
   }
   if (/^\*/.test(s)) throw new Error(`scope-css: selector needs explicit handling: ${s}`);
+  if (GATED_ON_READY.has(s)) return [`:where(${ROOT}.sc-ready) ${s}`];
   if (s.startsWith(".sc-ready")) return [`:where(${ROOT}.sc-ready)${s.slice(".sc-ready".length)}`];
   return [`:where(${ROOT}) ${s}`];
 }
@@ -136,15 +148,6 @@ const EXTRAS = `/* ------------------------------------------------ scoped-mode 
 
 /* Classic grain covers the whole viewport. Scoped, it covers the section only. */
 :where(.sc-root) .sc-grain { position: absolute; }
-
-/* Without JavaScript nothing would ever un-hide the cue state above. Show the
-   content, settled. (prefers-reduced-motion is handled by the rules above.) */
-@media (scripting: none) {
-  :where(.sc-root) [data-sc-cue],
-  :where(.sc-root) [data-sc-in],
-  :where(.sc-root) [data-sc-stagger] > * { opacity: 1; transform: none; transition: none; }
-  :where(.sc-root) [data-sc-reveal] { clip-path: none; }
-}
 `;
 
 export function scopeCss(classicCss) {
@@ -155,10 +158,58 @@ export function scopeCss(classicCss) {
 }
 
 // -------------------------------------------------------------------- audit ----
+// The only prefixes a scoped selector may start with.
+const PREFIXES = [":where(.sc-root, .sc-root *)", ":where(.sc-root.sc-ready)", ":where(.sc-root)", ".sc-root"];
+
+/** Index just past the balanced (...) that opens at `open`. */
+function parenEnd(s, open) {
+  let d = 0;
+  for (let i = open; i < s.length; i++) {
+    if (s[i] === "(") d++;
+    else if (s[i] === ")" && --d === 0) return i + 1;
+  }
+  return -1;
+}
+
 /**
- * Prove containment: every selector in every style rule must start under
- * .sc-root, and none may mention html, body or :root. Returns a list of
- * violations (empty means clean).
+ * Why a single selector is not contained in `.sc-root`, or null if it is.
+ *
+ * A selector starting with `.sc-root` is NOT automatically contained: in
+ * `.sc-root + p` or `.sc-root ~ p` the styled element is a sibling OUTSIDE the
+ * root. After a prefix that can match the root itself, only a descendant (space)
+ * or child (>) combinator, or a continuation of the same compound, is allowed.
+ * Sibling combinators are also refused anywhere inside a top-level :is/:not/
+ * :has/:where argument list, because those can smuggle a non-contained subject
+ * (`:is(.sc-root, body) p`).
+ */
+export function selectorEscapes(sel) {
+  const s = sel.trim();
+  const prefix = PREFIXES.find((p) => s.startsWith(p));
+  if (!prefix) return "does not start with a .sc-root prefix";
+  const rest = s.slice(prefix.length);
+  if (/^\s*[+~]/.test(rest)) return "sibling combinator directly after the root";
+  if (/^\s*$/.test(rest) && prefix === ".sc-root") return null; // the root itself
+  // Anything after the prefix may not re-introduce html/body/:root or a second root-escaping list.
+  if (HTML_BODY_ROOT.test(rest)) return "mentions html/body/:root";
+  if (/:(is|where|not|has|matches)\(/.test(rest)) {
+    // Allowed (they only narrow the subject) except when they contain a bare .sc-root + sibling,
+    // or when they look upward in a way that selects outside via sibling: reject sibling combinators inside.
+    for (const m of rest.matchAll(/:(is|where|not|has)\(/g)) {
+      const open = m.index + m[0].length - 1;
+      const end = parenEnd(rest, open);
+      if (end === -1) return "unbalanced parentheses";
+      const inner = rest.slice(open + 1, end - 1);
+      if (/(^|[\s,(])[+~]/.test(inner) && m[1] !== "has") return "sibling combinator inside :" + m[1] + "()";
+    }
+  }
+  return null;
+}
+
+/**
+ * Prove containment of generated CSS. Returns violations (empty means clean).
+ * Rejects at-rules other than @media/@supports, any selector that does not start
+ * with a known root prefix, sibling combinators that would style the root's
+ * siblings, and html/body/:root references.
  */
 export function auditScopedCss(css) {
   const bad = [];
@@ -171,8 +222,8 @@ export function auditScopedCss(css) {
         continue;
       }
       for (const sel of splitTopLevel(prelude)) {
-        if (!(sel.startsWith(":where(.sc-root") || sel.startsWith(".sc-root"))) bad.push(`not contained: ${sel}`);
-        if (HTML_BODY_ROOT.test(sel)) bad.push(`mentions html/body/:root: ${sel}`);
+        const why = selectorEscapes(sel);
+        if (why) bad.push(`${why}: ${sel}`);
       }
     }
   };

@@ -1,0 +1,15 @@
+{
+  "name": "empty-layers",
+  "input": {
+    "version": 1,
+    "layers": []
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers",
+        "code": "required"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "from-range",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "from": 1
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].from",
+        "code": "range"
+      }
+    ]
+  }
+}

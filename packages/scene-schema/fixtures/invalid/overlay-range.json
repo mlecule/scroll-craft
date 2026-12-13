@@ -1,0 +1,23 @@
+{
+  "name": "overlay-range",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "overlay": 0.9
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.overlay",
+        "code": "range"
+      }
+    ]
+  }
+}

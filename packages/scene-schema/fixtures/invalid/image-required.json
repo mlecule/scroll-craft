@@ -1,0 +1,23 @@
+{
+  "name": "image-required",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "type": "image"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.image",
+        "code": "required"
+      }
+    ]
+  }
+}

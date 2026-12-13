@@ -1,0 +1,21 @@
+{
+  "name": "heading-level",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "heading",
+        "text": "x",
+        "level": 1
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].level",
+        "code": "enum"
+      }
+    ]
+  }
+}

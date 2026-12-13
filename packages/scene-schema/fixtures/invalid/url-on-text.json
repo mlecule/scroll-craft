@@ -1,0 +1,21 @@
+{
+  "name": "url-on-text",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "url": "/a"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].url",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

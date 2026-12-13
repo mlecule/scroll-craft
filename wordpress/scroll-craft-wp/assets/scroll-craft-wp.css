@@ -1,0 +1,81 @@
+/*
+ * Scroll Craft for WordPress: plugin styles.
+ * Loads after the scoped engine stylesheet (assets/engine/scrollcraft.scoped.css),
+ * which already contains every animation rule, all contained under .sc-root.
+ */
+
+.scroll-craft {
+	/* Secondary text follows the section's own text colour, not the engine's fixed grey. */
+	--sc-ink-soft: color-mix(in oklab, var(--sc-ink) 82%, var(--sc-canvas));
+	position: relative;
+}
+
+/* Darkening layer over a background image or video. */
+.scroll-craft .scroll-craft__overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 1;
+	background: #000;
+	opacity: var(--sc-overlay, 0.35);
+	pointer-events: none;
+}
+
+.scroll-craft .scroll-craft__action { margin: 0; }
+.scroll-craft .scroll-craft__button {
+	display: inline-block;
+	padding: 0.75em 1.5em;
+	border-radius: 999px;
+	background: var(--sc-accent);
+	color: var(--sc-canvas);
+	font-weight: 600;
+	line-height: 1.2;
+	text-decoration: none;
+}
+.scroll-craft .scroll-craft__button:hover { filter: brightness(1.08); }
+
+/*
+ * Progressive enhancement. Until the engine has mounted (no JavaScript, script
+ * blocked, script failed) the section is an ordinary block of readable content:
+ * no fixed stage height, nothing clipped, nothing positioned over anything else.
+ * The moment the engine adds .sc-ready these rules stop applying and the
+ * animated layout takes over.
+ */
+.scroll-craft:not(.sc-ready) .sc-stage {
+	position: relative;
+	height: auto;
+	min-height: 60vh;
+	overflow: visible;
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+}
+.scroll-craft:not(.sc-ready) .sc-copy {
+	position: relative;
+	inset: auto;
+	translate: none;
+	max-width: none;
+	padding: 4rem var(--sc-gutter, 1.5rem);
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	align-items: flex-start;
+}
+.scroll-craft:not(.sc-ready) .sc-copy--center { align-items: center; text-align: center; }
+.scroll-craft:not(.sc-ready) .sc-copy--trail { align-items: flex-end; text-align: right; }
+
+/* Messages for people who can edit (never rendered for visitors). */
+.scroll-craft__error,
+.scroll-craft__notice {
+	position: relative;
+	z-index: 100;
+	margin: 0.75rem;
+	padding: 0.75rem 1rem;
+	border-left: 4px solid #d63638;
+	background: #fcf0f1;
+	color: #1d2327;
+	font: 14px/1.5 system-ui, sans-serif;
+	text-align: left;
+}
+.scroll-craft__notice { border-left-color: #dba617; background: #fcf9e8; display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; }
+.scroll-craft__notice button { flex: none; cursor: pointer; }
+.scroll-craft__error ul { margin: 0.5rem 0 0 1.25rem; padding: 0; }

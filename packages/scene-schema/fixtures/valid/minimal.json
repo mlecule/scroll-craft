@@ -1,0 +1,24 @@
+{
+  "name": "minimal",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "heading",
+        "text": "Hello"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "span": 3,
+      "align": "left",
+      "background.type": "color",
+      "palette.accent": "#d8ff3e",
+      "layers[0].level": 2,
+      "layers[0].from": 0.05,
+      "layers[0].effect": "rise",
+      "layers[0].to": null
+    }
+  }
+}

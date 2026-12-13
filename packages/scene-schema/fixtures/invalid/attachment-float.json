@@ -1,0 +1,24 @@
+{
+  "name": "attachment-float",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "type": "image",
+      "image": 1.5
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.image",
+        "code": "type"
+      }
+    ]
+  }
+}

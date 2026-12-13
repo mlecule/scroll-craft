@@ -1,0 +1,21 @@
+{
+  "name": "unsupported-worldflight",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "mode": "worldflight"
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "mode",
+        "code": "unsupported_feature"
+      }
+    ]
+  }
+}

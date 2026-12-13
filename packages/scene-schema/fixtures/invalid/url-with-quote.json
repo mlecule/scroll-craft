@@ -1,0 +1,21 @@
+{
+  "name": "url-with-quote",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "x",
+        "url": "https://a.example/\"onmouseover=\"x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].url",
+        "code": "format"
+      }
+    ]
+  }
+}

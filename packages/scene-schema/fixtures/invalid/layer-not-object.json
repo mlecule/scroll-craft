@@ -1,0 +1,17 @@
+{
+  "name": "layer-not-object",
+  "input": {
+    "version": 1,
+    "layers": [
+      "x"
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0]",
+        "code": "type"
+      }
+    ]
+  }
+}

@@ -249,7 +249,7 @@
 
 :where(.sc-root) .sc-copy--trail { inset-inline: auto; right: var(--sc-gutter); bottom: clamp(3rem, 12vh, 9rem); text-align: right; }
 
-:where(.sc-root) [data-sc-cue] { opacity: 0; will-change: opacity, transform; }
+:where(.sc-root.sc-ready) [data-sc-cue] { opacity: 0; will-change: opacity, transform; }
 
 :where(.sc-root.sc-ready) [data-sc-cue] { transition: none; }
 
@@ -267,8 +267,8 @@
 
 :where(.sc-root) [data-sc-parallax] { will-change: transform; }
 
-:where(.sc-root) [data-sc-in],
-:where(.sc-root) [data-sc-stagger] > * {
+:where(.sc-root.sc-ready) [data-sc-in],
+:where(.sc-root.sc-ready) [data-sc-stagger] > * {
   opacity: 0;
   transform: translate3d(0, 14px, 0);
   transition: opacity 620ms var(--sc-ease-out), transform 620ms var(--sc-ease-out);
@@ -360,8 +360,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :where(.sc-root) [data-sc-in],
-  :where(.sc-root) [data-sc-stagger] > * { transform: none; transition-duration: 220ms; }
+  :where(.sc-root.sc-ready) [data-sc-in],
+  :where(.sc-root.sc-ready) [data-sc-stagger] > * { transform: none; transition-duration: 220ms; }
 
   :where(.sc-root) [data-sc-parallax],
   :where(.sc-root) [data-sc-pan],
@@ -409,12 +409,3 @@
 
 /* Classic grain covers the whole viewport. Scoped, it covers the section only. */
 :where(.sc-root) .sc-grain { position: absolute; }
-
-/* Without JavaScript nothing would ever un-hide the cue state above. Show the
-   content, settled. (prefers-reduced-motion is handled by the rules above.) */
-@media (scripting: none) {
-  :where(.sc-root) [data-sc-cue],
-  :where(.sc-root) [data-sc-in],
-  :where(.sc-root) [data-sc-stagger] > * { opacity: 1; transform: none; transition: none; }
-  :where(.sc-root) [data-sc-reveal] { clip-path: none; }
-}

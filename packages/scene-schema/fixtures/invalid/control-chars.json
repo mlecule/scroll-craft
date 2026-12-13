@@ -1,0 +1,20 @@
+{
+  "name": "control-chars",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "heading",
+        "text": "a\u0000b"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].text",
+        "code": "format"
+      }
+    ]
+  }
+}

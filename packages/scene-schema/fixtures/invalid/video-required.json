@@ -1,0 +1,23 @@
+{
+  "name": "video-required",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "type": "video"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.video",
+        "code": "required"
+      }
+    ]
+  }
+}

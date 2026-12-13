@@ -1,0 +1,21 @@
+{
+  "name": "span-low",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "span": 1
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "span",
+        "code": "range"
+      }
+    ]
+  }
+}

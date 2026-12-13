@@ -1,0 +1,23 @@
+{
+  "name": "palette-unknown",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "palette": {
+      "link": "#000"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "palette.link",
+        "code": "unknown_key"
+      }
+    ]
+  }
+}

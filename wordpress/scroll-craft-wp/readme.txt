@@ -1,0 +1,48 @@
+=== Scroll Craft ===
+Contributors: mlecule
+Tags: scroll, animation, block, parallax, video
+Requires at least: 6.6
+Tested up to: 6.9
+Requires PHP: 8.2
+Stable tag: 0.1.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Scroll-driven animated sections for WordPress. A block with visual controls. No code, no AI, no external services.
+
+== Description ==
+
+Scroll Craft adds one block, **Scroll Craft Section**. Type your headline and text in the sidebar, pick an optional background image or scroll-controlled video from the Media Library, and the text fades and rises into place as visitors scroll.
+
+* No code, no account, no AI credits, nothing sent to any outside service.
+* Text is real, selectable, accessible HTML. If JavaScript is off or fails, visitors simply read the content.
+* Respects the visitor's "reduce motion" setting.
+* Use several sections on one page; they are fully independent.
+* Reuse a section anywhere with a shortcode.
+
+This is a development build (0.1.x). See the project repository for the roadmap.
+
+== Installation ==
+
+1. Plugins, Add New, Upload Plugin, choose the ZIP, Activate.
+2. Edit a page, add the **Scroll Craft Section** block (Design category).
+3. Change the text in the right-hand sidebar. Publish.
+
+== Usage ==
+
+**Shortcode.** Scenes > Add new scene creates a reusable section. Insert it anywhere with `[scroll_craft id="123"]` (the Scenes list shows each shortcode). Only published scenes show to visitors.
+
+**If the animation does not pin:** some themes and page builders clip scrolling on a parent element. Editors who view the page see a short notice naming the element. Set that element's overflow to "visible".
+
+== Privacy ==
+
+The plugin makes no outbound requests and stores no visitor data.
+
+== Uninstall ==
+
+Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
+
+== Changelog ==
+
+= 0.1.0 =
+* First development build: block, shortcode scenes, shared scroll engine.

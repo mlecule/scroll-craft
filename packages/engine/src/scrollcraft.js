@@ -334,7 +334,36 @@
     return issues;
   }
 
+  // If a scoped mount throws part-way (a theme quirk, a bad attribute, a bug),
+  // layout() may already have written inline opacity:0 onto cues. Undo that so
+  // the visitor gets the plain content, and stop any half-built loop.
+  var failSafeAbort = null;
+  function restoreVisible(root) {
+    var els = root.querySelectorAll('[data-sc-cue], [data-sc-reveal], [data-sc-parallax], [data-sc-in], [data-sc-stagger] > *, .sc-split__i, [data-sc-act]');
+    for (var i = 0; i < els.length; i++) {
+      var st = els[i].style;
+      st.removeProperty('opacity'); st.removeProperty('transform'); st.removeProperty('clip-path');
+      st.removeProperty('pointer-events');
+      if (els[i].hasAttribute('data-sc-act')) st.removeProperty('height');
+    }
+    root.classList.remove('sc-ready');
+  }
+
   function mount(root, opts) {
+    var el0 = typeof root === 'string' ? document.querySelector(root) : root;
+    try {
+      return mountInner(root, opts);
+    } catch (e) {
+      if (failSafeAbort) { try { failSafeAbort(); } catch (e2) { /* ignore */ } failSafeAbort = null; }
+      var optsScoped = opts && opts.scoped === true;
+      if (el0 && el0.nodeType === 1 && (optsScoped || (!(opts && opts.scoped === false) && el0.classList.contains('sc-root')))) {
+        restoreVisible(el0);
+      }
+      throw e;
+    }
+  }
+
+  function mountInner(root, opts) {
     root = typeof root === 'string' ? document.querySelector(root) : (root || document);
     opts = opts || {};
 
@@ -357,6 +386,13 @@
     var scListeners = [];
     var scDead = false;
     var scTickFrame = 0, scPointerFrame = 0;
+    failSafeAbort = function () {
+      scDead = true;
+      for (var fi = 0; fi < scListeners.length; fi++) removeEventListener(scListeners[fi][0], scListeners[fi][1], scListeners[fi][2]);
+      scListeners.length = 0;
+      if (scTickFrame) cancelAnimationFrame(scTickFrame);
+      if (scPointerFrame) cancelAnimationFrame(scPointerFrame);
+    };
     function on(type, fn, o) {
       addEventListener(type, fn, o);
       scListeners.push([type, fn, o]);
@@ -1319,6 +1355,11 @@
     layout();
     initPointer();
     scTickFrame = requestAnimationFrame(tick);
+    // Scoped mode hides cues only once .sc-ready is present (see scope-css.mjs),
+    // so write the first frame of inline styles BEFORE adding it. Otherwise a
+    // visitor sees the content flash in and vanish for one frame. Classic mode
+    // keeps its original order.
+    if (scoped) { try { read(); } catch (e) { /* stay visible */ } }
     scopeEl.classList.add('sc-ready');
 
     var api = { layout: layout, read: read, acts: acts, worlds: worlds, clips: playheads, lerp: LERP,
@@ -1362,6 +1403,7 @@
         document.documentElement.classList.remove('sc-ready');
       }
     };
+    failSafeAbort = null;
     global.ScrollCraft.instances.push(api);
     if (scoped) {
       root.__scApi = api;
@@ -1392,7 +1434,11 @@
   function mountAll(scope, opts) {
     var nodes = (scope && scope.querySelectorAll ? scope : document).querySelectorAll('.sc-root');
     var out = [];
-    for (var i = 0; i < nodes.length; i++) out.push(mount(nodes[i], opts));
+    // One broken section must not stop the others from mounting.
+    for (var i = 0; i < nodes.length; i++) {
+      try { out.push(mount(nodes[i], opts)); }
+      catch (e) { if (global.console && console.error) console.error('ScrollCraft: a section failed to mount and was left as plain content.', e); }
+    }
     return out;
   }
 

@@ -1,0 +1,19 @@
+{
+  "name": "missing-version",
+  "input": {
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "version",
+        "code": "required"
+      }
+    ]
+  }
+}

@@ -47,3 +47,10 @@ jobs:
         run: npm run engine:check
       - name: Test
         run: npm test
+        env:
+          # Browser tests must RUN everywhere except the intentional Node 18
+          # exception (the pinned Playwright needs Node 20+). A missing browser
+          # is a failure there, not a skip.
+          SCROLLCRAFT_REQUIRE_BROWSER: ${{ matrix.node >= 20 && '1' || '' }}
+          # PHP 8.3 and zip are preinstalled on Ubuntu runners; the PHP renderer tests and ZIP test must run there.
+          SCROLLCRAFT_REQUIRE_PHP: ${{ startsWith(matrix.os, 'ubuntu') && '1' || '' }}

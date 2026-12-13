@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mlecule/scroll-craft/packages/scene-schema/scene.schema.json",
+  "title": "Scroll Craft scene, version 1",
+  "description": "Documentation and editor-tooling copy of the contract. The AUTHORITATIVE implementations are validate.mjs (JS) and the plugin's PHP validator; both are tested against fixtures/. Constraints JSON Schema cannot express (no HTML tags in text, link shape, cross-field rules) are described in README.md and enforced by the validators.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "layers"],
+  "properties": {
+    "version": { "const": 1 },
+    "title": { "type": "string", "maxLength": 120 },
+    "span": { "type": "number", "minimum": 1.5, "maximum": 8, "default": 3 },
+    "align": { "enum": ["left", "center", "right"], "default": "left" },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["color", "image", "video"], "default": "color" },
+        "image": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Media Library attachment ID" },
+        "video": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Media Library attachment ID" },
+        "poster": { "type": "integer", "minimum": 1, "maximum": 2147483647, "description": "Media Library attachment ID of the poster image" },
+        "overlay": { "type": "number", "minimum": 0, "maximum": 0.85, "default": 0.35 }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "canvas": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "ink": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" },
+        "accent": { "type": "string", "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$" }
+      }
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "text"],
+        "properties": {
+          "type": { "enum": ["heading", "text", "button"] },
+          "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+          "effect": { "enum": ["rise", "kinetic", "reveal"], "default": "rise" },
+          "from": { "type": "number", "minimum": 0, "maximum": 0.95 },
+          "to": { "type": "number", "minimum": 0.02, "maximum": 1 },
+          "level": { "enum": [2, 3, 4], "default": 2 },
+          "url": { "type": "string", "maxLength": 2048 }
+        }
+      }
+    }
+  }
+}

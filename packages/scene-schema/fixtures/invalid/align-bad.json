@@ -1,0 +1,21 @@
+{
+  "name": "align-bad",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "align": "justify"
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "align",
+        "code": "enum"
+      }
+    ]
+  }
+}

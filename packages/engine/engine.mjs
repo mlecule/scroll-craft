@@ -56,6 +56,8 @@ export function expectedOutputs() {
     [`${WP_ENGINE}/scrollcraft.js`]: js,
     [`${WP_ENGINE}/scrollcraft.scoped.css`]: scoped,
     [`${WP_ENGINE}/GENERATED.txt`]: GENERATED_NOTE("WordPress edition (assets/engine)"),
+    // MIT requires the notice to travel with copies of the engine.
+    [`${WP_ENGINE}/LICENSE-ENGINE-MIT.txt`]: read("LICENSE"),
   };
 }
 

@@ -1,0 +1,21 @@
+{
+  "name": "data-url",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "x",
+        "url": "data:text/html;base64,PHNjcmlwdD4="
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].url",
+        "code": "format"
+      }
+    ]
+  }
+}

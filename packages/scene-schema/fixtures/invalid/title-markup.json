@@ -1,0 +1,21 @@
+{
+  "name": "title-markup",
+  "input": {
+    "version": 1,
+    "title": "<b>x</b>",
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "title",
+        "code": "markup_not_allowed"
+      }
+    ]
+  }
+}

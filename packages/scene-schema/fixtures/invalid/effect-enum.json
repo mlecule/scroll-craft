@@ -1,0 +1,21 @@
+{
+  "name": "effect-enum",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "effect": "spin"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].effect",
+        "code": "enum"
+      }
+    ]
+  }
+}

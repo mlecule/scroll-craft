@@ -1,0 +1,21 @@
+{
+  "name": "kinetic-on-text",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "effect": "kinetic"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].effect",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

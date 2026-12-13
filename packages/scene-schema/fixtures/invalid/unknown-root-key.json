@@ -1,0 +1,21 @@
+{
+  "name": "unknown-root-key",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "extra": 1
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "extra",
+        "code": "unknown_key"
+      }
+    ]
+  }
+}

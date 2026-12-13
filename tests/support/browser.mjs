@@ -15,12 +15,22 @@ export const CHROME = [
 
 const nodeMajor = Number(process.versions.node.split(".")[0]);
 const hasPw = fs.existsSync(path.join(ROOT, "node_modules", "playwright-core"));
-/** Pass to test options: `{ skip: SKIP }`. A string means "skipped, and why". */
-export const SKIP = nodeMajor < 20 ? "playwright-core 1.66 requires Node 20+"
+const REASON = nodeMajor < 20 ? "playwright-core 1.66 requires Node 20+"
   : !CHROME ? "no Chrome/Chromium/Edge found"
   : !hasPw ? "playwright-core not installed (run npm ci)" : false;
+/**
+ * CI sets SCROLLCRAFT_REQUIRE_BROWSER=1 wherever browser tests are expected to
+ * run (every job except the intentional Node 18 exception). Then a missing
+ * browser is a FAILURE, not a quiet skip: tests are not skipped, and launch()
+ * and tests/browser-required.test.mjs fail loudly with the reason.
+ */
+export const REQUIRED = process.env.SCROLLCRAFT_REQUIRE_BROWSER === "1";
+export const SKIP_REASON = REASON;
+/** Pass to test options: `{ skip: SKIP }`. A string means "skipped, and why". */
+export const SKIP = REQUIRED ? false : REASON;
 
 export async function launch() {
+  if (REASON) throw new Error(`browser tests are unavailable: ${REASON}${REQUIRED ? " (SCROLLCRAFT_REQUIRE_BROWSER=1: this must not be skipped)" : ""}`);
   const { chromium } = await import("playwright-core");
   return chromium.launch({ executablePath: CHROME, headless: true });
 }
@@ -46,7 +56,8 @@ export async function serve(files) {
     res.end(body);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
-  return { url: `http://127.0.0.1:${server.address().port}`, hits, close: () => new Promise((r) => server.close(r)) };
+  // closeAllConnections: a failed test must never leave keep-alive sockets that hold the process open.
+  return { url: `http://127.0.0.1:${server.address().port}`, hits, close: () => new Promise((r) => { server.close(r); server.closeAllConnections?.(); }) };
 }
 
 /** Two animation frames plus a short settle, so inline styles from read() have landed. */

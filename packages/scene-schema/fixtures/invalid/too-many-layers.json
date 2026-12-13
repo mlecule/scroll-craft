@@ -1,0 +1,68 @@
+{
+  "name": "too-many-layers",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers",
+        "code": "too_many"
+      }
+    ]
+  }
+}

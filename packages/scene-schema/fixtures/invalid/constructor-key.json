@@ -1,0 +1,23 @@
+{
+  "name": "constructor-key",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "constructor": {
+      "prototype": {}
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "constructor",
+        "code": "unknown_key"
+      }
+    ]
+  }
+}

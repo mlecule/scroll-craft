@@ -1,0 +1,20 @@
+{
+  "name": "comment-and-doctype",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "<!-- x -->"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].text",
+        "code": "markup_not_allowed"
+      }
+    ]
+  }
+}

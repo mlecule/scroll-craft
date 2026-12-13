@@ -9,16 +9,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { ROOT, SKILL, SCRIPTS, tmp } from "./helpers.mjs";
 
-const CHROME = [
-  process.env.SCROLLCRAFT_CHROME,
-  "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-].find((p) => p && fs.existsSync(p));
-const hasPw = fs.existsSync(path.join(ROOT, "node_modules", "playwright-core"));
-const nodeMajor = Number(process.versions.node.split(".")[0]);
-const skip = nodeMajor < 20 ? "playwright-core 1.66 requires Node 20+" : !CHROME ? "no Chrome/Chromium/Edge found" : !hasPw ? "playwright-core not installed (run npm ci)" : false;
+import { SKIP as skip, CHROME } from "./support/browser.mjs";
 
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>smoke</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">

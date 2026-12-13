@@ -1,0 +1,34 @@
+<?php
+/**
+ * Media lookup contract used by the renderer.
+ *
+ * @package ScrollCraftWP
+ */
+
+namespace ScrollCraftWP;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Resolves Media Library attachment IDs to safe markup or URLs. The WordPress
+ * implementation is Media; tests supply their own.
+ */
+interface Media_Source {
+
+	/**
+	 * Escaped <img> markup for an image attachment, or '' if the attachment is
+	 * missing or is not an allowed image type.
+	 *
+	 * @param int    $id    Attachment ID.
+	 * @param string $class CSS class for the image.
+	 */
+	public function image_html( int $id, string $class ): string;
+
+	/**
+	 * Local URL of a video attachment, or null if it is missing or not an
+	 * allowed video type.
+	 *
+	 * @param int $id Attachment ID.
+	 */
+	public function video_url( int $id ): ?string;
+}

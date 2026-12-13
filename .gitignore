@@ -28,3 +28,7 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+wordpress/.wp-env.json
+wordpress/node_modules/
+wordpress/vendor/
+wordpress/composer.lock

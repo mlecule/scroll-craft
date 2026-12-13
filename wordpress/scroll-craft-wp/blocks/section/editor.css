@@ -1,0 +1,13 @@
+.scroll-craft-editor { position: relative; min-height: 320px; display: flex; flex-direction: column; justify-content: flex-end; gap: .75rem; padding: 2rem; color: var(--sc-ink); background: var(--sc-canvas); overflow: hidden; border-radius: 4px; }
+.scroll-craft-editor__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scroll-craft-editor__shade { position: absolute; inset: 0; background: #000; }
+.scroll-craft-editor__copy { position: relative; display: flex; flex-direction: column; gap: .75rem; max-width: 46rem; }
+.scroll-craft-editor__copy.is-center { align-self: center; text-align: center; }
+.scroll-craft-editor__copy.is-right { align-self: flex-end; text-align: right; }
+.scroll-craft-editor__copy h2, .scroll-craft-editor__copy h3, .scroll-craft-editor__copy h4 { margin: 0; color: inherit; line-height: 1.05; }
+.scroll-craft-editor__copy p { margin: 0; color: inherit; }
+.scroll-craft-editor__button { display: inline-block; align-self: flex-start; padding: .6em 1.2em; border-radius: 999px; background: var(--sc-accent); color: var(--sc-canvas); font-weight: 600; }
+.scroll-craft-editor__badge { position: relative; align-self: flex-start; font: 12px/1.4 system-ui, sans-serif; background: rgba(0,0,0,.6); color: #fff; padding: 2px 8px; border-radius: 999px; }
+.scroll-craft-editor__preview { padding: 8px 12px; background: #f6f7f7; border: 1px solid #dcdcde; border-top: 0; font: 12px/1.4 system-ui, sans-serif; }
+.scroll-craft-layer { border: 1px solid #dcdcde; border-radius: 2px; padding: 8px; margin-bottom: 8px; }
+.scroll-craft-layer__bar { display: flex; gap: 4px; justify-content: space-between; align-items: center; margin-bottom: 6px; }

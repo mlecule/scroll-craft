@@ -1,0 +1,22 @@
+{
+  "name": "reveal-on-button",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "x",
+        "url": "/a",
+        "effect": "reveal"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].effect",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

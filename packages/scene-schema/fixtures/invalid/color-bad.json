@@ -1,0 +1,23 @@
+{
+  "name": "color-bad",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "palette": {
+      "accent": "red"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "palette.accent",
+        "code": "format"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "type-missing",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].type",
+        "code": "required"
+      }
+    ]
+  }
+}

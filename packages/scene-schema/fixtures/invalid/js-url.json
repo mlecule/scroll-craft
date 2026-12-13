@@ -1,0 +1,21 @@
+{
+  "name": "js-url",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "x",
+        "url": "javascript:alert(1)"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].url",
+        "code": "format"
+      }
+    ]
+  }
+}

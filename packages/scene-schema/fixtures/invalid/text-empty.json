@@ -1,0 +1,20 @@
+{
+  "name": "text-empty",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": ""
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].text",
+        "code": "length"
+      }
+    ]
+  }
+}

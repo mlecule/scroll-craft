@@ -1,0 +1,33 @@
+{
+  "name": "links",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "button",
+        "text": "a",
+        "url": "/contact/"
+      },
+      {
+        "type": "button",
+        "text": "b",
+        "url": "#faq"
+      },
+      {
+        "type": "button",
+        "text": "c",
+        "url": "mailto:hi@example.org"
+      },
+      {
+        "type": "button",
+        "text": "d",
+        "url": "tel:+15045551234"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "layers[3].from": 0.5
+    }
+  }
+}

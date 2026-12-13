@@ -1,0 +1,61 @@
+{
+  "name": "max-layers",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      },
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "layers[11].from": 0.9
+    }
+  }
+}

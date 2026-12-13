@@ -1,0 +1,35 @@
+{
+  "name": "multiple-errors",
+  "input": {
+    "version": 1,
+    "span": 99,
+    "align": "x",
+    "layers": [
+      {
+        "type": "heading",
+        "text": "<b>",
+        "from": 2
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "span",
+        "code": "range"
+      },
+      {
+        "path": "align",
+        "code": "enum"
+      },
+      {
+        "path": "layers[0].text",
+        "code": "markup_not_allowed"
+      },
+      {
+        "path": "layers[0].from",
+        "code": "range"
+      }
+    ]
+  }
+}

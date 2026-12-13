@@ -9,7 +9,7 @@
  * Always allowed (they never leave the machine): data:, blob:, about:.
  * Everything else must match the target page's origin or an approved origin.
  * Service workers are blocked (they would bypass interception) and so are
- * WebSockets.
+ * WebSockets. Redirects are checked hop by hop (see newGuardedPage).
  */
 
 const ALWAYS = new Set(["data:", "blob:", "about:"]);
@@ -58,11 +58,49 @@ export function createRequestPolicy({ target, allowOrigins = [] }) {
  */
 export async function newGuardedPage(browser, pageOptions, policy, blocked) {
   const context = await browser.newContext({ ...pageOptions, serviceWorkers: "block" });
-  await context.route("**/*", (route) => {
+  // Playwright's route handler sees only the FIRST request of a redirect chain:
+  // route.continue() lets the network stack follow redirects internally, so an
+  // approved origin could 302 the browser to any host and the guard would never
+  // look. (route.fulfill() with a 3xx is not followed by Chromium either.) So the
+  // guard follows redirects itself, one hop at a time, requires EVERY hop to be
+  // approved, and fulfils the browser's request with the final response. A hop to
+  // anything unapproved, a redirect with no usable Location, or a loop of more than
+  // MAX_HOPS refuses the whole request. Nothing unexpected is ever allowed through.
+  //
+  // Consequence, by design: a redirected response is delivered under the URL that
+  // was requested. For a redirected HTML document a <base href> for the final URL is
+  // inserted (unless the page has its own) so relative links still resolve.
+  const MAX_HOPS = 10;
+  await context.route("**/*", async (route) => {
     const req = route.request();
-    if (policy.isAllowed(req.url())) return route.continue();
-    blocked.push({ url: req.url(), resourceType: req.resourceType() });
-    return route.abort("blockedbyclient");
+    const refuse = (url, why) => { blocked.push({ url, resourceType: req.resourceType(), reason: why }); return route.abort("blockedbyclient"); };
+    if (!policy.isAllowed(req.url())) return refuse(req.url(), "origin");
+    if (!/^https?:/i.test(req.url())) return route.continue();      // data:, blob:, about: never leave the machine
+
+    let url = req.url(), method = req.method(), res, redirected = false;
+    for (let hop = 0; ; hop++) {
+      try {
+        const opts = { maxRedirects: 0, timeout: 30000 };
+        if (hop > 0) { opts.url = url; opts.method = method; if (method === "GET") opts.postData = undefined; }
+        res = await route.fetch(opts);
+      } catch (e) { return refuse(url, "fetch failed: " + (e && e.message ? String(e.message).split("\n")[0] : e)); }
+      const status = res.status();
+      if (status < 300 || status >= 400 || status === 304) break;
+      const loc = res.headers()["location"];
+      let next = null;
+      try { next = loc ? new URL(loc, url).href : null; } catch { /* fall through */ }
+      if (!next || !policy.isAllowed(next)) return refuse(next || url, "redirect to unapproved origin");
+      if (!/^https?:/i.test(next)) return refuse(next, "redirect to non-http(s) URL");
+      if (hop + 1 >= MAX_HOPS) return refuse(next, "too many redirects");
+      if ((status === 301 || status === 302 || status === 303) && method !== "GET" && method !== "HEAD") method = "GET";
+      url = next; redirected = true;
+    }
+    if (redirected && req.resourceType() === "document" && /text\/html/i.test(res.headers()["content-type"] || "")) {
+      let html = await res.text();
+      if (!/<base\s/i.test(html)) html = html.replace(/<head([^>]*)>/i, (m) => `${m}<base href="${url.replace(/"/g, "%22")}">`);
+      return route.fulfill({ response: res, body: html, headers: { ...res.headers(), "content-length": String(Buffer.byteLength(html)) } });
+    }
+    return route.fulfill({ response: res });
   });
   if (typeof context.routeWebSocket === "function") {
     await context.routeWebSocket(/.*/, (ws) => { blocked.push({ url: ws.url(), resourceType: "websocket" }); ws.close(); });

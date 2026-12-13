@@ -1,0 +1,22 @@
+{
+  "name": "to-before-from",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "from": 0.5,
+        "to": 0.4
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].to",
+        "code": "range"
+      }
+    ]
+  }
+}

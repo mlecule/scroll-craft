@@ -1,0 +1,24 @@
+{
+  "name": "image-on-color",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "type": "color",
+      "image": 3
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.image",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

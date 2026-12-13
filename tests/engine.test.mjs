@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, SKILL, read } from "./helpers.mjs";
 import { check, expectedOutputs } from "../packages/engine/engine.mjs";
-import { scopeCss, auditScopedCss, rewriteSelector } from "../packages/engine/scope-css.mjs";
+import { scopeCss, auditScopedCss, rewriteSelector, selectorEscapes } from "../packages/engine/scope-css.mjs";
 
 const sha = (s) => crypto.createHash("sha256").update(s.replace(/\r\n/g, "\n")).digest("hex");
 
@@ -44,14 +44,14 @@ test("scoped CSS passes the containment audit and mentions no html/body/:root", 
   assert.ok(!/(^|[\s,{}])(html|body|:root)\s*[{,]/m.test(css.replace(/\/\*[\s\S]*?\*\//g, "")));
 });
 
-test("scoped CSS keeps the classic rule count (nothing dropped but html rules)", () => {
+test("scoped CSS keeps every classic style rule except the three html{} rules", () => {
   const classic = read(ROOT, "packages", "engine", "src", "scrollcraft.css");
-  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
-  const count = (s) => (strip(s).match(/\{/g) || []).length;
-  const scoped = scopeCss(classic);
-  const htmlRules = (strip(classic).match(/(^|\})\s*html\s*\{/g) || []).length;
-  // +1 for .sc-root extras, +1 grain, +1 @media, +3 inside it, +1 for ::selection split into one rule (same block)
-  assert.ok(count(scoped) >= count(classic) - htmlRules, `scoped has fewer rules than expected (${count(scoped)} vs ${count(classic)})`);
+  const strip = (x) => x.replace(/\/\*[\s\S]*?\*\//g, "");
+  const styleRules = (x) => [...strip(x).matchAll(/([^{}]+)\{/g)].filter((m) => !m[1].trim().startsWith("@")).length;
+  const htmlOnly = [...strip(classic).matchAll(/([^{}]+)\{/g)].filter((m) => m[1].trim() === "html").length;
+  assert.equal(htmlOnly, 3);
+  // + 2 rules the scoper adds: .sc-root { position; isolation } and the contained grain.
+  assert.equal(styleRules(scopeCss(classic)), styleRules(classic) - htmlOnly + 2);
 });
 
 test("selector rewriting", () => {
@@ -59,7 +59,8 @@ test("selector rewriting", () => {
   assert.deepEqual(rewriteSelector("body"), [".sc-root"]);
   assert.deepEqual(rewriteSelector("html"), []);
   assert.deepEqual(rewriteSelector(".sc-ready [data-sc-cue]"), [":where(.sc-root.sc-ready) [data-sc-cue]"]);
-  assert.deepEqual(rewriteSelector("[data-sc-cue]"), [":where(.sc-root) [data-sc-cue]"]);
+  assert.deepEqual(rewriteSelector("[data-sc-cue]"), [":where(.sc-root.sc-ready) [data-sc-cue]"], "hiding rules are gated on .sc-ready");
+  assert.deepEqual(rewriteSelector("[data-sc-parallax]"), [":where(.sc-root) [data-sc-parallax]"]);
   assert.deepEqual(rewriteSelector("*"), [":where(.sc-root, .sc-root *)"]);
   assert.throws(() => rewriteSelector("html.foo"), /explicit handling/);
   assert.throws(() => rewriteSelector("div body"), /explicit handling/);
@@ -77,13 +78,41 @@ test("audit catches uncontained rules", () => {
   assert.deepEqual(auditScopedCss("@media (min-width: 1px) { :where(.sc-root) h1 { color: red } }"), []);
 });
 
-test("scoped CSS contains the no-JS fallback", () => {
+test("scoped CSS hides content only behind .sc-ready (progressive enhancement)", () => {
   const css = expectedOutputs()["wordpress/scroll-craft-wp/assets/engine/scrollcraft.scoped.css"];
-  assert.match(css, /@media \(scripting: none\)/);
+  const strip = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  // Every rule that sets opacity:0 on cue / in / stagger content must be gated.
+  for (const m of strip.matchAll(/([^{}]+)\{([^{}]*opacity:\s*0\s*[;}][^{}]*)\}/g)) {
+    const sel = m[1].trim();
+    if (/\[data-sc-(cue|in|stagger)\]|\[data-sc-stagger\] > \*/.test(sel)) {
+      for (const one of sel.split(",")) assert.match(one.trim(), /^:where\(\.sc-root\.sc-ready\)/, `ungated hiding rule: ${one.trim()}`);
+    }
+  }
   assert.match(css, /overflow-x: clip/);
   // Inner masks (.sc-split word clipping, a horizontal scroller) legitimately use overflow:hidden.
   // What must never happen is the root, a stage or an act becoming a scroll container.
   const bad = [...css.matchAll(/([^{}]+)\{([^{}]*overflow(?:-x|-y)?:\s*hidden[^{}]*)\}/g)]
     .map((m) => m[1].trim()).filter((sel) => /(^|[\s,])(\.sc-root|\[data-sc-act[^\]]*\]|\.sc-stage|\.sc-act)\s*$/m.test(sel));
   assert.deepEqual(bad, [], "overflow:hidden on root/act/stage breaks position:sticky");
+});
+
+test("the CLASSIC stylesheet is untouched by gating (cues are still hidden unconditionally)", () => {
+  assert.match(read(SKILL, "engine", "scrollcraft.css"), /^\[data-sc-cue\] \{ opacity: 0;/m);
+});
+
+test("audit: a selector starting with .sc-root can still escape it", () => {
+  const escapes = [
+    ".sc-root + p", ".sc-root ~ .x", ".sc-root+p", ".sc-root~p",
+    ":where(.sc-root) + p", ":where(.sc-root) ~ p", ":where(.sc-root.sc-ready) + p",
+    ":where(.sc-root, .sc-root *) + p", ":where(.sc-root, .sc-root *) ~ p",
+    ":is(.sc-root, body) p", ":not(.x) p", "body .sc-root", "html .sc-root p", "p",
+    ":where(.sc-root) :is(a, b + c)", ":where(.sc-root) :not(a ~ b)",
+    ":where(.sc-root) html", ":where(.sc-root) :root",
+  ];
+  for (const sel of escapes) assert.ok(selectorEscapes(sel), `should be flagged: ${sel}`);
+  const contained = [".sc-root", ".sc-root > a", ".sc-root.sc-ready", ":where(.sc-root) p", ":where(.sc-root) a + b", ":where(.sc-root) a ~ b",
+    ":where(.sc-root, .sc-root *)::before", ":where(.sc-root.sc-ready) [data-sc-cue]", ":where(.sc-root) :is(a, b)"];
+  for (const sel of contained) assert.equal(selectorEscapes(sel), null, `should be contained: ${sel}`);
+  assert.ok(auditScopedCss(".sc-root + p { color: red }").length > 0);
+  assert.ok(auditScopedCss("@media (min-width: 1px) { :where(.sc-root) ~ p { color: red } }").length > 0);
 });

@@ -1,0 +1,23 @@
+{
+  "name": "color-injection",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "palette": {
+      "canvas": "#000;background:url(//evil)"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "palette.canvas",
+        "code": "format"
+      }
+    ]
+  }
+}

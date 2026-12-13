@@ -1,0 +1,54 @@
+{
+  "name": "full",
+  "input": {
+    "version": 1,
+    "title": "Our story",
+    "span": 5.5,
+    "align": "center",
+    "background": {
+      "type": "video",
+      "video": 12,
+      "poster": 13,
+      "overlay": 0.5
+    },
+    "palette": {
+      "canvas": "#123",
+      "ink": "#FFFFFF",
+      "accent": "#ff8800"
+    },
+    "layers": [
+      {
+        "type": "heading",
+        "text": "Big idea",
+        "level": 3,
+        "effect": "kinetic",
+        "from": 0.1,
+        "to": 0.5
+      },
+      {
+        "type": "text",
+        "text": "Line one\nLine two",
+        "effect": "reveal"
+      },
+      {
+        "type": "button",
+        "text": "Learn more",
+        "url": "https://example.org/about?x=1#top"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "palette.canvas": "#112233",
+      "palette.ink": "#ffffff",
+      "span": 5.5,
+      "layers[0].level": 3,
+      "layers[0].to": 0.5,
+      "layers[1].from": 0.2,
+      "layers[2].url": "https://example.org/about?x=1#top",
+      "background.video": 12,
+      "background.poster": 13,
+      "background.overlay": 0.5
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "scroll-craft/section",
+	"version": "0.1.0",
+	"title": "Scroll Craft Section",
+	"category": "design",
+	"icon": "images-alt2",
+	"description": "A full-screen section whose text fades, rises or reveals as the visitor scrolls. Optional image or scroll-controlled video background.",
+	"keywords": [ "scroll", "animation", "parallax", "hero", "video" ],
+	"textdomain": "scroll-craft-wp",
+	"attributes": {
+		"align": { "type": "string", "default": "full" },
+		"scene": {
+			"type": "object",
+			"default": {
+				"version": 1,
+				"span": 3,
+				"align": "left",
+				"layers": [
+					{ "type": "heading", "text": "Your headline here", "effect": "rise" },
+					{ "type": "text", "text": "Describe what you do. This text fades in as the visitor scrolls." }
+				]
+			}
+		}
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ],
+		"anchor": false,
+		"customClassName": true,
+		"multiple": true,
+		"reusable": true
+	},
+	"example": {
+		"attributes": {
+			"scene": {
+				"version": 1,
+				"layers": [ { "type": "heading", "text": "Scroll to reveal" } ]
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./editor.css"
+}

@@ -1,0 +1,25 @@
+{
+  "name": "poster-on-image",
+  "input": {
+    "version": 1,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "background": {
+      "type": "image",
+      "image": 3,
+      "poster": 4
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.poster",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}
