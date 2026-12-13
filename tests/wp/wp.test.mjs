@@ -445,8 +445,9 @@ test("Elementor widget: registered through Elementor Free's public API, in its o
   seedWidgetPages();
   const r = wp(["eval", "$w = \\Elementor\\Plugin::$instance->widgets_manager->get_widget_types('scroll-craft-section'); echo $w ? get_class($w) . '|' . json_encode($w->get_categories()) . '|' . json_encode($w->get_script_depends()) : 'none';"]);
   assert.match(r.out, /ScrollCraftWP\\Elementor_Widget\|\["scroll-craft"\]\|\["scroll-craft-wp-elementor"\]/, r.out);
-  assert.equal(wp(["plugin", "is-active", "elementor-pro"], { allowFail: true }).status, 1, "Elementor Pro must not be installed or needed");
-  assert.equal(wp(["plugin", "is-active", "pro-elements"], { allowFail: true }).status, 1, "PRO Elements must not be installed or needed");
+  // Read the plugin list directly rather than depending on an exit status.
+  const installed = wp(["plugin", "list", "--field=name"]).out;
+  assert.doesNotMatch(installed, /^(elementor-pro|pro-elements)$/m, "neither Elementor Pro nor PRO Elements may be installed or needed:\n" + installed);
 });
 
 for (const theme of ["twentytwentyfour", "hello-elementor", "twentytwentyone"]) {
@@ -466,7 +467,7 @@ for (const theme of ["twentytwentyfour", "hello-elementor", "twentytwentyone"]) 
 test("Elementor widget in the real Elementor editor: panel, drag, edit, duplicate, delete, save, reopen, refresh, diagnostics", { skip: SKIP }, () => {
   wp(["theme", "activate", "hello-elementor"]);
   const ids2 = seedWidgetPages();
-  const r = runScript("editor-lifecycle.mjs", { SC_WP_POST: String(ids2.defaults), SC_WP_OVERFLOW_POST: String(ids2.overflow), SC_WP_USER: "admin", SC_WP_PASS: "password", SC_WP_SHOTS: path.join(ROOT, "tests", "wp", ".artifacts") });
+  const r = runScript("editor-lifecycle.mjs", { SC_WP_POST: String(ids2.defaults), SC_WP_OVERFLOW_POST: String(ids2.overflow), SC_WP_BASELINE_POST: String(ids.plain), SC_WP_USER: "admin", SC_WP_PASS: "password", SC_WP_SHOTS: path.join(ROOT, "tests", "wp", ".artifacts") });
   let report = {};
   try { report = JSON.parse(r.out); } catch (e) { /* reported below */ }
   FINDINGS.elementor_editor = { elementor: versions.elementor, passed: report.passed, failed: report.failed, results: report.results };

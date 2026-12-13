@@ -64,7 +64,7 @@ let promosDismissed = 0;
 
 async function openEditor(post) {
   const page = await ctx.newPage();
-  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
+  page.on("pageerror", (e) => errors.push(`pageerror: ${e.message} @ ${String(e.stack || "").split("\n").slice(1, 3).map((l) => l.trim().replace(/\?ver=[^ )]*/g, "")).join(" <- ")}`));
   page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) errors.push(`console: ${m.text().slice(0, 200)}`); });
   await page.goto(`${BASE}/wp-admin/post.php?post=${post}&action=elementor`, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.elementor?.documents?.getCurrent?.() && document.querySelector("#elementor-preview-iframe")?.contentWindow?.document?.querySelector(".elementor-widget-scroll-craft-section .sc-root"), null, { timeout: 90000 });
@@ -252,8 +252,24 @@ if (OVERFLOW_POST) {
   check("the lifecycle ran to completion", false, String(e && e.message).split("\n")[0]);
 }
 
+// Errors thrown by Elementor or WordPress themselves (a given Elementor/WordPress pairing can have some) must not be blamed on this
+// plugin, and must not be hidden either: open a plain page with no Scroll Craft widget in the same editor and compare.
+const baseline = [];
+if (process.env.SC_WP_BASELINE_POST) {
+  const bp = await ctx.newPage();
+  bp.on("pageerror", (e) => baseline.push(e.message));
+  bp.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) baseline.push(`console: ${m.text().slice(0, 200)}`); });
+  await bp.goto(`${BASE}/wp-admin/post.php?post=${process.env.SC_WP_BASELINE_POST}&action=elementor`, { waitUntil: "domcontentloaded" });
+  await bp.waitForFunction(() => window.elementor?.documents?.getCurrent?.(), null, { timeout: 90000 });
+  await bp.waitForTimeout(2500);
+  await dismissElementorPromos(bp);
+  await bp.close();
+}
+const known = (e) => baseline.some((b) => e.includes(b.replace(/^console: /, "")));
+const ours = errors.filter((e) => !known(e));
+check("no JavaScript errors from Scroll Craft in the editor or preview", ours.length === 0, ours.slice(0, 5).join(" || "));
+check("(info) errors that Elementor itself raises with no Scroll Craft widget on the page", true, baseline.length ? `${baseline.length} on a plain page: ${[...new Set(baseline)].slice(0, 3).join(" || ")}` : "none");
 await browser.close();
-check("no JavaScript errors in the editor or preview", errors.length === 0, errors.slice(0, 5).join(" || "));
 const failed = results.filter((r) => !r.pass);
 console.log(JSON.stringify({ base: BASE, passed: results.length - failed.length, failed: failed.length, results }, null, 1));
 process.exit(failed.length ? 1 : 0);
