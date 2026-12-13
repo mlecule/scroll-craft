@@ -32,11 +32,11 @@ final class Scene {
 	public const SPAN_MAX       = 8;
 	public const OVERLAY_MAX    = 0.85;
 
-	private const ROOT_KEYS    = array( 'version', 'title', 'span', 'align', 'background', 'palette', 'layers' );
-	private const BG_KEYS      = array( 'type', 'image', 'video', 'poster', 'overlay' );
-	private const PALETTE_KEYS = array( 'canvas', 'ink', 'accent' );
-	private const LAYER_KEYS   = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url' );
-	private const UNSUPPORTED  = array( 'mode', 'worldflight', 'html', 'rawhtml', 'css', 'customcss', 'style', 'class', 'classname', 'js', 'script', 'onclick', 'attributes', 'attrs', 'id', 'src', 'href', 'iframe', 'embed' );
+	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'align', 'background', 'palette', 'layers' );
+	private const BG_KEYS         = array( 'type', 'image', 'video', 'poster', 'overlay' );
+	private const PALETTE_KEYS    = array( 'canvas', 'ink', 'accent' );
+	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url' );
+	private const UNSUPPORTED     = array( 'mode', 'worldflight', 'html', 'rawhtml', 'css', 'customcss', 'style', 'class', 'classname', 'js', 'script', 'onclick', 'attributes', 'attrs', 'id', 'src', 'href', 'iframe', 'embed' );
 	private const DEFAULT_PALETTE = array(
 		'canvas' => '#0b0c10',
 		'ink'    => '#f4f2ef',
@@ -316,7 +316,7 @@ final class Scene {
 			} else {
 				$type = $this->enum_of( $l, 'type', array( 'heading', 'text', 'button' ), $path . '.type', 'text' );
 			}
-			$max = 'heading' === $type ? self::HEADING_MAX : ( 'button' === $type ? self::BUTTON_MAX : self::TEXT_MAX );
+			$max   = 'heading' === $type ? self::HEADING_MAX : ( 'button' === $type ? self::BUTTON_MAX : self::TEXT_MAX );
 			$layer = array(
 				'type'   => $type,
 				'text'   => '',
@@ -407,9 +407,9 @@ final class Scene {
 	/**
 	 * Report keys that are not allowed.
 	 *
-	 * @param array<mixed> $obj     Object.
+	 * @param array<mixed>      $obj     Object.
 	 * @param array<int,string> $allowed Allowed keys.
-	 * @param string       $path    Path prefix.
+	 * @param string            $path    Path prefix.
 	 */
 	private function check_keys( array $obj, array $allowed, string $path ): void {
 		foreach ( array_keys( $obj ) as $k ) {
@@ -454,11 +454,11 @@ final class Scene {
 	/**
 	 * Bounded number from an object.
 	 *
-	 * @param array<mixed> $obj  Object.
-	 * @param string       $key  Key.
-	 * @param float|int    $min  Minimum.
-	 * @param float|int    $max  Maximum.
-	 * @param string       $path Path.
+	 * @param array<mixed>   $obj  Object.
+	 * @param string         $key  Key.
+	 * @param float|int      $min  Minimum.
+	 * @param float|int      $max  Maximum.
+	 * @param string         $path Path.
 	 * @param float|int|null $def Default.
 	 * @return float|int|null
 	 */

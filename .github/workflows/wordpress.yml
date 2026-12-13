@@ -122,7 +122,12 @@ jobs:
         working-directory: wordpress
         run: |
           npx wp-env run cli wp plugin activate plugin-check
-          npx wp-env run cli wp plugin check scroll-craft-wp --format=table --exclude-directories=assets/engine
+          # `wp plugin check` does not fail the step on findings, so gate on its output.
+          # Ignored on purpose, both recorded in ROADMAP.md (Phase 6):
+          #   outdated_tested_upto_header  moves whenever WordPress releases; reviewed at each release
+          #   trademarked_term             the slug contains "wp"; only matters for a WordPress.org submission
+          npx wp-env run cli wp plugin check scroll-craft-wp --format=table --exclude-directories=assets/engine --ignore-codes=outdated_tested_upto_header,trademarked_term | tee "$RUNNER_TEMP/plugin-check.txt"
+          if grep -qP '\t(ERROR|WARNING)\t' "$RUNNER_TEMP/plugin-check.txt"; then echo "Plugin Check reported findings"; exit 1; fi
       - name: Container logs on failure
         if: failure()
         working-directory: wordpress

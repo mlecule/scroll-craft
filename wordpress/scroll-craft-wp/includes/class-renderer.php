@@ -103,9 +103,9 @@ final class Renderer {
 		}
 
 		$root = array(
-			'id'               => 'scroll-craft-' . self::$counter,
-			'class'            => 'sc-root scroll-craft' . ( '' !== $media_html ? ' scroll-craft--media' : '' ),
-			'style'            => $style,
+			'id'                => 'scroll-craft-' . self::$counter,
+			'class'             => 'sc-root scroll-craft' . ( '' !== $media_html ? ' scroll-craft--media' : '' ),
+			'style'             => $style,
 			'data-scroll-craft' => '1',
 		);
 		if ( '' !== $scene['title'] ) {
