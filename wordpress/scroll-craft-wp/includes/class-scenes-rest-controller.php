@@ -20,7 +20,8 @@ final class Scenes_REST_Controller extends \WP_REST_Posts_Controller {
 	/**
 	 * Reading the collection needs edit_posts.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 * @return true|\WP_Error
 	 */
 	public function get_items_permissions_check( $request ) {
@@ -33,7 +34,8 @@ final class Scenes_REST_Controller extends \WP_REST_Posts_Controller {
 	/**
 	 * Reading one scene needs edit_posts.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 * @return true|\WP_Error
 	 */
 	public function get_item_permissions_check( $request ) {

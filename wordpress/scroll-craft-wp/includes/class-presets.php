@@ -99,14 +99,14 @@ final class Presets {
 	 * @return array<int,array<string,mixed>>
 	 */
 	public static function builtin(): array {
-		$p = static function ( string $canvas, string $ink, string $accent ): array {
+		$p    = static function ( string $canvas, string $ink, string $accent ): array {
 			return array(
 				'canvas' => $canvas,
 				'ink'    => $ink,
 				'accent' => $accent,
 			);
 		};
-		$bg = static function ( float $overlay = 0.35 ): array {
+		$bg   = static function ( float $overlay = 0.35 ): array {
 			return array(
 				'type'    => 'color',
 				'overlay' => $overlay,
@@ -203,7 +203,17 @@ final class Presets {
 					'layers'     => array(
 						self::l( 'heading', 'Meet the Everyday Pack', 0.05, null, 'rise', array( 'name' => 'Product name' ) ),
 						self::l( 'text', 'Light enough for the commute, roomy enough for the weekend.', 0.25, null, 'rise', array( 'name' => 'Benefit' ) ),
-						self::l( 'button', 'See the details', 0.5, null, 'rise', array( 'name' => 'Button', 'url' => '#details' ) ),
+						self::l(
+							'button',
+							'See the details',
+							0.5,
+							null,
+							'rise',
+							array(
+								'name' => 'Button',
+								'url'  => '#details',
+							)
+						),
 					),
 				),
 			),
@@ -282,7 +292,17 @@ final class Presets {
 						self::l( 'text', 'Then a small experiment turned into a habit.', 0.3, 0.55, 'rise', array( 'name' => 'Beat 2' ) ),
 						self::l( 'text', 'The habit became a team, and the team became a movement.', 0.5, 0.75, 'reveal', array( 'name' => 'Beat 3' ) ),
 						self::l( 'text', 'Today, thousands take part.', 0.7, null, 'reveal', array( 'name' => 'Beat 4' ) ),
-						self::l( 'button', 'Join in', 0.85, null, 'rise', array( 'name' => 'Button', 'url' => '#join' ) ),
+						self::l(
+							'button',
+							'Join in',
+							0.85,
+							null,
+							'rise',
+							array(
+								'name' => 'Button',
+								'url'  => '#join',
+							)
+						),
 					),
 				),
 			),
@@ -301,7 +321,17 @@ final class Presets {
 					'layers'     => array(
 						self::l( 'heading', 'Your big promise goes here', 0.0, null, 'rise', array( 'name' => 'Headline' ) ),
 						self::l( 'text', 'One sentence that says who it is for and what they get.', 0.15, null, 'rise', array( 'name' => 'Sub-line' ) ),
-						self::l( 'button', 'Get started', 0.3, null, 'rise', array( 'name' => 'Button', 'url' => '#start' ) ),
+						self::l(
+							'button',
+							'Get started',
+							0.3,
+							null,
+							'rise',
+							array(
+								'name' => 'Button',
+								'url'  => '#start',
+							)
+						),
 					),
 				),
 			),
@@ -320,7 +350,17 @@ final class Presets {
 					'layers'     => array(
 						self::l( 'heading', 'Ready when you are', 0.0, null, 'rise', array( 'name' => 'Ask' ) ),
 						self::l( 'text', 'Tell people exactly what happens when they click.', 0.15, null, 'rise', array( 'name' => 'Reassurance' ) ),
-						self::l( 'button', 'Take the first step', 0.3, null, 'rise', array( 'name' => 'Button', 'url' => '#action' ) ),
+						self::l(
+							'button',
+							'Take the first step',
+							0.3,
+							null,
+							'rise',
+							array(
+								'name' => 'Button',
+								'url'  => '#action',
+							)
+						),
 					),
 				),
 			),
@@ -354,7 +394,7 @@ final class Presets {
 	 * @param array<string,mixed> $scene Validated scene.
 	 */
 	public static function thumbnail_svg( array $scene ): string {
-		$hex = static function ( $v, string $fallback ): string {
+		$hex    = static function ( $v, string $fallback ): string {
 			return ( is_string( $v ) && 1 === preg_match( '/^#[0-9a-f]{6}$/Di', $v ) ) ? strtolower( $v ) : $fallback;
 		};
 		$canvas = $hex( $scene['palette']['canvas'] ?? '', '#0b0c10' );
@@ -446,10 +486,10 @@ final class Presets {
 		foreach ( $posts as $post ) {
 			$p = self::from_post( $post );
 			if ( null !== $p ) {
-				$row                = self::summary( $p );
-				$row['can_edit']    = current_user_can( 'edit_post', $post->ID );
-				$row['can_delete']  = current_user_can( 'delete_post', $post->ID );
-				$out[]              = $row;
+				$row               = self::summary( $p );
+				$row['can_edit']   = current_user_can( 'edit_post', $post->ID );
+				$row['can_delete'] = current_user_can( 'delete_post', $post->ID );
+				$out[]             = $row;
 			}
 		}
 		return $out;
@@ -574,7 +614,17 @@ final class Presets {
 				'preset' => null,
 			);
 		}
-		if ( 0 === $post_id && count( get_posts( array( 'post_type' => self::POST_TYPE, 'post_status' => 'publish', 'numberposts' => self::MAX_USER + 1, 'fields' => 'ids', 'suppress_filters' => true ) ) ) >= self::MAX_USER ) {
+		if ( 0 === $post_id && count(
+			get_posts(
+				array(
+					'post_type'        => self::POST_TYPE,
+					'post_status'      => 'publish',
+					'numberposts'      => self::MAX_USER + 1,
+					'fields'           => 'ids',
+					'suppress_filters' => true,
+				)
+			)
+		) >= self::MAX_USER ) {
 			/* translators: %d: maximum number of presets. */
 			return self::fail( 'too_many', sprintf( __( 'You can keep up to %d presets. Delete one first.', 'scroll-craft-wp' ), self::MAX_USER ) );
 		}
@@ -606,7 +656,7 @@ final class Presets {
 			$data['ID'] = $post_id;
 		}
 		$saved = $post_id > 0 ? wp_update_post( wp_slash( $data ), true ) : wp_insert_post( wp_slash( $data ), true );
-		if ( is_wp_error( $saved ) || ! $saved ) {
+		if ( is_wp_error( $saved ) || ! $saved ) { // @phpstan-ignore booleanNot.alwaysFalse
 			return self::fail( 'save_failed', __( 'The preset could not be saved.', 'scroll-craft-wp' ) );
 		}
 		update_post_meta( (int) $saved, '_sc_needs', $needs );

@@ -26,7 +26,28 @@ class Widgets_Manager {
 	}
 }
 
+/**
+ * Base of a control that stores nothing (editor-only UI).
+ */
+abstract class Base_UI_Control {
+	/**
+	 * @return string
+	 */
+	abstract public function get_type();
+
+	/**
+	 * @return void
+	 */
+	abstract public function content_template();
+}
+
 class Controls_Manager {
+	/**
+	 * @param Base_UI_Control $control Control instance.
+	 * @return void
+	 */
+	public function register( $control ) {
+	}
 	public const RAW_HTML = 'raw_html';
 	public const SELECT   = 'select';
 	public const TEXTAREA = 'textarea';

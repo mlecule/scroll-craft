@@ -80,7 +80,8 @@ final class Library {
 			),
 			true
 		);
-		return ( is_wp_error( $id ) || ! $id ) ? false : (int) $id;
+		// wp_insert_post() can return 0 when it fails; the stubs only know WP_Error.
+		return ( is_wp_error( $id ) || ! $id ) ? false : (int) $id; // @phpstan-ignore booleanNot.alwaysFalse
 	}
 
 	/**
@@ -145,7 +146,8 @@ final class Library {
 		);
 		$meta = wp_get_attachment_metadata( $id );
 		if ( is_array( $meta ) ) {
-			if ( isset( $meta['width'], $meta['height'] ) ) {
+			// Attachments without usable size data (audio, odd files) lack these keys even though the stub says they exist.
+			if ( isset( $meta['width'], $meta['height'] ) ) { // @phpstan-ignore isset.offset, isset.offset
 				$info['width']  = (int) $meta['width'];
 				$info['height'] = (int) $meta['height'];
 			}
@@ -179,9 +181,9 @@ final class Library {
 	 * Import an exchange file into a new draft scene. An existing scene is never touched, so a failed
 	 * or unwanted import changes nothing.
 	 *
-	 * @param string           $json      File contents.
+	 * @param string            $json      File contents.
 	 * @param array<string,int> $media_map Role => attachment ID chosen by the person.
-	 * @param string           $title     Optional title override.
+	 * @param string            $title     Optional title override.
 	 * @return array{ok:bool,errors:array<int,array{path:string,code:string,message:string}>,id?:int,missing?:array<int,array<string,mixed>>,name?:string}
 	 */
 	public static function import( string $json, array $media_map = array(), string $title = '' ): array {

@@ -153,12 +153,13 @@ final class Library_REST {
 	/**
 	 * A decoded JSON object from the request body, or an empty array.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 * @return array<string,mixed>
 	 */
 	private static function body( \WP_REST_Request $request ): array {
-		$params = $request->get_json_params();
-		return is_array( $params ) ? $params : array();
+		// A missing or non-JSON body gives null at runtime; the cast keeps that an empty array.
+		return (array) $request->get_json_params();
 	}
 
 	/**
@@ -176,7 +177,8 @@ final class Library_REST {
 	/**
 	 * POST /presets: save the given scene as a new user preset.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function create_preset( \WP_REST_Request $request ): \WP_REST_Response {
 		$b   = self::body( $request );
@@ -187,12 +189,22 @@ final class Library_REST {
 	/**
 	 * POST /presets/{id}: rename or replace a user preset.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function update_preset( \WP_REST_Request $request ): \WP_REST_Response {
 		$pid = Presets::user_post_id( (string) $request['id'] );
 		if ( ! $pid || ! current_user_can( 'edit_post', $pid ) ) {
-			return self::errors( array( array( 'path' => '', 'code' => 'forbidden', 'message' => __( 'You cannot change that preset. Built-in presets are read-only: duplicate one to make your own.', 'scroll-craft-wp' ) ) ), 403 );
+			return self::errors(
+				array(
+					array(
+						'path'    => '',
+						'code'    => 'forbidden',
+						'message' => __( 'You cannot change that preset. Built-in presets are read-only: duplicate one to make your own.', 'scroll-craft-wp' ),
+					),
+				),
+				403
+			);
 		}
 		$b   = self::body( $request );
 		$res = Presets::update(
@@ -207,12 +219,22 @@ final class Library_REST {
 	/**
 	 * DELETE /presets/{id}.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function delete_preset( \WP_REST_Request $request ): \WP_REST_Response {
 		$pid = Presets::user_post_id( (string) $request['id'] );
 		if ( ! $pid || ! current_user_can( 'delete_post', $pid ) || Presets::POST_TYPE !== get_post_type( $pid ) ) {
-			return self::errors( array( array( 'path' => '', 'code' => 'forbidden', 'message' => __( 'You cannot delete that preset. Built-in presets cannot be deleted.', 'scroll-craft-wp' ) ) ), 403 );
+			return self::errors(
+				array(
+					array(
+						'path'    => '',
+						'code'    => 'forbidden',
+						'message' => __( 'You cannot delete that preset. Built-in presets cannot be deleted.', 'scroll-craft-wp' ),
+					),
+				),
+				403
+			);
 		}
 		wp_delete_post( $pid, true );
 		return new \WP_REST_Response( array( 'ok' => true ) );
@@ -221,7 +243,8 @@ final class Library_REST {
 	/**
 	 * POST /presets/{id}/duplicate.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function duplicate_preset( \WP_REST_Request $request ): \WP_REST_Response {
 		$res = Presets::duplicate( (string) $request['id'] );
@@ -231,7 +254,8 @@ final class Library_REST {
 	/**
 	 * POST /scenes/validate {scene}.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function validate( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
@@ -275,7 +299,8 @@ final class Library_REST {
 	/**
 	 * POST /scenes/get {scene_id}: the scene stored in a saved scene, in compact form (this site's media IDs included).
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function get_scene( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
@@ -295,7 +320,8 @@ final class Library_REST {
 	/**
 	 * POST /scenes/save {title, scene}: keep a scene so the shortcode and other editors can reuse it.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function save_scene( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
@@ -306,7 +332,16 @@ final class Library_REST {
 		$title = mb_substr( wp_strip_all_tags( (string) ( $b['title'] ?? '' ) ), 0, Scene_Exchange::NAME_MAX, 'UTF-8' );
 		$id    = Library::create_scene_post( $title, Scene::to_input( $r['scene'] ) );
 		if ( false === $id ) {
-			return self::errors( array( array( 'path' => '', 'code' => 'save_failed', 'message' => __( 'The scene could not be saved.', 'scroll-craft-wp' ) ) ), 500 );
+			return self::errors(
+				array(
+					array(
+						'path'    => '',
+						'code'    => 'save_failed',
+						'message' => __( 'The scene could not be saved.', 'scroll-craft-wp' ),
+					),
+				),
+				500
+			);
 		}
 		return new \WP_REST_Response(
 			array(
@@ -322,7 +357,8 @@ final class Library_REST {
 	/**
 	 * POST /scenes/import {json, media_map?, title?}.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function import( \WP_REST_Request $request ): \WP_REST_Response {
 		$b   = self::body( $request );
@@ -378,7 +414,8 @@ final class Library_REST {
 	/**
 	 * POST /scenes/export {scene|scene_id, name?, description?}.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function export( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
@@ -401,7 +438,8 @@ final class Library_REST {
 	/**
 	 * POST /scenes/export-html {scene|scene_id, name?}.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function export_html( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
@@ -425,14 +463,24 @@ final class Library_REST {
 	/**
 	 * POST /elementor/settings {scene|scene_id|preset_id}: Elementor widget settings for a scene.
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function elementor_settings( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
 		if ( isset( $b['preset_id'] ) && is_string( $b['preset_id'] ) ) {
 			$p = Presets::find( $b['preset_id'] );
 			if ( null === $p ) {
-				return self::errors( array( array( 'path' => '', 'code' => 'not_found', 'message' => __( 'That preset no longer exists.', 'scroll-craft-wp' ) ) ), 404 );
+				return self::errors(
+					array(
+						array(
+							'path'    => '',
+							'code'    => 'not_found',
+							'message' => __( 'That preset no longer exists.', 'scroll-craft-wp' ),
+						),
+					),
+					404
+				);
 			}
 			$b = array( 'scene' => $p['scene'] );
 		}
@@ -451,12 +499,21 @@ final class Library_REST {
 	/**
 	 * POST /elementor/scene {settings}: the scene a widget's settings produce (to save or export it).
 	 *
-	 * @param \WP_REST_Request<array<string,mixed>> $request Request.
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function elementor_scene( \WP_REST_Request $request ): \WP_REST_Response {
 		$b = self::body( $request );
 		if ( ! is_array( $b['settings'] ?? null ) ) {
-			return self::errors( array( array( 'path' => 'settings', 'code' => 'required', 'message' => 'settings is required.' ) ) );
+			return self::errors(
+				array(
+					array(
+						'path'    => 'settings',
+						'code'    => 'required',
+						'message' => 'settings is required.',
+					),
+				)
+			);
 		}
 		$built = Elementor_Scene::from_settings( $b['settings'] );
 		$r     = Scene::validate( $built['scene'] );

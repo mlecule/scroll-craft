@@ -159,8 +159,8 @@ final class Elementor_Scene {
 	 * imported file be loaded into an Elementor widget. Media are set only when the
 	 * scene holds attachment IDs of this site; `$media_url` resolves the preview URL.
 	 *
-	 * @param array<string,mixed>         $scene     Validated scene.
-	 * @param callable(int):string|null   $media_url Returns a URL for an attachment ID.
+	 * @param array<string,mixed>       $scene     Validated scene.
+	 * @param callable(int):string|null $media_url Returns a URL for an attachment ID.
 	 * @return array<string,mixed>
 	 */
 	public static function to_settings( array $scene, ?callable $media_url = null ): array {

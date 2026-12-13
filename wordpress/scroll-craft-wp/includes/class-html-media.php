@@ -45,8 +45,9 @@ final class Html_Media implements Media_Source {
 	/**
 	 * Constructor.
 	 *
-	 * @param callable(int,string):?array<string,string> $describe Resolver.
-	 * @param string                                     $prefix   Placeholder path prefix.
+	 * @param callable $describe Resolver.
+	 * @phpstan-param callable(int,string):?array<string,string> $describe
+	 * @param string   $prefix   Placeholder path prefix.
 	 */
 	public function __construct( callable $describe, string $prefix ) {
 		$this->describe = $describe;

@@ -119,8 +119,8 @@ final class Renderer {
 		if ( isset( $spans['tablet'] ) || isset( $spans['mobile'] ) ) {
 			// Per-device scroll length. frontend.js copies the right one onto the pinned act and remounts
 			// when the window crosses a breakpoint. Elementor overrides the breakpoints with its own.
-			$tablet                      = isset( $spans['tablet'] ) ? (float) $spans['tablet'] : (float) $scene['span'];
-			$mobile                      = isset( $spans['mobile'] ) ? (float) $spans['mobile'] : $tablet;
+			$tablet                       = isset( $spans['tablet'] ) ? (float) $spans['tablet'] : (float) $scene['span'];
+			$mobile                       = isset( $spans['mobile'] ) ? (float) $spans['mobile'] : $tablet;
 			$root['data-sc-span-desktop'] = self::num( $scene['span'] );
 			$root['data-sc-span-tablet']  = self::num( $tablet );
 			$root['data-sc-span-mobile']  = self::num( $mobile );

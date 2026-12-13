@@ -58,7 +58,8 @@ final class Admin {
 	/**
 	 * A form action URL with its nonce.
 	 *
-	 * @param string $action Action name without the prefix.
+	 * @param string $action      Action name without the prefix.
+	 * @param string $extra_attrs Extra attributes for the form tag (already escaped by the caller).
 	 */
 	private static function form_open( string $action, string $extra_attrs = '' ): string {
 		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" ' . $extra_attrs . '>' .
@@ -81,7 +82,7 @@ final class Admin {
 			'export_json' => __( 'Export JSON', 'scroll-craft-wp' ),
 			'export_html' => __( 'Export HTML', 'scroll-craft-wp' ),
 		) as $k => $label ) {
-			$url                      = wp_nonce_url( admin_url( 'admin-post.php?action=scroll_craft_' . $k . '&scene=' . $post->ID ), 'scroll_craft_' . $k . '_' . $post->ID );
+			$url                   = wp_nonce_url( admin_url( 'admin-post.php?action=scroll_craft_' . $k . '&scene=' . $post->ID ), 'scroll_craft_' . $k . '_' . $post->ID );
 			$actions[ 'sc_' . $k ] = '<a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
 		}
 		return $actions;
@@ -157,12 +158,10 @@ final class Admin {
 		if ( null === $preset ) {
 			self::back( 'failed' );
 		}
-		/** @var array<string,mixed> $preset */
 		$r = Scene::validate( $preset['scene'] );
 		if ( ! $r['ok'] || null === $r['scene'] ) {
 			self::back( 'failed' );
 		}
-		/** @var array<string,mixed> $scene */
 		$scene = $r['scene'];
 		$id    = Library::create_scene_post( (string) $preset['name'], Scene::to_input( $scene ) );
 		if ( false === $id ) {
@@ -186,7 +185,6 @@ final class Admin {
 			self::remember_errors( $r['errors'] );
 			self::back( 'failed' );
 		}
-		/** @var array<string,mixed> $scene */
 		$scene = $r['scene'];
 		$res   = Presets::create( '' !== self::field( 'name' ) ? self::field( 'name' ) : $r['title'], self::field( 'description' ), Scene::to_input( $scene ) );
 		if ( ! $res['ok'] ) {
@@ -246,7 +244,15 @@ final class Admin {
 		if ( ! empty( $file['tmp_name'] ) && is_string( $file['tmp_name'] ) && UPLOAD_ERR_OK === ( $file['error'] ?? UPLOAD_ERR_NO_FILE ) && is_uploaded_file( $file['tmp_name'] ) ) {
 			$name = isset( $file['name'] ) && is_string( $file['name'] ) ? $file['name'] : '';
 			if ( 'json' !== strtolower( pathinfo( $name, PATHINFO_EXTENSION ) ) || (int) ( $file['size'] ?? 0 ) > Scene_Exchange::MAX_BYTES ) {
-				self::remember_errors( array( array( 'path' => '', 'code' => 'format', 'message' => __( 'Choose a .json scene file exported from Scroll Craft (up to 100 KB).', 'scroll-craft-wp' ) ) ) );
+				self::remember_errors(
+					array(
+						array(
+							'path'    => '',
+							'code'    => 'format',
+							'message' => __( 'Choose a .json scene file exported from Scroll Craft (up to 100 KB).', 'scroll-craft-wp' ),
+						),
+					)
+				);
 				self::back( 'failed' );
 			}
 			$data = file_get_contents( $file['tmp_name'], false, null, 0, Scene_Exchange::MAX_BYTES + 1 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reading the just-uploaded temporary file.
@@ -255,7 +261,15 @@ final class Admin {
 			$json = substr( wp_unslash( (string) $_POST['scene_json'] ), 0, Scene_Exchange::MAX_BYTES + 1 ); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- validated as JSON by Scene_Exchange::parse().
 		}
 		if ( '' === trim( $json ) ) {
-			self::remember_errors( array( array( 'path' => '', 'code' => 'required', 'message' => __( 'Choose a file or paste the contents of one.', 'scroll-craft-wp' ) ) ) );
+			self::remember_errors(
+				array(
+					array(
+						'path'    => '',
+						'code'    => 'required',
+						'message' => __( 'Choose a file or paste the contents of one.', 'scroll-craft-wp' ),
+					),
+				)
+			);
 			self::back( 'failed' );
 		}
 		$res = Library::import( $json );

@@ -105,7 +105,10 @@ final class Scene {
 			'align'   => $scene['align'],
 		);
 		if ( '' !== $scene['title'] ) {
-			$out = array( 'version' => self::VERSION, 'title' => $scene['title'] ) + array_slice( $out, 1, null, true );
+			$out = array(
+				'version' => self::VERSION,
+				'title'   => $scene['title'],
+			) + array_slice( $out, 1, null, true );
 		}
 		$spans = array_filter( (array) ( $scene['spans'] ?? array() ), static fn( $v ) => null !== $v );
 		if ( $spans ) {
@@ -263,7 +266,7 @@ final class Scene {
 		if ( array_key_exists( 'title', $input ) ) {
 			$scene['title'] = $this->plain( $input['title'], 0, self::TITLE_MAX, 'title' );
 		}
-		$scene['span']  = $this->num( $input, 'span', self::SPAN_MIN, self::SPAN_MAX, 'span', 3 );
+		$scene['span'] = $this->num( $input, 'span', self::SPAN_MIN, self::SPAN_MAX, 'span', 3 );
 		if ( array_key_exists( 'spans', $input ) && ! $this->v1 ) {
 			if ( ! self::is_obj( $input['spans'] ) ) {
 				$this->err( 'spans', 'type', 'Must be an object.' );

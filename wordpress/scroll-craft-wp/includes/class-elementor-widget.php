@@ -175,10 +175,10 @@ final class Elementor_Widget extends Widget_Base {
 		$this->add_control(
 			'timeline',
 			array(
-				'type'            => 'scroll_craft_timeline',
-				'label_block'     => true,
-				'show_label'      => false,
-				'separator'       => 'none',
+				'type'        => 'scroll_craft_timeline',
+				'label_block' => true,
+				'show_label'  => false,
+				'separator'   => 'none',
 			)
 		);
 		$this->end_controls_section();

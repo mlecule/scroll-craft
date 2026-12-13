@@ -109,6 +109,11 @@ $cases = array(
 	'url inside a media entry'     => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.jpg', 'mime' => 'image/jpeg', 'url' => 'https://evil.example/a.jpg' ) ) ) ), 'media[0].url|unknown_key' ),
 	'path in media file name'      => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => '../../wp-config.php', 'mime' => 'image/jpeg' ) ) ) ), 'media[0].filename|format' ),
 	'hidden file name'             => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => '.htaccess', 'mime' => 'image/jpeg' ) ) ) ), 'media[0].filename|format' ),
+	'php extension with an image mime' => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'shell.php', 'mime' => 'image/png' ) ) ) ), 'media[0].filename|format' ),
+	'executable extension hidden in the middle' => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'shell.php.png', 'mime' => 'image/png' ) ) ) ), 'media[0].filename|format' ),
+	'html extension with a video mime' => array( sc_env( array( 'media' => array( array( 'role' => 'background.video', 'kind' => 'video', 'filename' => 'page.html.mp4', 'mime' => 'video/mp4' ) ) ) ), 'media[0].filename|format' ),
+	'file name without an extension' => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'photo', 'mime' => 'image/png' ) ) ) ), 'media[0].filename|format' ),
+	'image extension on a video entry' => array( sc_env( array( 'media' => array( array( 'role' => 'background.video', 'kind' => 'video', 'filename' => 'a.png', 'mime' => 'video/mp4' ) ) ) ), 'media[0].filename|format' ),
 	'executable mime'              => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.php', 'mime' => 'application/x-php' ) ) ) ), 'media[0].mime|enum' ),
 	'svg is not an allowed image'  => array( sc_env( array( 'media' => array( array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.svg', 'mime' => 'image/svg+xml' ) ) ) ), 'media[0].mime|enum' ),
 	'unknown media role'           => array( sc_env( array( 'media' => array( array( 'role' => 'logo', 'kind' => 'image', 'filename' => 'a.png', 'mime' => 'image/png' ) ) ) ), 'media[0].role|enum' ),
@@ -138,3 +143,15 @@ ok( ! Scene_Exchange::parse( 123 )['ok'] && ! Scene_Exchange::parse( null )['ok'
 $proto = Scene_Exchange::parse( '{"format":"scroll-craft-scene","exchange_version":1,"__proto__":{"x":1},"scene":{"version":2,"layers":[{"type":"text","text":"x"}]}}' );
 ok( ! $proto['ok'], 'SEC: __proto__ / constructor style keys are rejected as unknown keys' );
 ok( 'media' === Scene_Exchange::safe_filename( '../..\\' ) && 'a.jpg' === Scene_Exchange::safe_filename( '/x/y/a.jpg' ) && 'a.jpg' === Scene_Exchange::safe_filename( '.a.jpg' ), 'safe_filename reduces paths to a plain base name' );
+
+// An odd attachment name still exports as a name the importer accepts (round trip never trips over its own output).
+foreach ( array( 'noext', 'weird name!!.PHP', 'a.php.jpg', '...', 'Ünïcode föto.JPG' ) as $odd ) {
+	$env = Scene_Exchange::export(
+		Scene::validate( array( 'version' => 2, 'background' => array( 'type' => 'image', 'image' => 5 ), 'layers' => array( array( 'type' => 'heading', 'text' => 'x' ) ) ) )['scene'],
+		'n',
+		'',
+		static fn( int $id, string $kind ): array => array( 'filename' => $odd, 'mime' => 'image/jpeg' )
+	);
+	$back = Scene_Exchange::parse( Scene_Exchange::to_json( $env ) );
+	ok( $back['ok'], 'export of attachment named "' . $odd . '" re-imports' . ( $back['ok'] ? '' : ': ' . wp_json_encode( $back['errors'] ) ) );
+}

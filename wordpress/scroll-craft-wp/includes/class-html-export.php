@@ -34,11 +34,12 @@ final class Html_Export {
 	/**
 	 * Build the page.
 	 *
-	 * @param array<string,mixed>                          $scene    Validated scene.
-	 * @param string                                       $name     Page title.
+	 * @param array<string,mixed>                                                            $scene    Validated scene.
+	 * @param string                                                                         $name     Page title.
 	 * @param array{engine_js:string,engine_css:string,plugin_css:string,frontend_js:string} $assets Asset sources.
-	 * @param callable(int,string):?array<string,string>   $describe Returns {filename} for an attachment ID and kind, or null when it cannot be used.
-	 * @param string                                       $version  Plugin version, for the header comment.
+	 * @param callable                                                                       $describe Returns {filename} for an attachment ID and kind, or null when it cannot be used.
+	 * @phpstan-param callable(int,string):?array<string,string>                                     $describe
+	 * @param string                                                                         $version  Plugin version, for the header comment.
 	 * @return array{html:string,media:array<int,array{id:int,role:string,filename:string}>,notes:array<int,string>}
 	 */
 	public static function build( array $scene, string $name, array $assets, callable $describe, string $version ): array {

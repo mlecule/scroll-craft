@@ -43,21 +43,21 @@ final class Scene_Exchange {
 	 * Media roles an envelope can request, and the kind of file each needs.
 	 */
 	public const ROLES = array(
-		'background.image' => 'image',
-		'background.video' => 'video',
+		'background.image'  => 'image',
+		'background.video'  => 'video',
 		'background.poster' => 'image',
 	);
 
 	private const ENVELOPE_KEYS = array( 'format', 'exchange_version', 'generator', 'name', 'description', 'scene', 'media' );
 	private const MEDIA_KEYS    = array( 'role', 'kind', 'filename', 'mime', 'width', 'height', 'alt' );
 	/** File extensions a media entry may carry, per kind. A file name is only a hint for a person; it is never used to write a file. */
-	private const EXT           = array(
+	private const EXT = array(
 		'image' => array( 'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif' ),
 		'video' => array( 'mp4', 'webm', 'm4v' ),
 	);
 	/** Executable or active-content extensions that may not appear anywhere in a name (blocks "shell.php.png" style tricks). */
-	private const BAD_SEGMENT   = '/^(php\d?|phtml|pht|phps|phar|html?|xhtml|svgz?|js|mjs|exe|dll|sh|bat|cmd|com|scr|msi|asp|aspx|jsp|cgi|pl|py|htaccess)$/i';
-	private const MIME          = array(
+	private const BAD_SEGMENT = '/^(php\d?|phtml|pht|phps|phar|html?|xhtml|svgz?|js|mjs|exe|dll|sh|bat|cmd|com|scr|msi|asp|aspx|jsp|cgi|pl|py|htaccess)$/i';
+	private const MIME        = array(
 		'image' => array( 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif' ),
 		'video' => array( 'video/mp4', 'video/webm' ),
 	);
@@ -65,11 +65,12 @@ final class Scene_Exchange {
 	/**
 	 * Build an envelope from a validated scene.
 	 *
-	 * @param array<string,mixed>                                                  $scene    Validated scene (Scene::validate()).
-	 * @param string                                                               $name     Display name.
-	 * @param string                                                               $description Optional description.
-	 * @param callable(int,string):?array<string,mixed>|null                       $describe Returns {filename,mime,width?,height?,alt?} for an attachment ID and kind, or null.
-	 * @param string                                                               $generator Informational producer string.
+	 * @param array<string,mixed> $scene    Validated scene (Scene::validate()).
+	 * @param string              $name     Display name.
+	 * @param string              $description Optional description.
+	 * @param callable            $describe Returns {filename,mime,width?,height?,alt?} for an attachment ID and kind, or null.
+	 * @phpstan-param callable(int,string):?array<string,mixed>|null $describe
+	 * @param string              $generator Informational producer string.
 	 * @return array<string,mixed>
 	 */
 	public static function export( array $scene, string $name, string $description = '', ?callable $describe = null, string $generator = '' ): array {
@@ -104,8 +105,8 @@ final class Scene_Exchange {
 		}
 
 		// The scene in an envelope never holds attachment IDs: they mean nothing on another site.
-		$out_scene                 = Scene::to_input( $scene );
-		$out_scene['background']   = array(
+		$out_scene               = Scene::to_input( $scene );
+		$out_scene['background'] = array(
 			'type'    => 'color',
 			'overlay' => $bg['overlay'],
 		);
@@ -249,8 +250,8 @@ final class Scene_Exchange {
 	/**
 	 * Validate the media list.
 	 *
-	 * @param mixed                                                         $media  Decoded list.
-	 * @param array<int,array{path:string,code:string,message:string}>     $errors Collected errors (appended to).
+	 * @param mixed                                                    $media  Decoded list.
+	 * @param array<int,array{path:string,code:string,message:string}> $errors Collected errors (appended to).
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function parse_media( $media, array &$errors ): array {
@@ -376,10 +377,10 @@ final class Scene_Exchange {
 	 * Without a mapping the scene keeps a plain colour background (a valid, safe
 	 * state) and the needs list tells the person what to attach.
 	 *
-	 * @param array<string,mixed>                $scene Validated scene (colour background).
-	 * @param array<int,array<string,mixed>>     $needs Needs from parse().
-	 * @param array<string,int>                  $map   Role => attachment ID chosen by the importer.
-	 * @param callable(int,string):bool          $check Whether this attachment exists, is the right kind and the user may use it.
+	 * @param array<string,mixed>            $scene Validated scene (colour background).
+	 * @param array<int,array<string,mixed>> $needs Needs from parse().
+	 * @param array<string,int>              $map   Role => attachment ID chosen by the importer.
+	 * @param callable(int,string):bool      $check Whether this attachment exists, is the right kind and the user may use it.
 	 * @return array{scene:array<string,mixed>,missing:array<int,array<string,mixed>>}
 	 */
 	public static function apply_media( array $scene, array $needs, array $map, callable $check ): array {
@@ -415,11 +416,11 @@ final class Scene_Exchange {
 	/**
 	 * A plain-text field: no control characters, no markup, bounded.
 	 *
-	 * @param mixed                                                     $v      Value.
-	 * @param int                                                       $min    Minimum length.
-	 * @param int                                                       $max    Maximum length.
-	 * @param string                                                    $path   Path.
-	 * @param array<int,array{path:string,code:string,message:string}>  $errors Errors (appended to).
+	 * @param mixed                                                    $v      Value.
+	 * @param int                                                      $min    Minimum length.
+	 * @param int                                                      $max    Maximum length.
+	 * @param string                                                   $path   Path.
+	 * @param array<int,array{path:string,code:string,message:string}> $errors Errors (appended to).
 	 */
 	private static function plain_field( $v, int $min, int $max, string $path, array &$errors ): string {
 		$problem = null;
