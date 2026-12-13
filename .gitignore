@@ -34,3 +34,4 @@ wordpress/vendor/
 wordpress/composer.lock
 !tests/fixtures/media/
 !tests/fixtures/media/*
+tests/wp/.artifacts/

@@ -117,6 +117,14 @@ jobs:
           SCROLLCRAFT_REQUIRE_WP: "1"
           SCROLLCRAFT_REQUIRE_BROWSER: "1"
           SCROLLCRAFT_EXPECT_WP: ${{ matrix.expect }}
+      - name: Keep editor screenshots when the suite fails
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: editor-screenshots-wp-${{ matrix.core }}
+          path: tests/wp/.artifacts
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Plugin Check (WordPress.org rules) against the installed ZIP
         if: success() || failure()
         working-directory: wordpress

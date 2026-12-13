@@ -6,6 +6,8 @@
 // seed script recreates it). SC_WP_OVERFLOW_POST (optional) is a page with the widget inside an Overflow: Hidden container.
 // Exit code 1 when any check fails. Elementor Free only.
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const { chromium } = require("playwright-core");
@@ -117,6 +119,12 @@ for (let attempt = 1; attempt <= 3 && w.length < before + 1; attempt++) {
   await page.mouse.up();
   await settle(page, 2500);
   w = await widgets(page);
+  if (w.length < before + 1) {
+    const shotDir = process.env.SC_WP_SHOTS || os.tmpdir();
+    fs.mkdirSync(shotDir, { recursive: true });
+    await page.screenshot({ path: path.join(shotDir, `drag-attempt-${attempt}.png`) }).catch(() => {});
+    dragNote += ` [item=${await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return e ? e.tagName + "." + String(e.className).slice(0, 60) + " in " + String((e.closest("[id]") || {}).id) : "none"; }, [ib.x + ib.width / 2, ib.y + ib.height / 2])}, itemBox=${JSON.stringify(ib)}, targetBox=${JSON.stringify(tb)}, aim=${Math.round(aimX)},${Math.round(aimY)}]`;
+  }
 }
 check("dragging the widget onto the page adds exactly one", w.length === before + 1, `${before} -> ${w.length}${dragNote}`);
 s = await state(page);
