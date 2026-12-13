@@ -642,7 +642,8 @@ final class Elementor_Widget extends Widget_Base {
 	 */
 	private static function global_palette(): array {
 		$kits = \Elementor\Plugin::$instance->kits_manager;
-		if ( ! is_object( $kits ) || ! method_exists( $kits, 'get_current_settings' ) ) {
+		// Older Elementor versions may not have a kits manager yet; the stub types it as always present.
+		if ( ! is_object( $kits ) || ! method_exists( $kits, 'get_current_settings' ) ) { // @phpstan-ignore function.alreadyNarrowedType
 			return array();
 		}
 		$palette = array();

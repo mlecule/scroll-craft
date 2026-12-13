@@ -148,6 +148,14 @@ class Plugin {
 
 abstract class Widget_Base {
 	/**
+	 * @param string|null $key Setting key.
+	 * @return mixed
+	 */
+	public function get_settings( $key = null ) {
+		return array();
+	}
+
+	/**
 	 * @return string
 	 */
 	abstract public function get_name();
