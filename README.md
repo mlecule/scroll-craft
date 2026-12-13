@@ -166,7 +166,7 @@ Run `doctor` before anything else. The three most common setup faults all surfac
 
 | | Why | Notes |
 | --- | --- | --- |
-| **Node 18+** | every script | The verification harness (`shoot.mjs`) needs **Node 20+**, because the pinned Playwright requires it |
+| **Node 20+** (18 works for non-browser scripts) | every script | The verification harness (`shoot.mjs`, `worldflight-assert.mjs`) and the browser tests need **Node 20+**, because the pinned Playwright requires it. Node 18 is end-of-life: `kie.mjs`, `serve.mjs`, `doctor.mjs` and `encode.sh` still run on it, `doctor` flags verification as unavailable. CI covers Node 18, 20, 22 and 24 on Ubuntu, 22 on Windows and macOS. Verification drives Chrome, Chromium or Edge only (no Safari or Firefox). |
 | **A full ffmpeg build** | encoding clips so they *scrub* rather than play | Some toolchains put a stripped ffmpeg on PATH with ~50 filters and no `scale`. `doctor` finds a real build if one exists; `SCROLLCRAFT_FFMPEG` overrides. |
 | **`playwright-core` + Chrome** | the verification pass | pinned copy: `cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts` **in the build folder** |
 | **`KIE_AI_API_KEY`** | only if you want assets *generated* | Optional. Building from your own photos and footage needs no key and no spend, and it is a first-class route. See `.env.example`. |

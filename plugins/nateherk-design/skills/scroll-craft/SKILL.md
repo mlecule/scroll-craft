@@ -15,8 +15,7 @@ description: >
   experience rather than a document.
 allowed-tools:
   - Read
-  - Write
-  - Edit
+  - Edit(scrollcraft/**)
   - Glob
   - Grep
   - AskUserQuestion
@@ -217,6 +216,10 @@ project root pointing at it and nothing moves.
    the brand has a folder in this repo, read it before generating anything, and
    obey its hard rules. A brand that forbids invented numbers means no stat
    counters, however good they look.
+
+File writes are pre-approved only under `scrollcraft/**`, the default workspace
+folder. A build written anywhere else (a custom `.scrollcraft.json` workspace, say)
+makes Claude Code ask, which is intended.
 
 Copy `engine/scrollcraft.js` and `engine/scrollcraft.css` into the build folder.
 Never edit the engine per-project; it is the mechanism. Theme it with tokens and

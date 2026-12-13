@@ -1,0 +1,8 @@
+GENERATED FILES. DO NOT EDIT.
+
+These files are copies produced from the canonical engine in packages/engine/src
+by `npm run engine:build`. Edit the source there, rebuild, and commit the result.
+CI fails if a copy differs from what the build would produce.
+
+Consumer: HTML edition (Claude Code plugin skill)
+Licence: MIT, Copyright (c) 2026 Nate Herk (upstream scroll-craft). See the repository LICENSE.

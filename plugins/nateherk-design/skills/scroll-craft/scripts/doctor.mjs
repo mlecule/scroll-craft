@@ -41,6 +41,9 @@ const major = Number(process.versions.node.split(".")[0]);
 add("required", "node", major >= 18, `v${process.versions.node}`,
   "Install Node 18 or newer.");
 
+add("verify", "node 20+ (verification)", major >= 20, `v${process.versions.node}`,
+  "The verification harness needs Node 20 or newer (the pinned Playwright requires it). Everything else runs on Node 18.");
+
 // -------------------------------------------------------------- ffmpeg ----
 function globWinGet() {
   const home = process.env.USERPROFILE || process.env.HOME || "";

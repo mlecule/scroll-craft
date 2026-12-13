@@ -23,11 +23,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Node 18 is end-of-life and kept only for the non-browser scripts. The
+          # browser tests skip there because the pinned Playwright needs Node 20+.
           - { os: ubuntu-latest, node: 18 }
           - { os: ubuntu-latest, node: 20 }
           - { os: ubuntu-latest, node: 22 }
+          - { os: ubuntu-latest, node: 24 }
           # The original author only ever ran this on Windows, so keep it covered.
           - { os: windows-latest, node: 22 }
+          - { os: macos-latest, node: 22 }
     steps:
       # Actions are pinned to full commit SHAs. Dependabot keeps them current.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,5 +43,7 @@ jobs:
           cache: npm
       - name: Install (reproducible, from the lockfile)
         run: npm ci --ignore-scripts
+      - name: Engine copies are in sync with the canonical source
+        run: npm run engine:check
       - name: Test
         run: npm test

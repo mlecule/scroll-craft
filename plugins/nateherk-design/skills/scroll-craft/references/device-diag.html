@@ -27,6 +27,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<!-- Fork hardening. This is a temporary debugging page: delete it from the server
+     when you are done. The policy below lets it do exactly what it needs and
+     nothing else: run its own inline script, fetch and play clips from its own
+     origin (or blob: URLs it created), and nothing outbound. If you edit the
+     script, keep it inline; if your clips live on another origin, add that
+     origin to media-src and connect-src deliberately. -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>scrub diagnostic</title>
 <style>
   * { margin: 0; box-sizing: border-box; }
@@ -82,13 +91,22 @@
   canvas.width = 16; canvas.height = 16;
   var ctx = canvas.getContext('2d', { willReadFrequently: true });
 
+  // Clips must come from this page's own origin. Anything else is refused
+  // rather than fetched (the CSP above would block it too; this says why).
+  function sameOrigin(src) {
+    try { return new URL(src, location.href).origin === location.origin; } catch (e) { return false; }
+  }
+
   function make(t) {
     var cell = document.createElement('div');
     cell.className = 'cell';
-    cell.innerHTML = '<div class="name">' + t.label + '</div>' +
-      '<span class="verdict wait" id="v' + t.key + '">…</span>' +
-      '<video muted playsinline preload="auto" id="el' + t.key + '"></video>' +
-      '<div class="stats" id="s' + t.key + '"></div>';
+    // Built with DOM calls and textContent, never innerHTML, so nothing from the
+    // TESTS array can be interpreted as markup.
+    var nameEl = document.createElement('div'); nameEl.className = 'name'; nameEl.textContent = t.label;
+    var verdictEl = document.createElement('span'); verdictEl.className = 'verdict wait'; verdictEl.textContent = '…';
+    var videoEl = document.createElement('video'); videoEl.muted = true; videoEl.setAttribute('playsinline', ''); videoEl.preload = 'auto';
+    var statsEl = document.createElement('div'); statsEl.className = 'stats';
+    cell.appendChild(nameEl); cell.appendChild(verdictEl); cell.appendChild(videoEl); cell.appendChild(statsEl);
     cellsEl.appendChild(cell);
 
     var T = {
@@ -112,6 +130,11 @@
       prime(T, 'load'); // same as the engine: try with no gesture first
     });
 
+    if (!sameOrigin(t.src)) {
+      T.err = 'refused: clip is not on this origin';
+      log(t.key + ': ' + T.err + ' (' + t.src + ')');
+      return T;
+    }
     if (t.mode === 'blob') {
       fetch(t.src)
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); })

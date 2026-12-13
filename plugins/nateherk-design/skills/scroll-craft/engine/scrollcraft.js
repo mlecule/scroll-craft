@@ -125,6 +125,31 @@
    posters cross-dissolve through the same seams and the same copy windows.
 
    ---------------------------------------------------------------------------
+   SCOPED MODE: a section inside somebody else's page (WordPress, a page builder)
+   ---------------------------------------------------------------------------
+     <div class="sc-root"> ...your acts... </div>
+     ScrollCraft.mount(el)              // auto-detected from the .sc-root class
+     ScrollCraft.mount(el, { scoped: true })    // or explicit; scoped:false opts out
+     ScrollCraft.mountAll()             // mounts every .sc-root on the page
+
+   Classic mode owns the page: it writes --sc-canvas and --sc-seg on <html> and
+   puts .sc-ready on <html>. Scoped mode touches nothing outside its own root. It
+   writes those to the root element instead, pairs with scrollcraft.scoped.css
+   (every rule contained under .sc-root), and does not read data-sc-lerp from
+   <html>. Several scoped roots can share a page and run independently; mounting
+   the same root twice returns the same instance. A change in one instance's
+   height re-measures the others on the next frame.
+
+   Not supported in scoped mode: data-sc-mode="worldflight" (one fixed stage for
+   the whole page cannot share a page with other content). It is skipped with a
+   console warning.
+
+   ScrollCraft.diagnose(root) returns the problems a host page can cause, as
+   [{ level, code, element, message }]. Today: an ancestor with overflow
+   hidden/auto/scroll silently stops pinned acts from sticking. Scoped mount runs
+   it and warns once per problem; pass { diagnose: false } to silence it.
+
+   ---------------------------------------------------------------------------
    THE PLAYHEAD
    ---------------------------------------------------------------------------
    Every scrub clip on the page, act or worldflight, is driven by one smoothed
@@ -279,9 +304,47 @@
   }
 
   // =========================================================================
+  function describeEl(el) {
+    var cls = typeof el.className === 'string' && el.className.trim()
+      ? '.' + el.className.trim().split(/\s+/).slice(0, 3).join('.') : '';
+    return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + cls;
+  }
+
+  // What a host page can do to a section. Pure reads, safe to call any time.
+  function diagnose(root) {
+    var issues = [];
+    if (!root || root.nodeType !== 1) return issues;
+    var pinned = root.querySelector('[data-sc-act="scrub"], [data-sc-act="pin"], [data-sc-act="pan"]');
+    if (!pinned) return issues;
+    var scrolls = function (v) { return v === 'hidden' || v === 'auto' || v === 'scroll' || v === 'overlay'; };
+    // Stop at <body>: its overflow propagates to the viewport, so it is not a
+    // scroll container for sticky purposes. overflow:clip is fine too, because
+    // clip never creates a scroll container.
+    for (var el = root.parentElement; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+      var cs = getComputedStyle(el);
+      if (scrolls(cs.overflowX) || scrolls(cs.overflowY)) {
+        issues.push({
+          level: 'error', code: 'sticky-ancestor-overflow', element: el,
+          message: 'Pinned acts cannot stick: ' + describeEl(el) + ' has overflow:' +
+            (scrolls(cs.overflowY) ? cs.overflowY : cs.overflowX) +
+            '. Set it to visible (overflow:clip is also fine).'
+        });
+      }
+    }
+    return issues;
+  }
+
   function mount(root, opts) {
     root = typeof root === 'string' ? document.querySelector(root) : (root || document);
     opts = opts || {};
+
+    // Scoped mode: see the header. Auto-detected from the .sc-root class, and
+    // never inferred for the classic call mount(document.body).
+    var isEl = !!(root && root.nodeType === 1);
+    if (opts.scoped === true && !isEl) throw new Error('ScrollCraft.mount: scoped mode needs an element');
+    var scoped = isEl && (opts.scoped === true || (opts.scoped !== false && root.classList.contains('sc-root')));
+    if (scoped && root.__scApi && !root.__scApi.dead) return root.__scApi;   // idempotent per root
+    var scopeEl = scoped ? root : document.documentElement;
 
     // Teardown for client-side routers (issue #6). mount() registers window
     // listeners, starts two self-rescheduling rAF loops, and pushes onto
@@ -312,7 +375,7 @@
     // One rate for the page, overridable per clip. Read from the mount root, the
     // document element, or the option bag, in that order.
     var LERP = lerpRate(root.nodeType === 1 ? root : null) ||
-               lerpRate(docEl) ||
+               (scoped ? 0 : lerpRate(docEl)) ||
                (opts.lerp > 0 ? clamp(opts.lerp, 0.02, 1) : 0) ||
                0.18;
 
@@ -431,7 +494,11 @@
     });
 
     // ---- collect worldflights --------------------------------------------
-    Array.prototype.forEach.call(root.querySelectorAll('[data-sc-mode="worldflight"]'), function (el) {
+    var wfEls = root.querySelectorAll('[data-sc-mode="worldflight"]');
+    if (scoped && wfEls.length && global.console && console.warn) {
+      console.warn('ScrollCraft: data-sc-mode="worldflight" is not supported in scoped mode and was skipped. Use a standalone page for a continuous world.');
+    }
+    Array.prototype.forEach.call(scoped ? [] : wfEls, function (el) {
       var W = {
         el: el,
         stage: el.querySelector('[data-sc-world]') || el.querySelector('.sc-world'),
@@ -1009,7 +1076,7 @@
         if (D.act.raw >= 1) { driftA = D; driftB = D; driftT = 1; }
       }
       if (driftA) {
-        docEl.style.setProperty('--sc-canvas', mixColor(driftB.rgb, driftA.rgb, driftT));
+        scopeEl.style.setProperty('--sc-canvas', mixColor(driftB.rgb, driftA.rgb, driftT));
       }
 
       if (progressBar) {
@@ -1209,6 +1276,23 @@
       if (!cue) return;
       if (parseFloat(getComputedStyle(cue).opacity || '1') > 0.85) return;
       el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+      // A pinned act's stage is sticky, so scrollIntoView alone cannot reach a
+      // cue that is keyed late in the act: the element is already "on screen"
+      // and the page barely moves. Take the reader to the middle of the cue's
+      // window instead, so keyboard focus never lands on something invisible.
+      if (parseFloat(getComputedStyle(cue).opacity || '1') > 0.85) return;
+      var A = null, Q = null;
+      for (var ai = 0; ai < acts.length && !Q; ai++) {
+        if (acts[ai].el !== act) continue;
+        A = acts[ai];
+        for (var qi = 0; qi < A.cues.length; qi++) if (A.cues[qi].el === cue) { Q = A.cues[qi]; break; }
+      }
+      if (!A || !Q || !A.pinned || A.dwell) return;
+      // A cue with no end fades in over 0.18 and then holds, so land just past
+      // the fade; a windowed cue is fullest in the middle of its window.
+      var at = Q.to === null ? Q.from + 0.2 : Q.from + (Q.to - Q.from) / 2;
+      var target = A.top + clamp01(at) * Math.max(A.height - vh, 1);
+      window.scrollTo({ top: Math.round(target), behavior: 'instant' });
     });
 
     var lastW = innerWidth;
@@ -1219,6 +1303,7 @@
       if (innerWidth === lastW && isMobile()) { vh = innerHeight; return; }
       lastW = innerWidth;
       layout();
+      settle();
     }, { passive: true });
 
     if (document.fonts && document.fonts.ready) {
@@ -1227,20 +1312,23 @@
         if (scDead) return;
         acts.forEach(function (a) { a.cues.forEach(function (q) { if (q.kinetic && q.units) { q.el.__scSplit = null; q.units = null; } }); });
         layout();
+        settle();
       });
     }
 
     layout();
     initPointer();
     scTickFrame = requestAnimationFrame(tick);
-    document.documentElement.classList.add('sc-ready');
+    scopeEl.classList.add('sc-ready');
 
-    var api = { layout: layout, read: read, acts: acts, worlds: worlds, clips: playheads, lerp: LERP };
+    var api = { layout: layout, read: read, acts: acts, worlds: worlds, clips: playheads, lerp: LERP,
+                scoped: scoped, dead: false, diagnose: function () { return diagnose(root); } };
     // Idempotent: a second call is a no-op, because a framework's teardown hook
     // can run after the element is already gone.
     api.destroy = function () {
       if (scDead) return;
       scDead = true;
+      api.dead = true;
       for (var i = 0; i < scListeners.length; i++) {
         removeEventListener(scListeners[i][0], scListeners[i][1], scListeners[i][2]);
       }
@@ -1267,17 +1355,50 @@
       if (at !== -1) global.ScrollCraft.instances.splice(at, 1);
       // Document-global, while the instance is not: only the last one out drops
       // it, or a second stage on the page loses its no-transition guard.
-      if (!global.ScrollCraft.instances.length) {
+      if (scoped) {
+        scopeEl.classList.remove('sc-ready');
+        if (root.__scApi === api) root.__scApi = null;
+      } else if (!global.ScrollCraft.instances.some(function (i) { return !i.scoped; })) {
         document.documentElement.classList.remove('sc-ready');
       }
     };
     global.ScrollCraft.instances.push(api);
+    if (scoped) {
+      root.__scApi = api;
+      if (opts.diagnose !== false && global.console && console.warn) {
+        diagnose(root).forEach(function (i) { console.warn('ScrollCraft: ' + i.message, i.element); });
+      }
+    }
+    settle();
     return api;
+  }
+
+  // Several instances share one document, so one instance's layout can move
+  // another's acts. A single frame after any layout-changing event, every live
+  // instance re-measures. Cheap, idempotent, and a no-op for a lone instance.
+  var settling = false;
+  function settle() {
+    if (settling || global.ScrollCraft.instances.length < 2) return;
+    settling = true;
+    requestAnimationFrame(function () {
+      settling = false;
+      var list = global.ScrollCraft.instances.slice();
+      for (var i = 0; i < list.length; i++) if (!list[i].dead) list[i].layout();
+    });
+  }
+
+  // Mount every scoped root on the page (or under `scope`). Already-mounted
+  // roots return their existing instance.
+  function mountAll(scope, opts) {
+    var nodes = (scope && scope.querySelectorAll ? scope : document).querySelectorAll('.sc-root');
+    var out = [];
+    for (var i = 0; i < nodes.length; i++) out.push(mount(nodes[i], opts));
+    return out;
   }
 
   // The instance list is not an API for the page. It is how the verification
   // harness reads the real playhead records: a screenshot taken mid-lerp is a
   // frame the page never actually holds, so the harness has to be able to ask
   // whether the playhead has arrived rather than guess with a timeout.
-  global.ScrollCraft = { mount: mount, reduce: reduce, instances: [] };
+  global.ScrollCraft = { mount: mount, mountAll: mountAll, diagnose: diagnose, reduce: reduce, instances: [] };
 })(window);

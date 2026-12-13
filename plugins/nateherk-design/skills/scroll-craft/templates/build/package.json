@@ -4,7 +4,7 @@
   "description": "Pinned verification dependencies for one scroll-craft build folder. Copy this file and package-lock.json into the build folder, then run `npm ci`.",
   "license": "UNLICENSED",
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
     "playwright-core": "1.66.0"

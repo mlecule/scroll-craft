@@ -11,7 +11,10 @@
   "scripts": {
     "test": "node --test",
     "test:smoke": "node --test tests/smoke.test.mjs",
-    "audit": "npm audit --omit=optional"
+    "audit": "npm audit --omit=optional",
+    "engine:build": "node packages/engine/engine.mjs build",
+    "engine:check": "node packages/engine/engine.mjs check",
+    "verify:install": "node tools/verify-plugin-install.mjs"
   },
   "devDependencies": {
     "playwright-core": "1.66.0"

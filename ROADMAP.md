@@ -26,6 +26,8 @@ Principles that apply to both editions:
 3. Secure by default: least privilege, no unsolicited network calls, no secrets in the repo, every external input validated.
 4. Accessible by default: reduced motion is a first-class path, never an afterthought.
 5. Every phase has acceptance criteria and automated tests. A phase is done when its criteria pass in CI, not when the code exists.
+6. **Beginner-first WordPress Edition.** The long-term objective is that someone with no coding skill, no Claude account and no AI credits can build a professional scroll animation using visual controls alone (presets, a visual timeline, sensible defaults, clear diagnostics when a theme gets in the way). Features that need code or AI are additions on top of that, never prerequisites.
+7. **Decided targets.** WordPress 6.6+ and PHP 8.2+ initially. Elementor Free and PRO Elements supported without requiring Elementor Pro. All AI functionality optional. *Scroll Craft* is the working name; final commercial branding is decided later and must not be baked into code identifiers more than necessary.
 
 ## 2. Architecture evaluation
 
@@ -33,10 +35,10 @@ Principles that apply to both editions:
 
 | Fact | Consequence |
 |---|---|
-| `marketplace.json` points at `./plugins/nateherk-design`. A Claude Code plugin install copies that directory, and a plugin cannot rely on files outside its own root | The engine **must exist physically inside** `plugins/nateherk-design/skills/scroll-craft/engine/`. A shared folder at the repo root alone cannot serve the Claude plugin. *(Verify with a real install during Phase 2; this is the single most important structural assumption.)* |
+| `marketplace.json` points at `./plugins/nateherk-design`. A Claude Code plugin install copies that directory, and a plugin cannot rely on files outside its own root | The engine **must exist physically inside** `plugins/nateherk-design/skills/scroll-craft/engine/`. A shared folder at the repo root alone cannot serve the Claude plugin. *(Verified in Phase 2 by a real install, see `docs/PLUGIN-INSTALL-VERIFICATION.md`.)* |
 | SKILL.md, references and every existing build refer to `engine/scrollcraft.js` and `scrollcraft.css` by name | File names, locations and the public API (`ScrollCraft.mount`) are frozen for the HTML Edition |
 | `scrollcraft.css` styles `html`, `body`, `*`, `img/video/canvas/svg` and sets `:root` tokens globally; `data-sc-drift` writes the page background | Unusable as is inside a WordPress theme. A scoped build is a hard requirement of the WordPress Edition |
-| Pinned acts use `position: sticky` and `overflow: clip` | Any theme or Elementor ancestor with `overflow: hidden/auto` or a `transform` silently breaks pinning. Needs detection and documentation, not just CSS |
+| Pinned acts use `position: sticky` and `overflow: clip` | Any theme or Elementor ancestor with `overflow: hidden/auto/scroll` silently breaks pinning (verified in Phase 2 tests; `overflow: clip` is fine). A `transform` on an ancestor does **not** break sticky, but it does break `position: fixed` descendants (grain, progress bar). Needs detection and documentation, not just CSS |
 | `mount(root)` already scopes querySelectors to a root, registers in `ScrollCraft.instances` and has an idempotent `destroy()` (0.3.1) | Multiple independent sections per page are largely feasible already. Needs proof (tests) and shared-scheduler work, not a rewrite |
 | Engine is one 62 KB hand-written IIFE with zero dependencies | Do not introduce a bundler or framework for the engine. A small Node build script is enough |
 
@@ -49,14 +51,14 @@ Principles that apply to both editions:
 | C. Symlinks | Cheapest to write | Rejected. Break on Windows without privileges, and are dereferenced or dropped by plugin install and zip packaging |
 | D. Published npm package or CDN-hosted engine | Cleanest long term | Deferred to Phase 5 (centralised engine). Needs a release process and offline behaviour decisions first |
 
-### 2.3 Target layout (nothing moves until Phase 2)
+### 2.3 Target layout
 
 ```
 .claude-plugin/marketplace.json              unchanged
 plugins/nateherk-design/                     HTML Edition. Path frozen
   skills/scroll-craft/engine/                GENERATED copy of the "classic" build (byte-identical to today's)
 packages/engine/                             canonical engine source, build script, engine tests
-  src/  dist/classic/  dist/scoped/
+  src/  scope-css.mjs  engine.mjs
 packages/scene-schema/                       versioned JSON schema for a section ("scene") + validators
 wordpress/scroll-craft-wp/                   WordPress Edition (working slug; final brand TBD)
   scroll-craft-wp.php  readme.txt  uninstall.php
@@ -101,16 +103,19 @@ Scope is deliberately limited to hardening and tooling. No behaviour of the skil
 
 | # | Item | Status |
 |---|---|---|
-| 1.1 | Narrow pre-approved tools: no bare `Bash`; only the skill's own scripts via `${CLAUDE_SKILL_DIR}`; `kie.mjs` (spend) always prompts | ✅ |
+| 1.1 | Narrow pre-approved tools: no bare `Bash`; only the skill's own scripts via `${CLAUDE_SKILL_DIR}`; `kie.mjs` (spend) always prompts. Phase 2: bare `Write`/`Edit` replaced by `Edit(scrollcraft/**)`. `Read`, `Glob`, `Grep` remain pre-approved and unscoped (read-only; see limitations) | ✅ |
 | 1.2 | Dev server: extension allowlist, dotfile/secret/manifest denylist, symlink containment, loopback Host check, GET/HEAD only, applies in `--lan` too | ✅ |
 | 1.3 | Validate external URLs: https-only, host allowlist for downloads, redirect re-validation, size cap, timeout, media-extension only; verification browser refuses non-local targets without `--allow-remote` | ✅ |
 | 1.4 | Content safety on by default (`nsfw_checker: true`); opt-out is explicit and warns | ✅ |
 | 1.5 | AI generation entirely optional: `SCROLLCRAFT_DISABLE_GENERATION=1` kill switch, lazy key loading, `--dry-run`, SKILL.md says so | ✅ |
 | 1.6 | Pinned, reproducible installs: exact versions, committed lockfiles, `npm ci`, pinned template for build folders | ✅ |
-| 1.7 | Automated tests (`node --test`, no extra dependencies) and GitHub Actions (SHA-pinned, read-only token, Ubuntu and Windows, Node 18/20/22) | ✅ (first remote run pending) |
+| 1.7 | Automated tests (`node --test`, no extra dependencies) and GitHub Actions (SHA-pinned, read-only token). Phase 2 matrix: Ubuntu Node 18/20/22/24, Windows Node 22, macOS Node 22 | ✅ (macOS and Node 24 results come from CI only) |
 | 1.8 | MIT licence and attribution preserved, enforced by a test | ✅ |
 | 1.9 | Document every change from upstream | ✅ |
-| 1.10 | Remaining hardening: `shoot.mjs` request interception to block off-origin subresources during verification; `device-diag.html` review; confirm kie.ai result-CDN hostnames and tighten the allowlist | ⬜ |
+| 1.10a | `shoot.mjs` and `worldflight-assert.mjs` block every off-origin request (also service workers and WebSockets) unless approved with `--allow-origin`; blocked requests are listed in `report.json` | ✅ |
+| 1.10b | `device-diag.html` hardened: CSP, no `innerHTML`, no-referrer, refuses cross-origin clips | ✅ |
+| 1.10c | Confirm kie.ai result-CDN hostnames against real responses and tighten the allowlist | ⬜ (needs a real kie.ai account; not done) |
+| 1.11 | Node support documented and enforced: verification needs Node 20+, non-browser scripts run on 18+; `doctor.mjs` checks it | ✅ |
 
 Acceptance criteria
 - `npm test` passes on Ubuntu (Node 18, 20, 22) and Windows (Node 22) in CI.
@@ -122,26 +127,44 @@ Acceptance criteria
 
 Testing requirements: unit tests for URL and path policy; subprocess tests for CLIs; a real-browser smoke test of `shoot.mjs` against a page built on the real engine; repo-policy tests (permissions, pins, secrets scan, manifests).
 
-### Phase 2: Shared engine foundation ⬜
+### Phase 2: Shared engine foundation 🟡
 
 Prerequisite for everything WordPress. Still no WordPress code.
 
 | # | Item |
 |---|---|
-| 2.1 | Verify constraint 2.1 by installing the plugin from a local marketplace and confirming only `plugins/nateherk-design` is present |
-| 2.2 | Create `packages/engine` with byte-identical source; add `engine:build` and `engine:sync --check`; golden test that `dist/classic` equals today's files |
-| 2.3 | Scoped build: generate `scrollcraft.scoped.css` (`.sc-root` prefix, tokens on root, no global rules) and add `mount(root, { scoped: true })` so drift, focus handling and smooth scroll never touch `html`/`body` |
-| 2.4 | Multi-instance hardening: shared rAF scheduler and a single window listener set across instances; per-instance `destroy()`; no cross-talk of `--sc-p`, playheads or `data-sc-drift` |
-| 2.5 | Lazy mounting: an instance only runs while its root is near the viewport |
-| 2.6 | Engine browser tests: pin/scrub/pan/flow progress maths, reduced motion, two mounts on one page, destroy/re-mount, sticky-ancestor diagnostic |
-| 2.7 | Scene schema v1 (`packages/scene-schema`): JSON schema for a section, with JS validator and fixtures. Defines which `data-sc-*` combinations are legal |
+| 2.1 | Verify the plugin-root assumption with a real install | ✅ Done with Claude Code 2.1.346 on Linux. Re-runnable: `npm run verify:install` |
+| 2.2 | Canonical engine in `packages/engine/src`; `engine:build` / `engine:check`; generated copies in both editions; CI drift check; golden hash of the classic CSS | ✅ (the classic **CSS** is byte-identical to 0.3.1. The classic **JS** deliberately changed, see CHANGES-FROM-UPSTREAM; classic *behaviour* is A/B tested against the 0.3.1 file) |
+| 2.3 | Scoped mode: generated `scrollcraft.scoped.css`, `mount(root, { scoped })`, `.sc-root` auto-detection, nothing written to `html`/`body`, no-JS fallback, selector audit | ✅ |
+| 2.4 | Multi-instance: independent progress/drift/destroy, idempotent mount per root, `mountAll()`, cross-instance re-measure ("settle"). **Not done:** one shared rAF scheduler and one set of window listeners (each instance still has its own) | 🟡 |
+| 2.5 | Lazy mounting: an instance only runs while its root is near the viewport | ⬜ deferred |
+| 2.6 | Engine browser tests (see Phase 2 results) | 🟡 pin and flow covered; video scrub and pan are not exercised in scoped hosts |
+| 2.7 | Scene schema v1 (`packages/scene-schema`) | ⬜ not part of this pass |
+| 2.8 | Accessibility foundations: reduced-motion verified, no-JS fallback, keyboard focus reaches cues inside pinned acts (fixed in the shared engine, see below), `diagnose()` | ✅ foundations only; full WCAG audit is Phase 5 |
 
 Acceptance criteria
-- Classic engine output is byte-identical to the pre-phase files; all Phase 1 tests still pass.
+- Classic CSS is byte-identical to the pre-phase file and classic JS behaves identically to it on the A/B fixture; all Phase 1 tests still pass.
 - Two scoped sections on one test page animate independently, and the host page's `html`/`body` computed styles are unchanged after mounting.
 - Scoped CSS contains no selector that can match outside `.sc-root` (automated selector audit).
 - A deliberately broken ancestor (`overflow: hidden`) is detected and reported.
 - Scene schema rejects unknown attributes, out-of-range numbers and markup injection in fixtures.
+
+#### Phase 2 results and known limitations
+
+Executed locally (Linux, Chromium via Playwright, Node 22): static engine tests, 24 real-browser engine tests, guard/diag/isolation tests. See `docs/CHANGES-FROM-UPSTREAM.md` for the full list and the CI run for the cross-OS results.
+
+- **Simulated hosts only.** WordPress block theme, classic theme and Elementor (Free flex container, legacy section, boxed/full) are hand-written approximations in `tests/support/fixtures.mjs`. No real WordPress, theme or Elementor was installed or run. A real-host test with `wp-env` is a Phase 3 gate.
+- **Chromium only.** No WebKit or Firefox runs. Safari-specific behaviour (iOS video scrub, `overflow: clip` support on old versions) is untested.
+- **Video scrub path** (`data-sc-scrub`) is not covered by the A/B or host tests.
+- **Worldflight** is unsupported in scoped mode (skipped with a console warning).
+- **Reduced motion** is read once at load (unchanged from upstream); toggling the OS setting needs a reload.
+- **No-JS fallback** relies on `@media (scripting: none)`. It is tested in Chromium; older browsers that lack the media feature keep cues hidden when scripts fail. A server-side fallback is a Phase 3 item.
+- **Engine JS-load failure** in classic mode still leaves cues hidden (unchanged).
+- **Shared scheduler and lazy mounting** (2.4 remainder, 2.5) are deferred. Several instances each run their own rAF loop; fine for a handful of sections, wasteful for many.
+- **`allowed-tools` runtime matching** (e.g. that `Edit(scrollcraft/**)` and `${CLAUDE_SKILL_DIR}` rules match as intended in a live session) could not be verified without an interactive session. Rules fail safe: an unmatched rule means a prompt.
+- **Keyboard fix is a behaviour change in the classic engine too.** Focusing a link inside a late cue of a pinned act used to leave focus on an invisible element (reproduced against upstream 0.3.1). The engine now scrolls to the cue's window. It only acts in a situation that was previously broken.
+
+Node support: 20, 22 and 24 run everything. Node 18 (end of life) runs the non-browser scripts and tests; browser tests skip because the pinned Playwright needs Node 20+. macOS and Windows are covered in CI only.
 
 ### Phase 3: WordPress Edition MVP ⬜ (do not start before Phase 2 passes)
 
@@ -211,7 +234,7 @@ Acceptance criteria: a clean-room install from the released zip passes the full 
 
 | Item | Needed by | Notes |
 |---|---|---|
-| Node 18+ | all tests and scripts | CI covers 18, 20, 22 |
+| Node 20+ (18 for non-browser scripts only) | tests and scripts | CI covers 18, 20, 22, 24 |
 | `playwright-core` 1.66.0 (exact) | verification harness, browser tests | Pinned in root and build template |
 | Chrome, Chromium or Edge | harness, smoke and browser tests | Present on GitHub runners |
 | Full ffmpeg | HTML Edition encoding and contact sheets | Not needed for tests |
@@ -222,12 +245,12 @@ Acceptance criteria: a clean-room install from the released zip passes the full 
 
 ## 5. Risks and open questions
 
-1. **Plugin-root assumption** (2.1) must be proven by a real install before Phase 2 builds on it.
+1. ~~Plugin-root assumption~~ proven in Phase 2 (`docs/PLUGIN-INSTALL-VERIFICATION.md`). Re-run `npm run verify:install` after any change to the marketplace layout or Claude Code upgrade.
 2. **Elementor atomic editor** may change how legacy widgets preview. Test early in Phase 4.
 3. **PRO Elements** is community-maintained and its licence position is not ours to judge. Treat as best-effort compatibility.
 4. **kie.ai result hostnames** are not part of a documented contract. The default download allowlist (`kie.ai`, `redpandaai.co`, `aiquickdraw.com`) is extendable with `SCROLLCRAFT_DOWNLOAD_HOSTS` and should be confirmed against real responses.
 5. **Upstream drift.** Add `upstream` as a remote and merge on a schedule. Hotspots: `serve.mjs`, `kie.mjs`, `SKILL.md` frontmatter, `.gitignore`.
-6. **Windows-only history.** Upstream was only run on Windows. CI now covers Ubuntu; macOS is still untested.
+6. **Windows-only history.** Upstream was only run on Windows. CI covers Ubuntu, Windows and macOS (macOS and Node 24 are verified by CI only).
 7. **Branding and trademark** for any commercial release (Phase 6).
 8. **Page-length and media weight** for nonprofit and mobile audiences. Budgets in 5.2.
 

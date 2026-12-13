@@ -19,6 +19,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { assertLocalTarget } from "./lib/safe-url.mjs";
+import { createRequestPolicy, newGuardedPage, flagValues, reportBlocked } from "./lib/request-guard.mjs";
 import { createRequire } from "node:module";
 
 // The skill lives outside the project it is building, so resolve playwright
@@ -76,11 +77,16 @@ if (!CHROME) {
 fs.mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
-const page = await browser.newPage({
+// Fork hardening: only the page's own origin (plus anything approved with
+// --allow-origin) may be requested while verifying. Blocked requests are
+// reported, never silently dropped.
+const policy = createRequestPolicy({ target: URL, allowOrigins: flagValues(argv, "--allow-origin") });
+const blocked = [];
+const page = await newGuardedPage(browser, {
   viewport: { width: W, height: H },
   deviceScaleFactor: 2,
   reducedMotion: REDUCED ? "reduce" : "no-preference",
-});
+}, policy, blocked);
 
 // Headless Chrome can still reach desktop-wide cursor APIs on Windows.
 // Install before navigation; synthetic in-page movement needs no native lock.
@@ -468,10 +474,11 @@ for (let i = 0; i < positions.length; i++) {
   }
 }
 
-fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ doc, report, consoleErrors, failed }, null, 2));
+fs.writeFileSync(path.join(OUT, "report.json"), JSON.stringify({ doc, report, consoleErrors, failed, blocked }, null, 2));
 
 if (consoleErrors.length) console.log("\nCONSOLE ERRORS:\n  " + consoleErrors.join("\n  "));
 if (failed.length) console.log("\nFAILED REQUESTS:\n  " + failed.join("\n  "));
+reportBlocked(blocked);
 
 // Dead-scroll detector: consecutive positions where nothing visibly changed.
 // This is the failure the eye misses and the reason to shoot contiguously.

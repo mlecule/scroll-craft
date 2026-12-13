@@ -54,6 +54,15 @@ test("SKILL.md pre-approves only scoped commands, never bare Bash or the spend p
   assert.ok(!tools.some((t) => /WebFetch|WebSearch|Agent|Task/.test(t)));
 });
 
+test("file-writing pre-approval is scoped to scrollcraft/**, never bare Write or Edit", () => {
+  const tools = frontmatter(read(SKILL, "SKILL.md")).lists["allowed-tools"];
+  assert.ok(!tools.includes("Write"), "bare Write pre-approves writing anywhere");
+  assert.ok(!tools.includes("Edit"), "bare Edit pre-approves editing anywhere");
+  const writes = tools.filter((t) => /^(Write|Edit|MultiEdit|NotebookEdit)\b/.test(t));
+  assert.ok(writes.length > 0, "the skill needs to write its build files without a prompt");
+  for (const w of writes) assert.equal(w, "Edit(scrollcraft/**)", `unexpected write rule: ${w}`);
+});
+
 // ------------------------------------------------------------ safety rails ----
 test("content safety is never hard-coded off, and generation stays optional", () => {
   for (const f of files.filter((f) => /\.(mjs|js|md|sh)$/.test(f))) {

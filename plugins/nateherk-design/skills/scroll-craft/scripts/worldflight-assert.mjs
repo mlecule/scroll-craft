@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { assertLocalTarget } from "./lib/safe-url.mjs";
+import { createRequestPolicy, newGuardedPage, flagValues, reportBlocked } from "./lib/request-guard.mjs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(path.join(process.cwd(), "package.json"))("playwright-core");
 
@@ -46,10 +47,13 @@ const ok = (name, cond, note = "") => {
 };
 
 const browser = await chromium.launch({ executablePath: CHROME, headless: true });
+// Fork hardening: same off-origin policy as shoot.mjs. Approve extras with --allow-origin.
+const policy = createRequestPolicy({ target: URL, allowOrigins: flagValues(argv, "--allow-origin") });
+const blocked = [];
 
 // ============================================================ desktop ======
 {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  const page = await newGuardedPage(browser, { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, policy, blocked);
   const errs = [];
   page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
   page.on("pageerror", (e) => errs.push(String(e)));
@@ -222,9 +226,9 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true }
 
 // ==================================================== reduced motion =======
 {
-  const page = await browser.newPage({
+  const page = await newGuardedPage(browser, {
     viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: "reduce",
-  });
+  }, policy, blocked);
   const media = [];
   page.on("request", (r) => { if (/\.(mp4|webm)(\?|$)/.test(r.url())) media.push(r.url()); });
   await page.goto(URL, { waitUntil: "domcontentloaded" });
@@ -276,5 +280,6 @@ const browser = await chromium.launch({ executablePath: CHROME, headless: true }
 }
 
 await browser.close();
+reportBlocked(blocked);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

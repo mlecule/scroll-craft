@@ -11,7 +11,7 @@ The plugin version in `plugin.json` and `marketplace.json` is intentionally stil
 
 ## Phase 1: security and foundation
 
-Nothing under `engine/` changed. The design workflow in SKILL.md is unchanged apart
+(Phase 1 left `engine/` untouched; Phase 2 below changes it.) The design workflow in SKILL.md is unchanged apart
 from the items marked below.
 
 ### Permissions: `SKILL.md` frontmatter
@@ -50,12 +50,34 @@ Rewritten around a testable `resolveRequest()`; CLI flags unchanged.
 
 ### Tests and CI
 - `tests/` uses Node's built-in test runner (no test dependencies): server policy, URL policy, downloads (with a fake fetch), CLI behaviour, workspace resolution, a real-browser smoke test of the verification harness, and repository policy checks (licence hash, permissions, pinned dependencies, SHA-pinned actions, secret scan, engine free of network and dynamic-code calls).
-- `.github/workflows/ci.yml`: read-only token, actions pinned to commit SHAs, Ubuntu (Node 18, 20, 22) and Windows (Node 22), `npm ci --ignore-scripts`, `npm test`.
+- `.github/workflows/ci.yml`: read-only token, actions pinned to commit SHAs, Ubuntu (Node 18, 20, 22; 24 and macOS added in Phase 2) and Windows (Node 22), `npm ci --ignore-scripts`, `npm test`.
 - `.github/dependabot.yml` keeps actions and npm pins current.
 
 ### Documentation
 - `ROADMAP.md`: phased plan for the HTML and WordPress editions.
 - This file. README gained a fork notice.
+
+## Phase 2: shared engine foundation
+
+### Engine (read this before upgrading builds)
+- The engine now has one canonical source, `packages/engine/src/`. `npm run engine:build` writes the copies that ship: `plugins/nateherk-design/skills/scroll-craft/engine/` (HTML Edition, unchanged path and file names) and `wordpress/scroll-craft-wp/assets/engine/` (assets only; there is no WordPress PHP yet). `npm run engine:check` fails CI if a copy has drifted. Edit only `packages/engine/src/`.
+- **`engine/scrollcraft.css` is byte-identical to upstream 0.3.1** (golden SHA-256 test).
+- **`engine/scrollcraft.js` changed.** Classic mode (`ScrollCraft.mount(document.body)` and any non-`.sc-root` call) behaves identically: an automated A/B test drives the upstream 0.3.1 file and the new file through 13 scroll positions on a page with pinned/flow/pan acts, cues, kinetic type, reveal, parallax, count, drift and stagger, and compares the resulting styles. Not covered by that test: the video scrub path.
+- New, all opt-in: `mount(el, { scoped })` and auto-detection of the `.sc-root` class (writes `--sc-canvas`, `--sc-seg` and `sc-ready` on the root, never on `<html>`, no `data-sc-lerp` read from `<html>`); `ScrollCraft.mountAll()`; `ScrollCraft.diagnose(root)`; idempotent mount per scoped root; a one-frame cross-instance re-measure when more than one instance exists; worldflight skipped with a warning in scoped mode.
+- **One behaviour change that also applies to classic mode:** keyboard focus on a link inside a late cue of a pinned act now scrolls to that cue's window. Before, focus stayed on an invisible element (reproduced against the 0.3.1 file). Only triggers when the focused cue is still hidden after the old `scrollIntoView`.
+- `scrollcraft.scoped.css` is generated from the classic CSS by `packages/engine/scope-css.mjs` (every selector under zero-specificity `:where(.sc-root)`, tokens on `.sc-root`, `html` rules dropped, `overflow: clip` kept, `position: relative; isolation: isolate` on the root, grain contained to the section, `@media (scripting: none)` fallback that shows content). The generator refuses constructs it does not understand and an audit test proves nothing can match outside `.sc-root`.
+
+### Phase 1 leftovers closed
+- **Off-origin blocking:** `shoot.mjs` and `worldflight-assert.mjs` now route every browser request through `scripts/lib/request-guard.mjs`. Anything outside the page's origin is aborted (also WebSockets; service workers are disabled) unless `--allow-origin <origin>` (repeatable, bare origins only) approves it. Blocked requests are printed and recorded in `report.json`. Tested with a second local server acting as "the internet".
+- **`device-diag.html`:** CSP (`default-src 'none'`, own-origin media/connect only), `no-referrer`, DOM construction instead of `innerHTML`, refuses clips from another origin.
+- **Pre-approved permissions:** bare `Write` and `Edit` in `SKILL.md` replaced by `Edit(scrollcraft/**)` (Claude Code maps Write rules to Edit). `Read`, `Glob`, `Grep` are still pre-approved and unscoped; they are read-only but can read any file Claude Code can reach.
+- **Node:** `doctor.mjs` reports whether Node 20+ is present for verification; the build template's `engines` is `>=20`; README Requirements and CI updated. CI matrix: Ubuntu 18/20/22/24, Windows 22, macOS 22.
+- `.gitattributes` forces LF on engine files so byte comparisons are stable across platforms.
+
+### Verification and tests
+- `docs/PLUGIN-INSTALL-VERIFICATION.md` and `npm run verify:install` (real `claude plugin install` into a throwaway config dir).
+- `tests/engine.test.mjs` (drift, golden CSS, scoper, audit), `tests/engine-browser.test.mjs` (A/B compatibility, theme isolation with a negative control, eight simulated WordPress/Elementor hosts, multi-instance, desktop/tablet/mobile, reduced motion, no-JS, keyboard), `tests/guard.test.mjs` (request guard, device-diag, installed-copy isolation), plus an updated permissions test.
+- New files: `packages/engine/**`, `wordpress/scroll-craft-wp/assets/engine/**` (generated), `tests/fixtures/engine-0.3.1/` (untouched upstream baseline used by the A/B test), `tests/support/**`, `tools/verify-plugin-install.mjs`.
 
 ## Staying in sync with upstream
 
