@@ -36,6 +36,10 @@ async function login() {
   await p.close();
 }
 await login();
+if (process.env.SC_WP_THROTTLE) {
+  // Emulate a slow CI runner: CPU slowdown factor for every page of this context.
+  ctx.on("page", async (pg) => { const c = await ctx.newCDPSession(pg); await c.send("Emulation.setCPUThrottlingRate", { rate: Number(process.env.SC_WP_THROTTLE) }); });
+}
 
 async function openEditor(post) {
   const page = await ctx.newPage();
@@ -89,23 +93,32 @@ await page.fill("input[placeholder*='Search']", "scroll craft");
 await settle(page, 400);
 const item = page.locator(".elementor-element:has(.title:text-is('Scroll Craft Section'))").first();
 const target = page.frameLocator("#elementor-preview-iframe").locator(".elementor-widget-scroll-craft-section").first();
-await target.scrollIntoViewIfNeeded();
-const ib = await item.boundingBox();
-const tb = await target.boundingBox(); // already in page coordinates (Playwright resolves frame offsets)
-// Aim at the lower part of the widget that is actually visible in the viewport, never below the fold.
-const vh = page.viewportSize().height;
-const aimY = Math.min(tb.y + tb.height - 24, vh - 40);
-const aimX = tb.x + Math.min(tb.width / 2, 400);
-await page.mouse.move(ib.x + ib.width / 2, ib.y + ib.height / 2);
-await page.mouse.down();
-await page.mouse.move(ib.x + 100, ib.y + 40, { steps: 6 });
-await page.mouse.move(aimX, aimY - 10, { steps: 12 });
-await page.waitForTimeout(400);
-await page.mouse.move(aimX + 2, aimY, { steps: 4 });
-await page.mouse.up();
-await settle(page, 2500);
+// A real mouse drag, retried: Elementor's drag layer needs the pointer to dwell over the preview before a drop is accepted,
+// and a loaded CI machine needs longer than a developer laptop. Every attempt is a genuine pointer drag, never an API call.
 let w = await widgets(page);
-check("dragging the widget onto the page adds exactly one", w.length === before + 1, `${before} -> ${w.length}`);
+let dragNote = "";
+for (let attempt = 1; attempt <= 3 && w.length < before + 1; attempt++) {
+  await target.scrollIntoViewIfNeeded();
+  const ib = await item.boundingBox();
+  const tb = await target.boundingBox(); // already in page coordinates (Playwright resolves frame offsets)
+  // Aim at the lower part of the widget that is actually visible in the viewport, never below the fold.
+  const vh = page.viewportSize().height;
+  const aimY = Math.min(tb.y + tb.height - 24, vh - 40);
+  const aimX = tb.x + Math.min(tb.width / 2, 400);
+  const dwell = 400 * attempt;
+  await page.mouse.move(ib.x + ib.width / 2, ib.y + ib.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(ib.x + 100, ib.y + 40, { steps: 6 });
+  await page.mouse.move(aimX, aimY - 10, { steps: 12 });
+  await page.waitForTimeout(dwell);
+  await page.mouse.move(aimX + 2, aimY, { steps: 4 });
+  await page.waitForTimeout(dwell / 2);
+  dragNote += ` [attempt ${attempt}: placeholder=${await page.evaluate(() => !!document.querySelector("#elementor-preview-iframe").contentWindow.document.querySelector(".elementor-widget-placeholder, .elementor-sortable-placeholder, .elementor-first-add"))}, at=${await page.evaluate(([x, y]) => { const f = document.querySelector("#elementor-preview-iframe"); const r = f.getBoundingClientRect(); const e = f.contentWindow.document.elementFromPoint(x - r.x, y - r.y); return e ? e.tagName + "." + String(e.className).slice(0, 50) : "none"; }, [aimX, aimY])}]`;
+  await page.mouse.up();
+  await settle(page, 2500);
+  w = await widgets(page);
+}
+check("dragging the widget onto the page adds exactly one", w.length === before + 1, `${before} -> ${w.length}${dragNote}`);
 s = await state(page);
 check("the dragged widget has a usable preview with default text", s.roots === w.length && s.text.every((t) => /Tell your story/.test(t)), JSON.stringify(s.text));
 check("every section has a unique id", new Set(s.ids).size === s.ids.length, s.ids.join(","));
