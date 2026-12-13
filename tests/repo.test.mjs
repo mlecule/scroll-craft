@@ -21,7 +21,9 @@ const rel = (f) => path.relative(ROOT, f).split(path.sep).join("/");
 test("the original MIT licence is intact and attributed", () => {
   const lic = fs.readFileSync(path.join(ROOT, "LICENSE"));
   // sha256 of upstream's LICENSE at v0.3.1. Changing the licence text must be a deliberate, reviewed act.
-  assert.equal(crypto.createHash("sha256").update(lic).digest("hex"), "dd471a27eca72488a53e6ea6fbe9392d81aa3f01e950e63fe328affb2ddfa6e3");
+  // Line endings are normalised first: Windows checkouts convert LF to CRLF.
+  const normalised = Buffer.from(lic.toString().replace(/\r\n/g, "\n"));
+  assert.equal(crypto.createHash("sha256").update(normalised).digest("hex"), "dd471a27eca72488a53e6ea6fbe9392d81aa3f01e950e63fe328affb2ddfa6e3");
   assert.match(lic.toString(), /^MIT License/);
   assert.match(lic.toString(), /Copyright \(c\) 2026 Nate Herk/);
   const readme = read(ROOT, "README.md");
