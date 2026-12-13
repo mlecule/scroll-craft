@@ -1,4 +1,4 @@
-# Elementor compatibility (Scroll Craft 0.2.0)
+# Elementor compatibility (Scroll Craft 0.3.0)
 
 The "Scroll Craft Section" widget uses only Elementor Free's public widget and control APIs. It does not need, detect or depend on Elementor Pro or PRO Elements.
 
@@ -36,12 +36,12 @@ Not tested: Elementor older than 3.28.4 (the code is guarded at 3.5.0 for API av
 - **Elementor 4.x** adds the Atomic editor and shows "Atomic Elements" first in the panel; classic widgets such as this one still appear under their own category, which sits last in the panel list (Elementor offers no public API to choose the position). Searching "scroll" finds it immediately. 4.x also adds an "Edit with AI" affordance to text controls; this widget turns it off (`ai => active: false`) because the product promises no AI.
 - **Container and legacy layouts.** Flexbox containers (`.e-con`) and legacy sections/columns are both diagnosed. Elementor 4.4.3 ships containers by default; legacy sections were not exercised in the editor.
 - **Breakpoint keys.** Elementor reports breakpoints as `tablet` / `mobile`; some versions prefix `viewport_`. Both are accepted.
-- **Global colours.** The scene format needs a plain `#rrggbb`, so the colour controls do not offer Elementor's global colour variables.
+- **Global colours (0.3.0).** The colour controls offer Elementor's global colours. Elementor keeps the choice as a reference in `__globals__` and does not resolve it for widgets, so `Elementor_Scene::resolve_global_colors()` reads the active kit's palette and turns the reference into its current plain `#rrggbb` (anything else, such as a colour with transparency, is ignored and the control's own value is used). Verified in the real editor on 4.4.3: choosing the kit's "Primary" renders that colour.
 
 ## Known limitations
 
 - A container or theme element with `overflow` hidden/auto/scroll breaks pinning (CSS `position: sticky`). The plugin explains it; it does not override ancestors it does not own.
-- Text is edited in the panel, not inline on the canvas.
+- Canvas text editing (0.3.0) is plain text only and works while the preview is static; while the real animation is playing (switch or playhead), edit in the panel or stop previewing.
 - The animation can be previewed in the editor only per widget via the switch; with it off, tablet/mobile scroll length is visible only on the published page or Elementor's "Preview".
 - The panel category cannot be pinned to the top.
 
@@ -49,3 +49,27 @@ Not tested: Elementor older than 3.28.4 (the code is guarded at 3.5.0 for API av
 
 - Hello Elementor: with `.scroll-craft.alignfull{overflow-x:clip;overflow-y:visible}` removed from the plugin CSS, the wp-env test "Hello Elementor: block-editor sections pin" fails with "the section must not be a scroll container". With the rule, it passes.
 - Engine leaks in the editor: with `pruneDetached()` disabled in `assets/elementor.js`, the lifecycle run fails three checks (six re-renders leave 6 instances of which 5 are detached; duplicate and delete counts are wrong). With it, all pass.
+
+## Visual editing in Elementor (0.3.0)
+
+Public APIs only: `Base_UI_Control` + `elementor.addControlView()` for two panel controls (they store nothing; the widget's own repeater and settings stay the single source of truth, so pages survive deactivating the plugin), and `$e.run('document/elements/settings' | 'document/repeater/move|duplicate|remove')` for every edit, which makes each one an Elementor undo/redo step (Elementor merges edits made within about a second into one step).
+
+| Feature | Behaviour |
+|---|---|
+| Timeline (Content tab, second section) | The same component as the block editor. Handles move one change per drag (live drag only scrubs the preview). Edits made in the list below, undo/redo, presets, duplicate and delete show up in the timeline within half a second. |
+| Preview from the playhead | Mounts the canonical engine on that one widget and scrolls the preview frame to the position. A visible **Stop previewing** button, deselecting the widget and closing the panel all return the widget to the static view, so the sticky stage never traps the editor. |
+| Canvas text | Each shown piece is editable in place (plain text, Enter finishes one-liners, Escape cancels, pasting drops formatting, editor shortcuts such as Delete are not triggered while typing); each commit is one undo step. Hidden pieces are not on the canvas. |
+| Presets, reuse and export | Its own section: 11 built-in presets with thumbnails, your presets, saved scenes (shared with the block editor and shortcode), save/export/import. Applying a preset or a saved scene is one undo step and keeps the section label and already-chosen media of the same kind. |
+| Hide, rename | Per-piece "Name (just for you)" and "Hide from the published page" (repeater controls). |
+| Global colours | See above. |
+
+Lessons recorded while building it: Elementor **replaces the global script and style registries** before printing the editor, so handles registered earlier must be registered again (`Elementor::editor_scripts()` does); UI controls extend the plain base view, whose `ready` event does not fire, so views build in `onRender`; and `get_settings_for_display()` does not resolve global colours.
+
+### Tested in 0.3.0
+
+| Environment | Result |
+|---|---|
+| Shared lab, Elementor **4.4.3**, Edge | `editor-lifecycle.mjs` 26/26 (unchanged checks plus the strict error comparison); `editor-visual.mjs` 21/21 (timeline rows, keyboard handle move, undo, redo, list-to-timeline sync, hide, duplicate, undo, scrub with the real engine, Stop previewing, canvas typing, undo of a canvas edit, markup never becomes HTML, 11 presets with thumbnails, apply, label kept, undo, global colour, nothing left running); front end `widget-matrix.mjs` 41 checks on each of Hello Elementor 3.5.2, Twenty Twenty-Five, Twenty Twenty-Four, Twenty Twenty-One and the lab's `ipsum` theme at 1440, 820 and 390 px: 0 failures |
+| CI wp-env, Elementor 3.28.4 and WordPress 6.6.2 / latest | see the Phase 4B section of ROADMAP.md for the run |
+
+Not tested: Elementor Pro, PRO Elements, Elementor experiments toggled away from their defaults, Elementor versions other than 3.28.4 and 4.4.3 (the previous major is covered by 3.28.4), Firefox and Safari, touch devices, screen readers.

@@ -126,6 +126,11 @@ class Plugin {
 	public static $instance;
 
 	/**
+	 * @var object
+	 */
+	public $kits_manager;
+
+	/**
 	 * @var Editor
 	 */
 	public $editor;

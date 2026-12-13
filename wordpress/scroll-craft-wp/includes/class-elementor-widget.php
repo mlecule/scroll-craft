@@ -636,13 +636,41 @@ final class Elementor_Widget extends Widget_Base {
 	}
 
 	/**
+	 * The active kit's global colours as id => colour (system and custom). Empty when the kit is unavailable.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function global_palette(): array {
+		$kits = \Elementor\Plugin::$instance->kits_manager;
+		if ( ! is_object( $kits ) || ! method_exists( $kits, 'get_current_settings' ) ) {
+			return array();
+		}
+		$palette = array();
+		foreach ( array( 'system_colors', 'custom_colors' ) as $group ) {
+			$rows = $kits->get_current_settings( $group );
+			if ( ! is_array( $rows ) ) {
+				continue;
+			}
+			foreach ( $rows as $row ) {
+				if ( is_array( $row ) && isset( $row['_id'], $row['color'] ) && is_string( $row['_id'] ) && is_string( $row['color'] ) ) {
+					$palette[ $row['_id'] ] = $row['color'];
+				}
+			}
+		}
+		return $palette;
+	}
+
+	/**
 	 * Render on the server.
 	 *
 	 * @return void
 	 */
 	protected function render() {
 		$settings = $this->get_settings_for_display();
-		$built    = Elementor_Scene::from_settings( $settings );
+		// Elementor does not resolve a chosen global colour for us (the reference stays in __globals__).
+		$settings['__globals__'] = $this->get_settings( '__globals__' );
+		$settings                = Elementor_Scene::resolve_global_colors( $settings, self::global_palette() );
+		$built                   = Elementor_Scene::from_settings( $settings );
 		$editor   = self::in_editor();
 		$notes    = $built['notes'];
 		$result   = Scene::validate( $built['scene'] );

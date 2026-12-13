@@ -1,6 +1,6 @@
-# PRO Elements 4.4.2: security evaluation (2026-12-13)
+# PRO Elements 4.4.2: security evaluation (2026-12-13, updated for Phase 4B)
 
-**Outcome: not installed, not activated.** Scroll Craft 0.2.0 has no dependency on Elementor Pro or PRO Elements, so nothing in this milestone is blocked. PRO Elements compatibility remains **untested**.
+**Outcome: not installed, not activated.** Scroll Craft (0.2.0 and 0.3.0) has no dependency on Elementor Pro or PRO Elements, so nothing in these milestones is blocked. PRO Elements compatibility remains **untested**.
 
 Scope: the isolated WordPress Plugin Lab only. Nothing was installed anywhere. All downloads were read-only, kept outside the repository and the lab, and extracted into their own new directories.
 
@@ -24,7 +24,13 @@ What the fork shows:
 - `modules/forms/fields/upload.php` in **v4.2.2 has no content-based validation**. It checks only the file extension, size and the (client-supplied) file name. v4.4.2 adds `is_uploaded_content_allowed()`: `wp_check_filetype_and_ext()`, a Phar/ZIP polyglot scan for image extensions, and a re-check in `process_field()` before the file is moved. The 4.2.2 changelog says only "Improved code security enforcement in Form widget".
 - `fix_file_indices()` flattens only one level of nested array input, and `validation()` indexes `$files[$id]` directly. I could not establish by reading whether the specific array-based bypass is closed in 4.4.2, and I did not run an exploit (that would require installing it).
 
-**Status: unresolved.** There is added hardening in 4.4.2, but I cannot confirm the reported flaw is fixed, and the fork's own v4.2.2 tree lacks the later content check. Under the rule "do not activate if a significant vulnerability is unresolved", this alone is sufficient.
+**Source inspection of the mechanism (second pass, 2026-12-13, Phase 4B).** The mechanism was read from Patchstack's write-up and then checked against the code (not the primary Wordfence text, which still could not be fetched, and no exploit was run):
+
+- Reported cause: in the Forms upload field, `validation()` executed `return` instead of `continue` when the first entry of the submitted array was empty on a **non-required** upload field. That skipped validation of every later entry, while `process_field()` only skipped the empty entry and moved the later one (for example a `.php` file) into the uploads folder.
+- **PRO Elements v4.4.2** (the same ZIP as above, SHA-256 `9e0b51e4…6097531`, matches GitHub's digest): `validation()` now uses `continue`; the extension check runs at validation (`is_file_type_valid`) and **again** in `process_field()` (`is_uploaded_content_allowed`: `wp_check_filetype_and_ext()`, Phar/ZIP polyglot scan). So the reported bypass is closed **by static reading** in 4.4.2, and a second, independent check now guards the move.
+- Still unknown: the Wordfence primary text, the exact 4.2.1 to 4.2.2 diff (the fork has no 4.2.1 tag), and the end-to-end AJAX flow, because nothing was run. The Forms module cannot be switched off (no `is_active` override; the `wp_ajax_nopriv_elementor_pro_forms_send_form` hooks are always registered), so the exposure is any site that creates a Form with an upload field.
+
+**Status: the specific flaw looks fixed in 4.4.2, but PRO Elements still must not be installed or activated without the owner's decision.** The reasons that remain are unchanged and independent of the CVE: anonymous maintainers with no second confirmation of provenance, an updater that installs from a GitHub archive with no checksum or signature check, retained Elementor-server references, and an unresolved legal status of the derivative. Scroll Craft 0.3.0, like 0.2.0, has no dependency on Elementor Pro or PRO Elements, nothing is blocked, and compatibility with them stays **untested**. Elementor Pro was not purchased.
 
 ## Update mechanism and outbound communication (static review)
 

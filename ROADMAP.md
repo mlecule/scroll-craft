@@ -260,16 +260,16 @@ Every claim below is tied to an executed run on commit `7ec6cab` or its parent. 
 - **Local sandbox limits** (not a plugin issue): the development sandbox cannot reach `downloads.wordpress.org`, `api.wordpress.org`, Packagist or Docker registries, so all real-WordPress, PHPCS, PHPStan and Plugin Check runs happen in GitHub Actions. To run them locally, a machine needs Docker, PHP 8.2+, Composer and Node 22.13+ (required by `@wordpress/env` 12.3.0), and network access to those hosts.
 - **Plugin Check version is pinned (2.2.0) but its rules follow current WordPress.org policy**; a future run can fail for a new rule without any code change.
 
-### Phase 4: Elementor and visual controls 🟡 (4A implemented on `development`; 4B onward not started)
+### Phase 4: Elementor and visual controls ✅ (4A and 4B implemented on `development`; not merged, not released)
 
 | # | Item |
 |---|---|
 | 4.1 | Elementor widget using core APIs only: content controls, per-section style and motion controls, editor re-init through `frontend/element_ready` hooks |
 | 4.2 | Compatibility matrix and tests: Elementor Free (current and previous), PRO Elements (current), Elementor Pro (current, licensed manual run). Includes the atomic-editor question in 2.5 |
 | 4.3 | Ancestor diagnostic surfaced in the Elementor editor and block editor, with the one-click fix instructions per page builder |
-| 4.4 | Visual timeline control: scrub a section's progress in the editor, adjust cue windows and spans by dragging, writes the scene schema |
-| 4.5 | Presets and import/export of scenes as JSON (validated by the schema) |
-| 4.6 | Optional bridge: export a WordPress scene as a standalone HTML Edition page |
+| 4.4 | Visual timeline control: scrub a section's progress in the editor, adjust cue windows and spans by dragging, writes the scene schema. ✅ 0.3.0 (block editor and Elementor) |
+| 4.5 | Presets and import/export of scenes as JSON (validated by the schema). ✅ 0.3.0 |
+| 4.6 | Optional bridge: export a WordPress scene as a standalone HTML Edition page. ✅ 0.3.0 |
 
 Acceptance criteria
 - Same scene renders equivalently from Gutenberg, Elementor Free, PRO Elements and shortcode.
@@ -298,7 +298,43 @@ Source: `wordpress/scroll-craft-wp/` (version 0.2.0). Not merged to `main`, not 
 
 **CI result on `46bef6c`** (read from the run logs): `CI` workflow green on all six jobs (Ubuntu Node 18/20/22/24, Windows Node 22, macOS Node 22) plus the new `zip-identical` job (every platform produced the same ZIP SHA-256). `WordPress edition` workflow green: PHPCS and PHPStan clean, real-WordPress suite 34 of 34 on WP 6.6.2 + PHP 8.2 and on WP latest + PHP 8.3 with Elementor Free 3.28.4, Plugin Check without findings beyond the two documented ignores. Getting there took four CI iterations, all in the new editor test, none in the plugin: the drop target was computed outside the viewport; Elementor's first-run announcement dialog covered the editor on a fresh user (the test now closes it, as a person would); `wp plugin is-active` was an unreliable exit-status check (replaced by reading the plugin list); and on WP 6.6.2 one run showed a `hasClass` JavaScript error in the editor whose origin was not established (no Scroll Craft file contains that call, and it did not occur locally on WP 7.2), so the test now compares editor errors against a plain page and reports Elementor's own errors separately instead of blaming or hiding them; the final run passed. If it recurs, check the stack recorded in the test output.
 
-**Not done (by design).** Visual timeline (4.4), presets and import/export (4.5), HTML bridge (4.6), inline canvas editing, Elementor Pro and PRO Elements runs, Firefox, Safari, real devices, screen readers, Elementor experiments (atomic editor features), Elementor versions other than 3.28.4 and 4.4.3.
+**Not done in 4A (since delivered in 4B unless listed).** Visual timeline (4.4), presets and import/export (4.5), HTML bridge (4.6), inline canvas editing (all 4B); still not done: Elementor Pro and PRO Elements runs, Firefox, Safari, real devices, screen readers, Elementor experiments (atomic editor features), Elementor versions other than 3.28.4 and 4.4.3.
+
+### Phase 4B: visual animation builder, presets, import/export (Scroll Craft 0.3.0, 2026-12-13)
+
+Source: `wordpress/scroll-craft-wp/` (version 0.3.0) and `packages/scene-schema/` (schema version 2). Not merged to `main`, not released, not deployed. Detail: `docs/SCENE-EXCHANGE.md`, `docs/DEVELOPER-GUIDE.md`, `docs/ELEMENTOR-COMPATIBILITY.md`, `docs/PRO-ELEMENTS-EVALUATION.md`, `docs/WORDPRESS-PLUGIN-LAB.md`.
+
+| # | Deliverable | Status |
+|---|---|---|
+| 4B.1 | **Scene schema v2**: layer `name`, `hidden`, per-device `spans`. Strict superset; v1 validates unchanged and normalises losslessly; v1 documents may not use the new keys; JS and PHP validators share 12 new fixtures | ✅ |
+| 4B.2 | **Visual timeline** (one framework-free component, `assets/timeline.js`, used by the block editor and the Elementor panel): drag bars and start/end handles (whole percents, minimum gap), playhead (range input, click-to-seek), per-layer rows with hide, reorder, duplicate, delete, rename; overlap lane plus a plain-words summary; device buttons; scroll length; reset timing. **Non-drag alternatives**: arrow keys (1 %, Shift 5 %, PageUp/Down, Home/End), number boxes, switch for "stays until the end", live region announcements, focus survives updates, forced-colours and reduced-motion styles, no horizontal overflow at 390 px | ✅ 12 browser tests |
+| 4B.3 | **Live preview** with the canonical engine only: Elementor playhead mounts the engine on that one widget and scrolls the preview frame; the block editor shows the cue-window preview (the engine has no seek API, so no second implementation was written). **Easing is not offered**: the engine has no per-layer easing and changing it would break the golden-hash guarantee | ✅ / limitation |
+| 4B.4 | **Editing experience**: type on the canvas (plain text, paste sanitised, one undo step), selection linked between canvas, list and timeline, contextual panels, empty states, names and descriptions in plain words, per-setting reset, device-specific scroll length and preview, Elementor global colours (resolved from the kit; the editor test caught that Elementor does not resolve them for widgets), every Elementor edit is an undoable `$e.run` command | ✅ |
+| 4B.5 | **Presets**: 11 original built-in presets (colour backgrounds plus a list of the media to add), thumbnails, apply / replace content / keep chosen media, user presets (save, rename, duplicate, delete; max 100; no attachment IDs), Library admin page | ✅ |
+| 4B.6 | **Import / export**: versioned envelope `scroll-craft-scene` v1, 100 kB / depth 12 limits, closed-world validation, no executable names (`shell.php.png`), no SVG, media listed never embedded and never by ID or URL, imports always create a new draft and never publish or overwrite, failed imports write nothing, no private data in exports, permissions plus nonces on REST and admin-post | ✅ |
+| 4B.7 | **HTML Edition bridge**: standalone HTML with the plugin's renderer, scoped stylesheet and engine inline; media as `media/<name>`; notes for everything not carried over (hidden layers, names, video over `file://`, missing media) in the UI and as a header comment | ✅ |
+| 4B.8 | **Consistency**: Gutenberg block, shortcode and Elementor share validation, renderer, presets, REST and saved scenes; scenes made in one are loadable in the others; v1 content unchanged | ✅ |
+| 4B.9 | **Security review of PRO Elements** from source: the reported upload bypass (`return` instead of `continue` in `validation()`) is closed by static reading in 4.4.2, with a second check at the move; provenance, updater and legal concerns unchanged. **Not installed, not activated, Elementor Pro not purchased** | ⚠️ owner decision still needed |
+| 4B.10 | **Error-comparison test hardened** (`tests/support/error-compare.mjs`, 7 tests): full message plus stack frames, an error that touches a Scroll Craft file is never excused, each baseline error excuses one occurrence, stack traces kept | ✅ |
+
+**Design decisions.** (1) One scene schema, one renderer, one engine: the timeline edits the scene, nothing animates by itself. (2) Schema v2 is additive and versioned so every 0.1.x and 0.2.0 page, saved scene and Elementor widget keeps working with no migration step. (3) UI controls in Elementor store nothing, so deactivating the plugin leaves ordinary settings behind. (4) Exports never carry media or IDs; the importer never fetches anything. (5) The timeline is one dependency-free file so both editors behave identically. (6) Honest limits over fake features: no easing, no rich text, no bundled media.
+
+**Test results (this workstation: Windows 11, Edge/Chromium, PHP 8.3.17, Node 24, shared WordPress Plugin Lab WP 7.2, Elementor 4.4.3).**
+
+| Suite | Result |
+|---|---|
+| PHP unit tests (`tests/php/run.php`) | 486 passed, 0 failed |
+| Scene schema parity, ZIP, renderer-in-browser, timeline component (12), HTML export in a browser (3), error comparison (7) | see the final report; all run in `npm test` and CI |
+| Real-WordPress library security suite (`tests/wp/seed/test-library-security.php`, synthetic users) | 62 of 62; **mutation-checked**: 7 deliberate breaks (permission callback, per-item capability x3, importer extension rule, MIME rule, draft status), 6 killed at first and the survivor (MIME) led to new cases that kill it |
+| Real Elementor editor 4.4.3: lifecycle | 26 of 26 |
+| Real Elementor editor 4.4.3: visual editing | 21 of 21 |
+| Real block editor (WP 7.2): timeline, keyboard, undo, hide/duplicate/delete, canvas typing, presets, reusable scene | 15 of 15 |
+| Front end across 5 themes x (1440, 820, 390) | 41 checks per theme, 0 failures |
+| PHPCS (WPCS 3.4.1) and PHPStan level 6 | clean (the CRLF end-of-line sniff is excluded locally because this Windows checkout uses autocrlf; CI runs on LF) |
+
+**Found and fixed on the way (each by a failing test).** The timeline re-rendered a row under a drag (handle detached mid-drag); a `.php` file name was accepted by the importer; an exported name without an extension would not re-import; Elementor drops registered script handles before printing the editor; UI control views never received `ready`; Elementor does not resolve global colours; Elementor merges quick successive edits into one history step (tests now wait it out, as a person would).
+
+**Not done / limitations.** Easing curves and rich text (by design, see 4B.3). Elementor Pro and PRO Elements untested. Firefox, Safari and WebKit not run (playwright-core ships no browsers; only Chromium/Edge is installed), no real touch devices, no screen readers: accessibility is verified by keyboard, focus, live-region and forced-colours tests in Chromium only. The Gutenberg preview does not run the engine. Video scrubbing was exercised with the H.264/MP4 and WebM fixtures in Chromium only. Elementor versions tested: 4.4.3 (lab) and 3.28.4 (CI). Plugin Check runs in CI only.
 
 ### Phase 5: Quality, optional AI and expansion ⬜
 

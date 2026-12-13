@@ -204,3 +204,19 @@ $want = $hid['spans'];
 $want['tablet'] = (float) $hid['span'];
 $want['mobile'] = (float) $want['mobile'];
 ok( $bk['ok'] && $bk['scene']['layers'] === $hid['layers'] && $bk['scene']['spans'] === $want, 'hidden, names and device lengths survive the widget round trip (an unset tablet length resolves to the desktop one)' );
+
+// Global colours: a chosen global is replaced by its current plain colour; anything else is left alone.
+$pal = array( 'primary' => '#6EC1E4', 'accent' => '#61CE70', 'faded' => '#112233AA', 'evil' => 'red' );
+$g   = Elementor_Scene::resolve_global_colors(
+	array( 'color_canvas' => '#000000', 'color_ink' => '#ffffff', 'color_accent' => '#123456', '__globals__' => array( 'color_canvas' => 'globals/colors?id=primary', 'color_accent' => 'globals/colors?id=accent' ) ),
+	$pal
+);
+ok( '#6ec1e4' === $g['color_canvas'] && '#61ce70' === $g['color_accent'] && '#ffffff' === $g['color_ink'], 'global colours resolve to the kit colour; other controls keep their value' );
+$g = Elementor_Scene::resolve_global_colors( array( 'color_canvas' => '#000000', '__globals__' => array( 'color_canvas' => 'globals/colors?id=faded', 'color_ink' => 'globals/colors?id=evil', 'color_accent' => 'globals/colors?id=missing' ) ), $pal );
+ok( '#000000' === $g['color_canvas'], 'a global with transparency is not used; the control value stays' );
+$g = Elementor_Scene::resolve_global_colors( array( 'color_ink' => '#abcdef', '__globals__' => array( 'color_ink' => 'globals/colors?id=evil', 'color_accent' => 'globals/colors?id=missing' ) ), $pal );
+ok( '#abcdef' === $g['color_ink'] && ! isset( $g['color_accent'] ), 'a non-hex or unknown global is ignored' );
+$g = Elementor_Scene::resolve_global_colors( array( 'color_canvas' => '#111111', '__globals__' => array( 'color_canvas' => 'globals/colors?id=primary"><script>', 'title' => 'globals/colors?id=primary' ) ), $pal );
+ok( '#111111' === $g['color_canvas'], 'a malformed reference is ignored (no injection path)' );
+$g = Elementor_Scene::resolve_global_colors( array( 'color_canvas' => '#111111' ), $pal );
+ok( '#111111' === $g['color_canvas'], 'no globals chosen: nothing changes' );

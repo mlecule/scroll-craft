@@ -11,14 +11,26 @@ import { record, unexplained } from "../support/error-compare.mjs";
 const BASE = process.env.SC_WP_BASE || "http://wordpress-plugin-lab.local";
 const POST = process.env.SC_WP_POST;
 const EXE = [process.env.SCROLLCRAFT_CHROME, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && fs.existsSync(p));
-if (!POST || !EXE || !process.env.SC_WP_COOKIES) { console.error("need SC_WP_POST, SC_WP_COOKIES and a Chromium-family browser"); process.exit(2); }
+if (!POST || !EXE) { console.error("need SC_WP_POST and a Chromium-family browser"); process.exit(2); }
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: !!pass, detail: String(detail).slice(0, 600) });
 const errors = [], baseline = [];
 const browser = await chromium.launch({ executablePath: EXE, headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1500, height: 1000 } });
 const host = new URL(BASE).hostname;
-await ctx.addCookies(JSON.parse(fs.readFileSync(process.env.SC_WP_COOKIES, "utf8")).map((x) => ({ name: x.name, value: x.value, domain: host, path: "/", httpOnly: true })));
+async function login() {
+  if (process.env.SC_WP_COOKIES) {
+    await ctx.addCookies(JSON.parse(fs.readFileSync(process.env.SC_WP_COOKIES, "utf8")).map((x) => ({ name: x.name, value: x.value, domain: host, path: "/", httpOnly: true })));
+    return;
+  }
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/wp-login.php`);
+  await p.fill("#user_login", process.env.SC_WP_USER || "admin");
+  await p.fill("#user_pass", process.env.SC_WP_PASS || "password");
+  await Promise.all([p.waitForNavigation(), p.click("#wp-submit")]);
+  await p.close();
+}
+await login();
 const watch = (p, list) => {
   p.on("pageerror", (e) => list.push(record("pageerror", e.message, e.stack)));
   p.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) { const l = m.location(); list.push(record("console", m.text(), `x\n${l.url || ""}:${l.lineNumber}:${l.columnNumber}`)); } });

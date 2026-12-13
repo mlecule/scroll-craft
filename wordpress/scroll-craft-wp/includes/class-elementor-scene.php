@@ -20,6 +20,33 @@ defined( 'ABSPATH' ) || exit;
 final class Elementor_Scene {
 
 	/**
+	 * Replace colour controls that point at an Elementor global colour by that colour's current value.
+	 *
+	 * Elementor stores a chosen global as a reference in `__globals__` (for example `globals/colors?id=primary`) and does NOT
+	 * resolve it in get_settings_for_display(). The scene needs a plain `#rrggbb`, so the reference is looked up in the palette
+	 * the caller reads from the active kit. A reference that is unknown, or whose colour is not a plain hex value (for example
+	 * one with transparency), leaves the control's own value untouched.
+	 *
+	 * @param array<string,mixed>  $settings Widget settings.
+	 * @param array<string,string> $palette  Global colour id => colour, from the active kit.
+	 * @return array<string,mixed>
+	 */
+	public static function resolve_global_colors( array $settings, array $palette ): array {
+		$globals = isset( $settings['__globals__'] ) && is_array( $settings['__globals__'] ) ? $settings['__globals__'] : array();
+		foreach ( array( 'color_canvas', 'color_ink', 'color_accent' ) as $key ) {
+			$ref = $globals[ $key ] ?? '';
+			if ( ! is_string( $ref ) || 1 !== preg_match( '#^globals/colors\?id=([A-Za-z0-9_-]{1,40})$#D', $ref, $m ) ) {
+				continue;
+			}
+			$hex = $palette[ $m[1] ] ?? '';
+			if ( 1 === preg_match( '/^#[0-9a-fA-F]{6}$/D', $hex ) ) {
+				$settings[ $key ] = strtolower( $hex );
+			}
+		}
+		return $settings;
+	}
+
+	/**
 	 * Convert settings.
 	 *
 	 * @param array<string,mixed> $s Widget settings (Elementor's get_settings_for_display()).

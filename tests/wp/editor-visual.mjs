@@ -10,14 +10,26 @@ const { chromium } = require("playwright-core");
 const BASE = process.env.SC_WP_BASE || "http://wordpress-plugin-lab.local";
 const POST = process.env.SC_WP_POST;
 const EXE = [process.env.SCROLLCRAFT_CHROME, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Google/Chrome/Application/chrome.exe", "/usr/bin/google-chrome", "/usr/bin/chromium"].find((p) => p && fs.existsSync(p));
-if (!POST || !EXE || !process.env.SC_WP_COOKIES) { console.error("need SC_WP_POST, SC_WP_COOKIES and a Chromium-family browser"); process.exit(2); }
+if (!POST || !EXE) { console.error("need SC_WP_POST and a Chromium-family browser"); process.exit(2); }
 const results = [];
 const check = (name, pass, detail = "") => results.push({ name, pass: !!pass, detail: String(detail).slice(0, 600) });
 const errors = [];
 const browser = await chromium.launch({ executablePath: EXE, headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1600, height: 950 } });
 const host = new URL(BASE).hostname;
-await ctx.addCookies(JSON.parse(fs.readFileSync(process.env.SC_WP_COOKIES, "utf8")).map((x) => ({ name: x.name, value: x.value, domain: host, path: "/", httpOnly: true })));
+async function login() {
+  if (process.env.SC_WP_COOKIES) {
+    await ctx.addCookies(JSON.parse(fs.readFileSync(process.env.SC_WP_COOKIES, "utf8")).map((x) => ({ name: x.name, value: x.value, domain: host, path: "/", httpOnly: true })));
+    return;
+  }
+  const p = await ctx.newPage();
+  await p.goto(`${BASE}/wp-login.php`);
+  await p.fill("#user_login", process.env.SC_WP_USER || "admin");
+  await p.fill("#user_pass", process.env.SC_WP_PASS || "password");
+  await Promise.all([p.waitForNavigation(), p.click("#wp-submit")]);
+  await p.close();
+}
+await login();
 const settle = (p, ms = 1200) => p.waitForTimeout(ms);
 // Elementor commits a history item a moment after a change (it merges quick successive edits into one step), so a person
 // cannot undo within that moment either. Wait it out, then undo or redo like the toolbar buttons do.
@@ -125,6 +137,18 @@ try {
   check("applying a preset keeps the section label", (await page.evaluate((i) => elementor.getContainer(i).settings.get("section_label"), id)) === "Mine");
   await history(page, "undo");
   check("one undo brings the earlier version back", (await layers(id)).map((l) => l.text).join("|") === textsBefore, (await layers(id)).map((l) => l.text).join("|"));
+
+  // ---- Elementor global colours: a global chosen for a colour control reaches the scene as its current plain colour
+  const gc = await page.evaluate(async (i) => {
+    const c = elementor.getContainer(i);
+    const all = await $e.data.get("globals/colors", {}, { refresh: true });
+    const primary = all && all.data && all.data.primary ? { color: all.data.primary.value } : null;
+    $e.run("document/elements/settings", { container: c, settings: { color_canvas: "", __globals__: { color_canvas: "globals/colors?id=primary" } } });
+    await new Promise((r) => setTimeout(r, 3000));
+    const root = document.querySelector("#elementor-preview-iframe").contentWindow.document.querySelector(".sc-root");
+    return { want: primary && primary.color, got: getComputedStyle(root).getPropertyValue("--sc-canvas").trim() };
+  }, id);
+  check("a global colour is resolved to its current plain colour in the scene", !!gc.want && gc.got.toLowerCase() === String(gc.want).toLowerCase(), JSON.stringify(gc));
 
   // ---- Leaving the panel never leaves a pinned preview behind
   await page.evaluate(() => $e.run("document/elements/deselect-all"));

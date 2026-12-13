@@ -487,6 +487,32 @@ test("Elementor widget in the real Elementor editor: panel, drag, edit, duplicat
   wp(["plugin", "deactivate", "elementor"], { allowFail: true });
 });
 
+test("Elementor visual editing in the real editor: timeline, undo/redo, presets, canvas text, real-engine preview and the way back", { skip: SKIP }, () => {
+  wp(["theme", "activate", "hello-elementor"]);
+  const ids2 = seedWidgetPages();
+  const r = runScript("editor-visual.mjs", { SC_WP_POST: String(ids2.defaults), SC_WP_USER: "admin", SC_WP_PASS: "password" });
+  let report = {};
+  try { report = JSON.parse(r.out); } catch (e) { /* reported below */ }
+  FINDINGS.elementor_visual = { elementor: versions.elementor, passed: report.passed, failed: report.failed };
+  const bad = (report.results || []).filter((x) => !x.pass).map((x) => `${x.name} :: ${x.detail}`);
+  assert.equal(r.status, 0, `visual editing failed on Elementor ${versions.elementor}:\n${bad.join("\n")}\n${r.err}${report.results ? "" : r.out}`);
+  assert.ok(report.passed >= 18, "the visual-editing checks must actually have run");
+  wp(["plugin", "deactivate", "elementor"], { allowFail: true });
+});
+
+test("Block editor: timeline, keyboard timing, presets, canvas text and reusable scenes", { skip: SKIP }, () => {
+  wp(["theme", "activate", "twentytwentyfour"]);
+  wp(["plugin", "deactivate", "elementor"], { allowFail: true });
+  const content = '<!-- wp:scroll-craft/section {"scene":{"version":2,"title":"T","span":3,"background":{"type":"color","color":"#101820"},"layers":[{"type":"heading","text":"First line"},{"type":"text","text":"Second line","from":0.4},{"type":"text","text":"Third line","from":0.6}]}} /-->';
+  const post = wp(["post", "create", "--post_type=page", "--post_status=draft", "--post_title=SC block editor test", "--post_content=" + content, "--porcelain", "--user=admin"]).out.trim();
+  const r = runScript("block-editor.mjs", { SC_WP_POST: post, SC_WP_BASELINE_POST: String(ids.plain), SC_WP_USER: "admin", SC_WP_PASS: "password" });
+  let report = {};
+  try { report = JSON.parse(r.out); } catch (e) { /* reported below */ }
+  const bad = (report.results || []).filter((x) => !x.pass).map((x) => `${x.name} :: ${x.detail}`);
+  assert.equal(r.status, 0, `block editor failed:\n${bad.join("\n")}\n${r.err}${report.results ? "" : r.out}`);
+  assert.ok(report.passed >= 14, "the block-editor checks must actually have run");
+});
+
 test("Existing Gutenberg block and shortcode still render alongside the widget code (no Elementor active)", { skip: SKIP }, async () => {
   wp(["theme", "activate", "twentytwentyfour"]);
   wp(["plugin", "deactivate", "elementor"], { allowFail: true });

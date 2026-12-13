@@ -47,6 +47,15 @@ Deleting the plugin removes only its own option. Your pages and saved scenes are
 
 == Changelog ==
 
+= 0.3.0 =
+* New: visual timeline in the block editor and in Elementor. Drag bars and ends, or use the keyboard and number boxes. Rename, hide, reorder, duplicate and delete pieces, see overlaps, preview Desktop / Tablet / Mobile.
+* New: type directly on the canvas (plain text); Elementor edits are undoable one step at a time; the Elementor playhead previews the real animation and always has a way back to editing.
+* New: 11 original presets plus your own (save, duplicate, rename, delete); reusable scenes shared by the block, the shortcode and Elementor.
+* New: import and export scenes as validated, versioned JSON (no private data; media are listed, never embedded); export a standalone HTML page that needs no WordPress. Scroll Craft > Library.
+* New: scene format version 2 (layer names, hidden layers, per-device scroll length). Version 1 scenes keep working unchanged.
+* Security: new REST routes need edit permission and a nonce; imports are size limited, strictly validated, never publish or overwrite, and refuse executable file names.
+* Elementor colour controls accept global colours.
+
 = 0.2.0 =
 * New: native Scroll Craft Section widget for Elementor Free: text pieces, timing, Media Library image/video backgrounds, colours, typography, per-device scroll length and alignment. Uses the same validated scene format, renderer and animation engine as the block.
 * New: editor diagnostics name the Elementor container, section or theme setting that stops a section from pinning.
