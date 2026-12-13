@@ -32,3 +32,5 @@ wordpress/.wp-env.json
 wordpress/node_modules/
 wordpress/vendor/
 wordpress/composer.lock
+!tests/fixtures/media/
+!tests/fixtures/media/*
