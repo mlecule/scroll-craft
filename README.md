@@ -13,6 +13,13 @@ Most AI website output fails in one of two directions. It is either well behaved
 [![Agent skill](https://img.shields.io/badge/agent-skill-3b82f6.svg)](plugins/nateherk-design/skills/scroll-craft/SKILL.md)
 [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757.svg)](https://code.claude.com/docs/en/plugins)
 
+> **Fork notice.** This is a maintained fork of
+> [nateherkai/scroll-craft](https://github.com/nateherkai/scroll-craft) by Nate Herk,
+> used under the MIT licence (see [LICENSE](LICENSE), unchanged). It adds security
+> hardening, tests and CI, and plans a WordPress edition. Every difference is listed in
+> [docs/CHANGES-FROM-UPSTREAM.md](docs/CHANGES-FROM-UPSTREAM.md); the plan is in
+> [ROADMAP.md](ROADMAP.md). AI asset generation is optional and off the critical path.
+
 ---
 
 ## New in 0.3.0: the approved ten-site standard
@@ -159,9 +166,9 @@ Run `doctor` before anything else. The three most common setup faults all surfac
 
 | | Why | Notes |
 | --- | --- | --- |
-| **Node 18+** | every script | |
+| **Node 18+** | every script | The verification harness (`shoot.mjs`) needs **Node 20+**, because the pinned Playwright requires it |
 | **A full ffmpeg build** | encoding clips so they *scrub* rather than play | Some toolchains put a stripped ffmpeg on PATH with ~50 filters and no `scale`. `doctor` finds a real build if one exists; `SCROLLCRAFT_FFMPEG` overrides. |
-| **`playwright-core` + Chrome** | the verification pass | `npm i playwright-core` **in the build folder** |
+| **`playwright-core` + Chrome** | the verification pass | pinned copy: `cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts` **in the build folder** |
 | **`KIE_AI_API_KEY`** | only if you want assets *generated* | Optional. Building from your own photos and footage needs no key and no spend, and it is a first-class route. See `.env.example`. |
 
 ## The workspace

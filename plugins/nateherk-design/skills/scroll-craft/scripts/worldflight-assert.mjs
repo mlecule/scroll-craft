@@ -7,12 +7,17 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { assertLocalTarget } from "./lib/safe-url.mjs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(path.join(process.cwd(), "package.json"))("playwright-core");
 
 const argv = process.argv.slice(2);
 const arg = (n, d) => { const i = argv.indexOf(n); return i > -1 && argv[i + 1] ? argv[i + 1] : d; };
 const URL = arg("--url", "http://localhost:4520");
+// Fork hardening: the browser runs the target page's JavaScript, so it may only
+// be pointed at this machine unless --allow-remote is given.
+try { assertLocalTarget(URL, { allowRemote: argv.includes("--allow-remote") }); }
+catch (e) { console.error("ERROR: " + e.message); process.exit(1); }
 
 const CHROME = [
   process.env.SCROLLCRAFT_CHROME,

@@ -18,10 +18,19 @@
  *   probe  print account credit and exit.
  *
  * Env: KIE_AI_API_KEY, read from the project-root .env if not already set.
+ *
+ * Fork additions (docs/CHANGES-FROM-UPSTREAM.md): generation is optional and can
+ * be hard-disabled (SCROLLCRAFT_DISABLE_GENERATION=1); the provider's content
+ * safety check is on by default (--no-nsfw-check / SCROLLCRAFT_NSFW_CHECK=0 to
+ * opt out); --dry-run prints the request without a key or network; downloads
+ * are host-allowlisted, size-capped and redirect-checked
+ * (SCROLLCRAFT_DOWNLOAD_HOSTS, SCROLLCRAFT_MAX_DOWNLOAD_MB).
  */
 
 import fs from "node:fs";
 import path from "node:path";
+import { validateRemoteUrl } from "./lib/safe-url.mjs";
+import { safeDownload } from "./lib/safe-download.mjs";
 
 const API = "https://api.kie.ai";
 const UPLOAD = "https://kieai.redpandaai.co/api/file-base64-upload";
@@ -54,8 +63,32 @@ function loadKey() {
   }
   throw new Error("KIE_AI_API_KEY not found in " + envPath);
 }
-const KEY = loadKey();
-const H = { "Content-Type": "application/json", Authorization: `Bearer ${KEY}` };
+// The key is read lazily, on the first authenticated call. The original read it
+// at import time, so even `--help` or a dry run failed without a key, which made
+// "generation is optional" untrue for anyone running the script by hand.
+let _headers;
+function authHeaders() {
+  if (!_headers) _headers = { "Content-Type": "application/json", Authorization: `Bearer ${loadKey()}` };
+  return _headers;
+}
+const API_TIMEOUT_MS = 60_000;
+
+// ------------------------------------------------------- fork safety rails ----
+// Generation is OPTIONAL and spends money. These rails are fork additions.
+//   SCROLLCRAFT_DISABLE_GENERATION=1   hard off: still/shot refuse to run
+//   SCROLLCRAFT_NSFW_CHECK=0 or --no-nsfw-check
+//                                      the provider's content-safety check is ON
+//                                      by default; turning it off is explicit
+//                                      and prints a warning
+//   --dry-run                          print the request that WOULD be sent,
+//                                      touch no network, need no key
+const truthy = (v) => /^(1|true|yes|on)$/i.test(String(v || ""));
+function generationDisabled() { return truthy(process.env.SCROLLCRAFT_DISABLE_GENERATION); }
+function nsfwCheck(argv) {
+  const off = argv.includes("--no-nsfw-check") || /^(0|false|no|off)$/i.test(String(process.env.SCROLLCRAFT_NSFW_CHECK || ""));
+  if (off) process.stderr.write("WARNING: provider content-safety check is OFF for this request.\n");
+  return !off;
+}
 
 // ------------------------------------------------------------- helpers ----
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -67,7 +100,7 @@ async function uploadLocal(file) {
   const mime = ext === "jpg" ? "image/jpeg" : `image/${ext}`;
   const dataUrl = `data:${mime};base64,${fs.readFileSync(abs).toString("base64")}`;
   const res = await fetch(UPLOAD, {
-    method: "POST", headers: H,
+    method: "POST", headers: authHeaders(), signal: AbortSignal.timeout(API_TIMEOUT_MS),
     body: JSON.stringify({ base64Data: dataUrl, uploadPath: "scrollcraft", fileName: path.basename(abs) }),
   });
   const j = await res.json();
@@ -76,12 +109,14 @@ async function uploadLocal(file) {
   return url;
 }
 
-// A local path becomes a hosted URL; an http(s) string passes straight through.
-const asUrl = (v) => (/^https?:\/\//i.test(v) ? Promise.resolve(v) : uploadLocal(v));
+// A local path becomes a hosted URL; an https URL passes through after
+// validation. Anything that looks like a URL but is not a safe https URL is
+// rejected rather than silently treated as a local path.
+const asUrl = (v) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? Promise.resolve(validateRemoteUrl(v).toString()) : uploadLocal(v));
 
 async function createTask(model, input) {
   const res = await fetch(`${API}/api/v1/jobs/createTask`, {
-    method: "POST", headers: H, body: JSON.stringify({ model, input }),
+    method: "POST", headers: authHeaders(), signal: AbortSignal.timeout(API_TIMEOUT_MS), body: JSON.stringify({ model, input }),
   });
   const j = await res.json();
   if (j.code !== 200 || !j?.data?.taskId) throw new Error(`createTask ${model}: ${JSON.stringify(j)}`);
@@ -93,7 +128,7 @@ async function waitTask(taskId, { label = "job", timeoutMs = 15 * 60 * 1000 } = 
   let delay = 4000;
   for (;;) {
     if (Date.now() - t0 > timeoutMs) throw new Error(`${label}: timed out after ${Math.round((Date.now() - t0) / 1000)}s`);
-    const res = await fetch(`${API}/api/v1/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`, { headers: H });
+    const res = await fetch(`${API}/api/v1/jobs/recordInfo?taskId=${encodeURIComponent(taskId)}`, { headers: authHeaders(), signal: AbortSignal.timeout(API_TIMEOUT_MS) });
     const j = await res.json();
     const d = j?.data || {};
     const state = d.state || d.status;
@@ -113,13 +148,8 @@ async function waitTask(taskId, { label = "job", timeoutMs = 15 * 60 * 1000 } = 
   }
 }
 
-async function download(url, out) {
-  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`download ${res.status} ${url}`);
-  fs.writeFileSync(path.resolve(out), Buffer.from(await res.arrayBuffer()));
-  return out;
-}
+// Validated, size-capped, redirect-checked download. See lib/safe-download.mjs.
+const download = (url, out) => safeDownload(url, out).then(() => out);
 
 function flag(argv, name, dflt = null) {
   const i = argv.indexOf(name);
@@ -133,14 +163,29 @@ function flags(argv, name) {
 
 // ---------------------------------------------------------------- main ----
 const [cmd, ...rest] = process.argv.slice(2);
+const DRY = rest.includes("--dry-run");
+
+function refuseGeneration() {
+  console.error(
+    "Asset generation is disabled (SCROLLCRAFT_DISABLE_GENERATION is set).\n" +
+    "Build from your own photos and footage instead; that route needs no key and no spend."
+  );
+  process.exit(2);
+}
+// A dry run never uploads: show what would happen to a local file, validate URLs.
+const dryRef = (v) =>
+  /^[a-z][a-z0-9+.-]*:\/\//i.test(v) ? validateRemoteUrl(v).toString() : `<local file ${path.basename(v)} would be uploaded>`;
+const printDry = (model, input) =>
+  console.log(JSON.stringify({ dryRun: true, model, input, note: "Nothing was sent. No key was read." }, null, 2));
 
 try {
   if (cmd === "probe") {
-    const r = await fetch(`${API}/api/v1/chat/credit`, { headers: H });
+    const r = await fetch(`${API}/api/v1/chat/credit`, { headers: authHeaders(), signal: AbortSignal.timeout(API_TIMEOUT_MS) });
     const j = await r.json();
     console.log("credit:", j.data);
 
   } else if (cmd === "still") {
+    if (generationDisabled()) refuseGeneration();
     const [prompt, out] = rest;
     if (!prompt || !out) throw new Error('usage: kie.mjs still "<prompt>" <out.png> [--ar 16:9] [--ref a.png]');
     const ar = flag(rest, "--ar", "16:9");
@@ -154,18 +199,20 @@ try {
       aspect_ratio: ar,
       quality: flag(rest, "--quality", "high"),
       output_format: "png",
-      nsfw_checker: false,
+      nsfw_checker: nsfwCheck(rest),
     };
     if (refs.length) {
       model = MODELS.stillEdit;
-      input.image_urls = await Promise.all(refs.map(asUrl));
+      input.image_urls = DRY ? refs.map(dryRef) : await Promise.all(refs.map(asUrl));
     }
+    if (DRY) { printDry(model, input); process.exit(0); }
     const id = await createTask(model, input);
     const urls = await waitTask(id, { label: path.basename(out) });
     await download(urls[0], out);
     console.log(out);
 
   } else if (cmd === "shot") {
+    if (generationDisabled()) refuseGeneration();
     const [prompt, head, out] = rest;
     if (!prompt || !head || !out) {
       throw new Error('usage: kie.mjs shot "<prompt>" <head.png> <out.mp4> [--tail b.png] [--dur 5]');
@@ -174,14 +221,15 @@ try {
     const tail = flag(rest, "--tail");
     const input = {
       prompt,
-      image_url: await asUrl(head),
+      image_url: DRY ? dryRef(head) : await asUrl(head),
       duration: String(dur),
       // Camera-move clips are graded on smoothness, so the negative prompt
       // targets exactly what breaks a scrub: judder, warping, cuts.
       negative_prompt: "blur, distortion, low quality, warping, morphing, jitter, flicker, text, watermark, cut, scene change",
       cfg_scale: 0.5,
     };
-    if (tail) input.tail_image_url = await asUrl(tail);
+    if (tail) input.tail_image_url = DRY ? dryRef(tail) : await asUrl(tail);
+    if (DRY) { printDry(MODELS.shot, input); process.exit(0); }
     const id = await createTask(MODELS.shot, input);
     const urls = await waitTask(id, { label: path.basename(out), timeoutMs: 20 * 60 * 1000 });
     await download(urls[0], out);
@@ -191,8 +239,8 @@ try {
     console.error(`scrollcraft asset generator
 
   node kie.mjs probe
-  node kie.mjs still "<prompt>" <out.png> [--ar 16:9] [--ref ref.png]
-  node kie.mjs shot  "<prompt>" <head.png> <out.mp4> [--tail tail.png] [--dur 5]
+  node kie.mjs still "<prompt>" <out.png> [--ar 16:9] [--ref ref.png] [--dry-run]
+  node kie.mjs shot  "<prompt>" <head.png> <out.mp4> [--tail tail.png] [--dur 5] [--dry-run]
 `);
     process.exit(1);
   }

@@ -10,7 +10,7 @@ happened to look at. So walk it mechanically.
 
 ```bash
 cd <build project>
-npm i playwright-core                       # once
+cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts   # once, pinned
 
 node <skill>/scripts/serve.mjs --root . --port 4500 &
 node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/shots

@@ -99,7 +99,7 @@ try {
   } catch { pwWhere = "not installed"; }
 }
 add("verify", "playwright-core", pw, pwWhere,
-  "Run `npm i playwright-core` inside the build folder. Only needed for the verification pass.");
+  "Inside the build folder run `cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts` (pinned). Only needed for the verification pass.");
 
 const chrome = [
   process.env.SCROLLCRAFT_CHROME,

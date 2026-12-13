@@ -18,16 +18,18 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+import { assertLocalTarget } from "./lib/safe-url.mjs";
 import { createRequire } from "node:module";
 
 // The skill lives outside the project it is building, so resolve playwright
 // from the BUILD project's node_modules (cwd), not from next to this file.
-// Run `npm i playwright-core` in the build project once.
+// Install the pinned copy in the build project once:
+// cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts
 let chromium;
 try {
   ({ chromium } = createRequire(path.join(process.cwd(), "package.json"))("playwright-core"));
 } catch {
-  console.error("playwright-core not found. Run this in the build project after:\n  npm i playwright-core");
+  console.error("playwright-core not found. Run this in the build project after:\n  cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts");
   process.exit(1);
 }
 
@@ -36,6 +38,10 @@ const arg = (n, d) => { const i = argv.indexOf(n); return i > -1 && argv[i + 1] 
 const has = (n) => argv.includes(n);
 
 const URL = arg("--url", "http://localhost:4500");
+// Fork hardening: the browser runs the target page's JavaScript, so it may only
+// be pointed at this machine unless --allow-remote is given.
+try { assertLocalTarget(URL, { allowRemote: argv.includes("--allow-remote") }); }
+catch (e) { console.error("ERROR: " + e.message); process.exit(1); }
 const OUT = path.resolve(arg("--out", "lab/shots"));
 const STEPS = parseInt(arg("--per-act", arg("--steps", "6")), 10);  // samples PER ACT
 const W = parseInt(arg("--width", "1440"), 10);

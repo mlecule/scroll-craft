@@ -13,7 +13,19 @@ description: >
   "interactive landing page", "make my brand a scroll experience", "this looks
   like a template", or requests for a distinctive website that feels like an
   experience rather than a document.
-allowed-tools: Bash, Read, Write, Edit, Glob, Grep, AskUserQuestion
+allowed-tools:
+  - Read
+  - Write
+  - Edit
+  - Glob
+  - Grep
+  - AskUserQuestion
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/doctor.mjs" *)
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/workspace.mjs" *)
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/serve.mjs" *)
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/shoot.mjs" *)
+  - Bash(node "${CLAUDE_SKILL_DIR}/scripts/worldflight-assert.mjs" *)
+  - Bash(bash "${CLAUDE_SKILL_DIR}/scripts/encode.sh" *)
 ---
 
 # scroll-craft
@@ -195,7 +207,8 @@ project root pointing at it and nothing moves.
 
 ### The rest
 
-1. `KIE_AI_API_KEY`, **only if you are generating assets.** A build from the
+1. `KIE_AI_API_KEY`, **only if you are generating assets, and only with the
+   user's approval.** A build from the
    user's own photos and footage needs no key and no spend, and that is a
    first-class route, not a fallback. Confirm balance with
    `node <skill>/scripts/kie.mjs probe`. A still costs cents and a 5s clip costs
@@ -308,7 +321,14 @@ Checks before you build:
 - The act count and total length do not land in the 6-to-7 acts at 13.6-13.8vh
   band that all four prior builds hit. That band is a fingerprint dimension now.
 
-## Step 3: Generate the assets
+## Step 3: Generate the assets (optional)
+
+**Generation is optional.** If the user supplied photos and footage, or said not to
+use AI generation, or `SCROLLCRAFT_DISABLE_GENERATION=1` is set, skip this step
+and build from their assets. Never run `kie.mjs` without the user's explicit
+approval to spend, and run it with `--dry-run` first to show the request.
+`kie.mjs` is deliberately not pre-approved in `allowed-tools`, so each call asks.
+The provider's content-safety check is on by default; do not turn it off.
 
 Full pipeline, prompt scaffolds and model notes: [references/assets.md](references/assets.md).
 
@@ -373,7 +393,7 @@ every position is a different frame, and the failures live between the two you
 happened to look at. Full procedure: [references/verify.md](references/verify.md).
 
 ```bash
-cd <build project> && npm i playwright-core     # once
+cd <build project> && cp <skill>/templates/build/package*.json . && npm ci --ignore-scripts     # once, pinned
 node <skill>/scripts/serve.mjs --root . --port 4500 &
 node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/shots
 node <skill>/scripts/shoot.mjs --url http://localhost:4500 --out lab/mobile --width 390 --height 844

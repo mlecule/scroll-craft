@@ -1,7 +1,9 @@
 # Secrets. Never commit a real one.
 .env
-.env.local
+.env.*
+!.env.example
 *.key
+*.pem
 
 # Build output. These get very large very fast: a single scroll-craft build with
 # ten video legs is 300MB+, and a working lab directory reached 12GB locally.
@@ -19,7 +21,7 @@ dist/
 
 # Node
 node_modules/
-package-lock.json
+# Lockfiles ARE committed (reproducible installs). See docs/CHANGES-FROM-UPSTREAM.md.
 npm-debug.log*
 
 # OS
