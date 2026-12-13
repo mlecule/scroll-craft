@@ -8,7 +8,7 @@ import { ROOT, PLUGIN, SKILL, SCRIPTS, read, frontmatter } from "./helpers.mjs";
 
 const walk = (dir, out = []) => {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (e.name === ".git" || e.name === "node_modules") continue;
+    if (e.name === ".git" || e.name === "node_modules" || (e.name === "vendor" && dir.replace(/\\/g, "/").endsWith("/wordpress"))) continue;
     const p = path.join(dir, e.name);
     e.isDirectory() ? walk(p, out) : out.push(p);
   }

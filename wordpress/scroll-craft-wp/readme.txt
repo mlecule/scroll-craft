@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.1
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,8 +19,9 @@ Scroll Craft adds one block, **Scroll Craft Section**. Type your headline and te
 * Respects the visitor's "reduce motion" setting.
 * Use several sections on one page; they are fully independent.
 * Reuse a section anywhere with a shortcode.
+* Elementor Free: a native **Scroll Craft Section** widget with beginner-friendly controls (no Elementor Pro needed).
 
-This is a development build (0.1.x). See the project repository for the roadmap.
+This is a development build (0.2.x). See the project repository for the roadmap.
 
 == Installation ==
 
@@ -29,6 +30,8 @@ This is a development build (0.1.x). See the project repository for the roadmap.
 3. Change the text in the right-hand sidebar. Publish.
 
 == Usage ==
+
+**Elementor.** Search the widget panel for "Scroll Craft" and drag **Scroll Craft Section** into a container. Add your text pieces, pick a background (colour, picture or video from the Media Library) and the scroll length. The editor shows the text laid out so editing stays easy; switch on "Play the animation in this editor" to preview the real thing.
 
 **Shortcode.** Scenes > Add new scene creates a reusable section. Insert it anywhere with `[scroll_craft id="123"]` (the Scenes list shows each shortcode). Only published scenes show to visitors.
 
@@ -43,6 +46,11 @@ The plugin makes no outbound requests and stores no visitor data.
 Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 == Changelog ==
+
+= 0.2.0 =
+* New: native Scroll Craft Section widget for Elementor Free: text pieces, timing, Media Library image/video backgrounds, colours, typography, per-device scroll length and alignment. Uses the same validated scene format, renderer and animation engine as the block.
+* New: editor diagnostics name the Elementor container, section or theme setting that stops a section from pinning.
+* Tooling: the installable ZIP is byte-identical on Windows, Linux and macOS (verified in CI).
 
 = 0.1.1 =
 * Fix: the animation did not pin under Hello Elementor (and any theme giving .alignfull overflow-x:hidden). Scoped CSS fix; no theme or Elementor setting is overridden.

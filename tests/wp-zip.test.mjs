@@ -13,6 +13,34 @@ import { readZip } from "../tools/zip-lib.mjs";
 const skip = false;
 const sha = (f) => crypto.createHash("sha256").update(fs.readFileSync(f)).digest("hex");
 
+test("WordPress ZIP: identical bytes from an LF checkout and a CRLF checkout (Windows autocrlf), and --store is deterministic", () => {
+  const src = path.join(ROOT, "wordpress", "scroll-craft-wp");
+  const crlf = tmp("zip-crlf-");
+  const copy = (from, to) => {
+    for (const e of fs.readdirSync(from, { withFileTypes: true })) {
+      const f = path.join(from, e.name), t = path.join(to, e.name);
+      if (e.isDirectory()) { fs.mkdirSync(t, { recursive: true }); copy(f, t); continue; }
+      const buf = fs.readFileSync(f);
+      // What git does on a Windows checkout with core.autocrlf=true: text files get CRLF.
+      fs.writeFileSync(t, /\.(php|js|css|json|txt|md)$/i.test(e.name) ? Buffer.from(buf.toString("utf8").replace(/\r?\n/g, "\r\n")) : buf);
+    }
+  };
+  copy(src, crlf);
+  const run = (args) => { const r = spawnSync("node", [path.join(ROOT, "tools", "build-wp-zip.mjs"), ...args], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); };
+  const outA = tmp("zip-a-"), outB = tmp("zip-b-"), outC = tmp("zip-c-"), outD = tmp("zip-d-");
+  run(["--src", src, "--out", outA]);
+  run(["--src", crlf, "--out", outB]);
+  const name = fs.readdirSync(outA)[0];
+  assert.equal(sha(path.join(outB, name)), sha(path.join(outA, name)), "a CRLF checkout must produce the same archive");
+  run(["--src", src, "--out", outC, "--store"]);
+  run(["--src", crlf, "--out", outD, "--store"]);
+  assert.equal(sha(path.join(outD, name)), sha(path.join(outC, name)), "--store must be deterministic too");
+  assert.ok(fs.statSync(path.join(outC, name)).size > fs.statSync(path.join(outA, name)).size, "--store is uncompressed");
+  const stored = readZip(fs.readFileSync(path.join(outC, name)));
+  const packed = readZip(fs.readFileSync(path.join(outA, name)));
+  assert.deepEqual(stored.map((e) => [e.name, e.data.toString("hex")]), packed.map((e) => [e.name, e.data.toString("hex")]), "same files and bytes either way");
+});
+
 test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", { skip }, () => {
   const build = () => { const r = spawnSync("node", [path.join(ROOT, "tools", "build-wp-zip.mjs")], { encoding: "utf8" }); assert.equal(r.status, 0, r.stderr); };
   build();

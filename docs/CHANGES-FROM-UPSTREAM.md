@@ -101,6 +101,9 @@ Gutenberg dynamic block `scroll-craft/section`, `[scroll_craft id]` shortcode ba
 ### WordPress plugin 0.1.1 (Phase 3 closeout)
 Fixes pinning under Hello Elementor and sideways overflow in Elementor containers (scoped CSS, see ROADMAP), editor usability fixes (empty-layer warning, layer names, field hints, settings pointer). New pure-Node ZIP builder and reader (`tools/zip-lib.mjs`), Windows fix for the WordPress test runner, Hello Elementor regression tests, CI hang diagnostics.
 
+### WordPress plugin 0.2.0 (Phase 4A: native Elementor widget)
+New **Scroll Craft Section** widget for Elementor Free (`includes/class-elementor*.php`, `assets/elementor.js`): beginner-friendly controls, Media Library image and video backgrounds, per-device scroll length and alignment, typography, editor diagnostics, static-by-default editor preview with an opt-in live animation. Same scene schema, validator, renderer and engine as the block. `frontend.js` now exposes a small API and per-device scroll length. The ZIP builder gained `--store`, `--src`, `--out`; CI now proves the ZIP is byte-identical on every platform (`docs/PACKAGING.md`). PRO Elements evaluated and not installed (`docs/PRO-ELEMENTS-EVALUATION.md`). Details: `docs/ELEMENTOR-COMPATIBILITY.md`.
+
 ### New tests, tools and workflows
 - Tests: `wp-renderer.test.mjs`, `php.test.mjs`, `wp-zip.test.mjs`, `browser-required.test.mjs`, `scene-schema.test.mjs`, `tests/wp/wp.test.mjs` (26 tests against real WordPress, run only in CI), PHP runner `tests/php/`, media fixtures `tests/fixtures/media/` (synthetic, generated with ffmpeg).
 - Tools: `tools/build-wp-zip.mjs` (`npm run wp:zip`), `tools/wp-env-config.mjs`.

@@ -34,7 +34,7 @@ final class Assets {
 	 *
 	 * @param string $relative Path relative to the plugin directory.
 	 */
-	private static function version( string $relative ): string {
+	public static function version( string $relative ): string {
 		$file = SCROLL_CRAFT_WP_DIR . $relative;
 		$hash = is_readable( $file ) ? hash_file( 'crc32b', $file ) : false;
 		return SCROLL_CRAFT_WP_VERSION . ( $hash ? '-' . $hash : '' );

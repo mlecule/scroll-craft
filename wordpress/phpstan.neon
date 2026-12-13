@@ -13,3 +13,4 @@ parameters:
 		- scroll-craft-wp/scroll-craft-wp.php
 	bootstrapFiles:
 		- tests/phpstan-bootstrap.php
+		- tests/phpstan-elementor-stubs.php

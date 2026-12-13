@@ -58,3 +58,35 @@ jobs:
           SCROLLCRAFT_REQUIRE_BROWSER: ${{ matrix.node >= 20 && '1' || '' }}
           # PHP 8.3 and zip are preinstalled on Ubuntu runners; the PHP renderer tests and ZIP test must run there.
           SCROLLCRAFT_REQUIRE_PHP: ${{ startsWith(matrix.os, 'ubuntu') && '1' || '' }}
+      - name: Build the plugin ZIP and record its checksum
+        shell: bash
+        run: |
+          node tools/build-wp-zip.mjs
+          node -e "const c=require('crypto'),f=require('fs');const z=f.readdirSync('dist').find(n=>/^scroll-craft-wp-.*\.zip\$/.test(n));f.writeFileSync('zip-sha.txt',c.createHash('sha256').update(f.readFileSync('dist/'+z)).digest('hex')+'\n')"
+          echo "ZIP sha256 on ${{ matrix.os }} / node ${{ matrix.node }}: $(cat zip-sha.txt)"
+      - name: Keep the checksum for the cross-platform comparison
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zip-sha-${{ matrix.os }}-node${{ matrix.node }}
+          path: zip-sha.txt
+
+  # The installable ZIP must be byte-identical wherever it is built (Windows, Linux, macOS, every Node/zlib
+  # in the matrix). If a compression library ever changes the bytes, this fails; the documented fallback is
+  # `node tools/build-wp-zip.mjs --store` (see docs/PACKAGING.md).
+  zip-identical:
+    name: ZIP is byte-identical on every platform
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: zip-sha-*
+          path: shas
+      - name: Compare
+        run: |
+          ls -R shas
+          n=$(cat shas/*/zip-sha.txt | sort -u | wc -l)
+          cat shas/*/zip-sha.txt | sort | uniq -c
+          test "$(ls shas | wc -l)" -ge 6 || { echo "expected a checksum from every matrix job"; exit 1; }
+          test "$n" -eq 1 || { echo "ZIP bytes differ between platforms"; exit 1; }

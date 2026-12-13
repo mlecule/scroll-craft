@@ -260,7 +260,7 @@ Every claim below is tied to an executed run on commit `7ec6cab` or its parent. 
 - **Local sandbox limits** (not a plugin issue): the development sandbox cannot reach `downloads.wordpress.org`, `api.wordpress.org`, Packagist or Docker registries, so all real-WordPress, PHPCS, PHPStan and Plugin Check runs happen in GitHub Actions. To run them locally, a machine needs Docker, PHP 8.2+, Composer and Node 22.13+ (required by `@wordpress/env` 12.3.0), and network access to those hosts.
 - **Plugin Check version is pinned (2.2.0) but its rules follow current WordPress.org policy**; a future run can fail for a new rule without any code change.
 
-### Phase 4: Elementor and visual controls ⬜
+### Phase 4: Elementor and visual controls 🟡 (4A implemented on `development`; 4B onward not started)
 
 | # | Item |
 |---|---|
@@ -276,6 +276,27 @@ Acceptance criteria
 - Widget works with Elementor's CSS print method set to both external file and internal embedding.
 - No code path calls a Pro-only API (static check plus running on Free).
 - Editing in the Elementor editor never leaves a pinned section stuck or double-mounted.
+
+### Phase 4A: native Elementor widget (Scroll Craft 0.2.0, 2026-12-13)
+
+Source: `wordpress/scroll-craft-wp/` (version 0.2.0). Not merged to `main`, not released, not deployed. Detail: `docs/ELEMENTOR-COMPATIBILITY.md`, `docs/PRO-ELEMENTS-EVALUATION.md`, `docs/PACKAGING.md`, `docs/WORDPRESS-PLUGIN-LAB.md`.
+
+| # | Item | Status |
+|---|---|---|
+| 4A.1 | Widget **Scroll Craft Section** on Elementor Free's public API only (`Widget_Base`, repeater, responsive controls, MEDIA control), own panel category "Scroll Craft", no Pro dependency (asserted by a test with Pro absent) | ✅ |
+| 4A.2 | One pipeline: widget settings → `Elementor_Scene::from_settings()` (pure, unit-tested, 65 new assertions) → `Scene::validate()` → the same PHP renderer and engine as the block and shortcode | ✅ |
+| 4A.3 | Beginner controls: layers (headline, paragraph, button) with plain effect names and "appears at / gone at" percentages, Media Library image or video background with optional poster, overlay, colours, text position, per-device alignment, width and scroll length, typography. No raw `data-sc-*`, JSON, code or AI terms anywhere in the panel | ✅ |
+| 4A.4 | Editor lifecycle: static preview by default with an opt-in "Play the animation in this editor"; one engine instance per live section across re-renders, duplicate, delete and refresh (`pruneDetached`, `data-sc-manual`); the sticky stage never blocks panel or navigation | ✅ real editor, Elementor 4.4.3 (lab) and 3.28.4 (CI), 25 checks each |
+| 4A.5 | Actionable diagnostics for a clipping container, legacy section or theme/custom CSS, shown to editors only and dismissible; front end stays silent | ✅ |
+| 4A.6 | Per-device scroll length (`data-sc-span-*`, resize-driven remount); conditional assets; several independent widgets per page | ✅ |
+| 4A.7 | PRO Elements evaluated, **not installed** (unresolved provenance and an unconfirmed fix for a reported upload flaw; see the evaluation and SC-07) | ⚠️ owner decision needed |
+| 4A.8 | Reproducible ZIP across Windows and Linux (zlib 1.3.0 to 1.4): identical SHA-256 measured on Windows Node 24 and Linux Node 18, 20, 22, 24; `--store` fallback; CI job `zip-identical` fails on any mismatch | ✅ |
+
+**Design decisions.** (1) The widget builds a validated scene and reuses the renderer, so there is one validation choke point (as for the block). (2) The editor preview is static by default because a 300 vh pinned stage makes editing hard; the real animation is one switch away and visitors always get it. (3) Engine instances are tracked per root and destroyed when the root leaves the DOM, which is what makes Elementor's re-render model safe. (4) Backgrounds come only from Media Library attachments (a bare URL is refused with a note), matching the block. (5) Text is edited in the panel, not inline on the canvas (deferred). (6) Elementor's `elementor/loaded` fires before this plugin's file loads in alphabetical order, so `Elementor::init()` handles both orders.
+
+**Regression check on the Hello Elementor fix.** With the `.scroll-craft.alignfull{overflow-x:clip;overflow-y:visible}` rule removed (the 0.1.0 state), the wp-env test "Hello Elementor: block-editor sections pin" fails ("the section must not be a scroll container"); with it, it passes. The engine-leak test was mutation-checked too: with `pruneDetached` disabled the lifecycle run fails "six re-renders leave no stacked or orphaned engine instances" (6 instances, 5 detached), "after duplicating..." and "deleting removes ...".
+
+**Not done (by design).** Visual timeline (4.4), presets and import/export (4.5), HTML bridge (4.6), inline canvas editing, Elementor Pro and PRO Elements runs, Firefox, Safari, real devices, screen readers, Elementor experiments (atomic editor features), Elementor versions other than 3.28.4 and 4.4.3.
 
 ### Phase 5: Quality, optional AI and expansion ⬜
 

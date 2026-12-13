@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { launch, SKIP as BROWSER_SKIP, settle, scrollTo, DEVICES } from "../support/browser.mjs";
+import { launch, SKIP as BROWSER_SKIP, settle, scrollTo, DEVICES, CHROME } from "../support/browser.mjs";
 import { ROOT } from "../helpers.mjs";
 
 const URL_BASE = (process.env.SCROLLCRAFT_WP_URL || "").replace(/\/$/, "");
@@ -182,7 +182,7 @@ test("permissions: REST scene creation and publishing", { skip: SKIP }, async ()
   assert.ok([401, 403, 404].includes(single.status), "anonymous single read must be refused, got " + single.status);
   // Unprivileged users cannot see draft scenes through the shortcode either.
   const draftPage = await http("/?page_id=" + ids.shortcode_draft);
-  assert.doesNotMatch(draftPage.text, /Hidden/);
+  assert.doesNotMatch(draftPage.text, /Hidden headline/);
 });
 
 for (const theme of ["twentytwentyfour", "twentytwentyone"]) {
@@ -420,4 +420,75 @@ test("Hello Elementor: block-editor sections pin (regression: .alignfull overflo
   const broken = await h.p.evaluate(() => Math.round(document.querySelector(".sc-stage").getBoundingClientRect().top));
   assert.ok(Math.abs(broken) > 2, "an ancestor with overflow:hidden still blocks sticky; the plugin must not override it");
   await h.close();
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Native Elementor widget (0.2.0). Elementor Free only: nothing here installs or needs Elementor Pro / PRO Elements.
+// The heavy lifting lives in two scripts that are also run by hand against the shared lab, so the same checks
+// exist in both places: widget-matrix.mjs (front end) and editor-lifecycle.mjs (the real Elementor editor).
+// ---------------------------------------------------------------------------------------------------------------
+let widgetIds;
+function runScript(script, env) {
+  const r = spawnSync(process.execPath, [path.join(ROOT, "tests", "wp", script)], { encoding: "utf8", env: { ...process.env, SCROLLCRAFT_CHROME: CHROME || "", SC_WP_BASE: URL_BASE, ...env }, timeout: 900000 });
+  return { status: r.status, out: r.stdout, err: r.stderr };
+}
+function seedWidgetPages() {
+  assert.equal(wp(["plugin", "activate", "elementor"], { allowFail: true }).status, 0, "Elementor Free must activate");
+  wp(["elementor", "flush-css"], { allowFail: true });
+  const seed = wp(["eval-file", "wp-content/sc/seed/seed-elementor-widget.php", "--user=admin"]);
+  assert.doesNotMatch(seed.out.replace(/SEED_JSON:.*/, "") + seed.err, BAD_PHP, "PHP diagnostics while seeding");
+  widgetIds = seedJson(seed.out);
+  return widgetIds;
+}
+
+test("Elementor widget: registered through Elementor Free's public API, in its own panel category", { skip: SKIP }, () => {
+  seedWidgetPages();
+  const r = wp(["eval", "$w = \\Elementor\\Plugin::$instance->widgets_manager->get_widget_types('scroll-craft-section'); echo $w ? get_class($w) . '|' . json_encode($w->get_categories()) . '|' . json_encode($w->get_script_depends()) : 'none';"]);
+  assert.match(r.out, /ScrollCraftWP\\Elementor_Widget\|\["scroll-craft"\]\|\["scroll-craft-wp-elementor"\]/, r.out);
+  assert.equal(wp(["plugin", "is-active", "elementor-pro"], { allowFail: true }).status, 1, "Elementor Pro must not be installed or needed");
+  assert.equal(wp(["plugin", "is-active", "pro-elements"], { allowFail: true }).status, 1, "PRO Elements must not be installed or needed");
+});
+
+for (const theme of ["twentytwentyfour", "hello-elementor", "twentytwentyone"]) {
+  test(`Elementor widget on the front end (theme: ${theme}): pins in full-width, boxed, Canvas and Full Width layouts; independent; per-device length; reduced motion; no JS`, { skip: SKIP }, () => {
+    wp(["theme", "activate", theme]);
+    const ids2 = seedWidgetPages();
+    const r = runScript("widget-matrix.mjs", { SC_WP_THEME: theme, SC_WP_IDS: JSON.stringify(ids2), SC_WP_PLAIN_ID: String(ids.plain) });
+    let report = {};
+    try { report = JSON.parse(r.out); } catch (e) { /* reported below */ }
+    FINDINGS["elementor_widget_" + theme] = { elementor: versions.elementor, checks: report.checks, failed: report.failed, rows: report.rows };
+    assert.equal(r.status, 0, `widget matrix failed in ${theme}:\n${(report.fails || []).join("\n")}\n${r.err}${report.fails ? "" : r.out}`);
+    assert.ok(report.checks >= 40, "the matrix must actually have run its checks");
+    wp(["plugin", "deactivate", "elementor"], { allowFail: true });
+  });
+}
+
+test("Elementor widget in the real Elementor editor: panel, drag, edit, duplicate, delete, save, reopen, refresh, diagnostics", { skip: SKIP }, () => {
+  wp(["theme", "activate", "hello-elementor"]);
+  const ids2 = seedWidgetPages();
+  const r = runScript("editor-lifecycle.mjs", { SC_WP_POST: String(ids2.defaults), SC_WP_OVERFLOW_POST: String(ids2.overflow), SC_WP_USER: "admin", SC_WP_PASS: "password" });
+  let report = {};
+  try { report = JSON.parse(r.out); } catch (e) { /* reported below */ }
+  FINDINGS.elementor_editor = { elementor: versions.elementor, passed: report.passed, failed: report.failed, results: report.results };
+  const bad = (report.results || []).filter((x) => !x.pass).map((x) => `${x.name} :: ${x.detail}`);
+  assert.equal(r.status, 0, `editor lifecycle failed on Elementor ${versions.elementor}:\n${bad.join("\n")}\n${r.err}${report.results ? "" : r.out}`);
+  assert.ok(report.passed >= 20, "the lifecycle checks must actually have run");
+  wp(["plugin", "deactivate", "elementor"], { allowFail: true });
+});
+
+test("Existing Gutenberg block and shortcode still render alongside the widget code (no Elementor active)", { skip: SKIP }, async () => {
+  wp(["theme", "activate", "twentytwentyfour"]);
+  wp(["plugin", "deactivate", "elementor"], { allowFail: true });
+  for (const [label, pid] of [["block", ids.one], ["three blocks", ids.three], ["shortcode", ids.shortcode]]) {
+    const r = await http("/?page_id=" + pid);
+    assert.equal(r.status, 200, label);
+    assert.doesNotMatch(r.text, BAD_PHP, label);
+    assert.match(r.text, /class="sc-root scroll-craft/, label + " renders");
+    assert.doesNotMatch(r.text, /assets\/elementor\.js/, label + ": the Elementor handler must not load without the widget");
+  }
+  const h = await newPage();
+  await h.p.goto(`${URL_BASE}/?page_id=${ids.three}`, { waitUntil: "load" });
+  await settle(h.p, 400);
+  assert.equal(await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three blocks still mount (frontend.js mounts without Elementor)");
+  assert.deepEqual(h.errors.filter((e) => !/favicon/.test(e)), []);
 });

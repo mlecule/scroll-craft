@@ -19,15 +19,16 @@ const DOS_TIME = 0;
 const DOS_DATE = ((2026 - 1980) << 9) | (1 << 5) | 1;
 
 /** entries: [{ name: "dir/file.php", data: Buffer }]. Returns a Buffer. */
-export function writeZip(entries) {
+export function writeZip(entries, { store = false } = {}) {
   const sorted = [...entries].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   const locals = [], central = [];
   let offset = 0;
   for (const e of sorted) {
     const name = Buffer.from(e.name, "utf8");
     const data = Buffer.from(e.data);
-    const comp = zlib.deflateRawSync(data, { level: 9 });
-    const useDeflate = comp.length < data.length;
+    // store: no compression at all, so the bytes cannot depend on the zlib build. Larger archive; same contents.
+    const comp = store ? data : zlib.deflateRawSync(data, { level: 9 });
+    const useDeflate = !store && comp.length < data.length;
     const body = useDeflate ? comp : data;
     const method = useDeflate ? 8 : 0;
     const crc = crc32(data);

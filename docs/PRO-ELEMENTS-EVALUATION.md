@@ -1,0 +1,46 @@
+# PRO Elements 4.4.2: security evaluation (2026-12-13)
+
+**Outcome: not installed, not activated.** Scroll Craft 0.2.0 has no dependency on Elementor Pro or PRO Elements, so nothing in this milestone is blocked. PRO Elements compatibility remains **untested**.
+
+Scope: the isolated WordPress Plugin Lab only. Nothing was installed anywhere. All downloads were read-only, kept outside the repository and the lab, and extracted into their own new directories.
+
+## What was verified
+
+| Check | Result |
+|---|---|
+| Source | `github.com/proelements/proelements` (default branch `master`, created 2020-07-15, 1,828 stars). Contributors: `proelements` (15 commits) and `webdados` (1). Maintainers are anonymous; no second independent confirmation that this repository is the "official" one was found. |
+| Release asset | `v4.4.2`, published 2026-11-27 by `github-actions[bot]`, asset `pro-elements.zip`, 3,620,627 bytes. |
+| Digest | GitHub's published digest `sha256:9e0b51e48c0aaf3179c54b1a84ff8cbd50404b77a6aedcba0b2db5cb86097531`. The downloaded file hashes to exactly that. This proves the file is what GitHub serves, nothing more: there is no separate signature or checksum file from the maintainers. |
+| Package vs tag | The ZIP (1,840 entries) was compared with the GitHub archive of tag `v4.4.2`: `diff -r` found **zero differences**. Caveat: the tag itself contains the built plugin (minified assets, vendored code), so this shows package = tag, not tag = reviewable source. There is no build pipeline to audit. |
+| License | `license.txt` says it is a GPLv3 derivative of Elementor Pro by Elementor Ltd., with "Modifications Copyright PRO Elements team". GitHub's license detector reports `NOASSERTION`. Whether the derivative is permitted is a legal question not answered here. |
+
+## The reported Elementor Pro vulnerability
+
+CVE-2026-32475: unauthenticated arbitrary file upload through the Forms upload field ("upload field array validation bypass"), CVSS reported as 9.8 by most sources, affecting Elementor Pro up to 4.2.1, fixed in Elementor Pro 4.2.2 on 2026-08-19, exploited in the wild from that same day. Sources: Wordfence, Patchstack, BleepingComputer, SecurityWeek, Rapid7 (found through search; the Wordfence advisory page itself returned an empty response to the fetch tool, so the technical mechanism below is **not** taken from the primary advisory).
+
+What the fork shows:
+
+- The fork has **no `v4.2.1` tag**. Its tags start at `v3.33.1` and include `v4.2.2`, `v4.2.3`, `v4.3.x`, `v4.4.x`.
+- `modules/forms/fields/upload.php` in **v4.2.2 has no content-based validation**. It checks only the file extension, size and the (client-supplied) file name. v4.4.2 adds `is_uploaded_content_allowed()`: `wp_check_filetype_and_ext()`, a Phar/ZIP polyglot scan for image extensions, and a re-check in `process_field()` before the file is moved. The 4.2.2 changelog says only "Improved code security enforcement in Form widget".
+- `fix_file_indices()` flattens only one level of nested array input, and `validation()` indexes `$files[$id]` directly. I could not establish by reading whether the specific array-based bypass is closed in 4.4.2, and I did not run an exploit (that would require installing it).
+
+**Status: unresolved.** There is added hardening in 4.4.2, but I cannot confirm the reported flaw is fixed, and the fork's own v4.2.2 tree lacks the later content check. Under the rule "do not activate if a significant vulnerability is unresolved", this alone is sufficient.
+
+## Update mechanism and outbound communication (static review)
+
+- `updater/updater.php` is a generic GitHub updater. It reads the version from `raw.githubusercontent.com/proelements/proelements/master/pro-elements.php` and metadata from `api.github.com/repos/proelements/proelements` (every 6 hours, only in admin or cron), and installs from `https://github.com/proelements/proelements/archive/v{version}.zip` (the tag's source archive, not the release asset). **There is no checksum or signature verification.** Whoever controls that GitHub account or branch controls what every installed site runs next. That is the central supply-chain risk.
+- Retained Elementor Pro licence code (`license/api.php`, `license/admin.php`) still references Elementor's own servers (`my.elementor.com/api/...`, including the template-library endpoint). Whether these calls are made, and what they send, was not observed at run time.
+- Feature code contacts third parties only when a feature is used (Stripe, PayPal, Mailchimp, reCAPTCHA, Slack/Discord/webhook actions, Typekit, Facebook SDK).
+- Grep for obvious backdoor patterns outside `vendor/`: no `system/exec/shell_exec/passthru/proc_open`, no `gzinflate`/`str_rot13`, no `create_function`, no user-creation or `wp_set_password` calls. `eval(` matched only `doubleval(`; `base64_decode` appears once, in the screenshots module. This is a signal, not an audit. There is no reference copy of Elementor Pro to diff against.
+
+## Not done, and why
+
+- Verified snapshot and "disable automatic updates for PRO Elements": only needed immediately before installation, so not performed for PRO Elements. (A verified snapshot of the lab was taken for the 0.2.0 work: see `WORDPRESS-PLUGIN-LAB.md`.)
+- Runtime network capture: requires installing it.
+- Independent confirmation of the maintainers or of the CVE mechanism: not possible from here.
+
+## What would change the answer
+
+All of these, in order: (1) the owner decides the anonymous-maintainer and update-channel risk is acceptable for an isolated, non-public lab; (2) the CVE's mechanism is read from the primary advisory and shown closed in 4.4.2 (or the lab never creates a Form with an upload field and the Forms module is disabled, which limits but does not remove the exposure); (3) the updater is neutralised (`auto_update_plugin` false, plus blocking `api.github.com` / `raw.githubusercontent.com` update checks while it is installed). Then: snapshot, install the verified asset, record network behaviour, test, restore the snapshot. Never on a client or production site.
+
+Tracked as SC-07 in the central backlog.

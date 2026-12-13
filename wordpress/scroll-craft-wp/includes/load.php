@@ -15,4 +15,6 @@ require_once __DIR__ . '/class-assets.php';
 require_once __DIR__ . '/class-block.php';
 require_once __DIR__ . '/class-scenes-rest-controller.php';
 require_once __DIR__ . '/class-scenes.php';
+require_once __DIR__ . '/class-elementor-scene.php';
+require_once __DIR__ . '/class-elementor.php';
 require_once __DIR__ . '/class-plugin.php';
