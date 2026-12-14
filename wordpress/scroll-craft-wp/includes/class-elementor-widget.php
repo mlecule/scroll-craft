@@ -672,9 +672,9 @@ final class Elementor_Widget extends Widget_Base {
 		$settings['__globals__'] = $this->get_settings( '__globals__' );
 		$settings                = Elementor_Scene::resolve_global_colors( $settings, self::global_palette() );
 		$built                   = Elementor_Scene::from_settings( $settings );
-		$editor   = self::in_editor();
-		$notes    = $built['notes'];
-		$result   = Scene::validate( $built['scene'] );
+		$editor                  = self::in_editor();
+		$notes                   = $built['notes'];
+		$result                  = Scene::validate( $built['scene'] );
 
 		if ( ! $result['ok'] ) {
 			if ( $editor ) {

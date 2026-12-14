@@ -21,3 +21,8 @@ Key rules (the standard is authoritative if this summary differs):
 The lab exists: **WordPress Plugin Lab** at `http://wordpress-plugin-lab.local` (note: not `wp-plugin-lab.local`), path `~/Local Sites/wordpress-plugin-lab`, WordPress 7.2, PHP 8.3.17, MySQL 8.4.0. Resting state: theme `ipsum` active; Elementor and Scroll Craft active; Wordfence installed but inactive. Backups are in `~/Local Sites/wordpress-plugin-lab/backups/`.
 
 Full record (versions, backups, tooling workarounds, fixtures, test results, open issues): `docs/WORDPRESS-PLUGIN-LAB.md`. Demo fixtures: `tests/wp/seed/seed-lab-demo.php`. Destructive, clean-install and minimum-version tests run in disposable `wp-env` (see `.github/workflows/wordpress.yml`), never in the shared lab. Do not touch the other LocalWP sites (AuthorSuite Testing, client sites).
+
+## Phase 4B test commands (Scroll Craft 0.3.0)
+
+Against the shared lab (after snapshotting, with auth cookies made by WP-CLI, never a typed password): `node tests/wp/editor-lifecycle.mjs`, `editor-visual.mjs` (Elementor editor), `block-editor.mjs` (Gutenberg), `widget-matrix.mjs` (front end, five themes), and `wp eval-file tests/wp/seed/test-library-security.php` (synthetic users, deletes everything it makes). Seed scripts delete pages tagged `_sc_widget_demo` / `_sc_lab_demo`, so do not tag your own test pages with those. The same suites run in CI (`tests/wp/wp.test.mjs`). Elementor global colours are not resolved by `get_settings_for_display()`; use `Elementor_Scene::resolve_global_colors()`. Details: `docs/DEVELOPER-GUIDE.md`, `docs/SCENE-EXCHANGE.md`.
+

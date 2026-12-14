@@ -73,6 +73,9 @@ try {
   await page.evaluate(() => wp.data.dispatch("core/editor").undo());
   await settle(page, 1200);
   const a2 = await attrs(page);
+  // Undo may move the selection (WordPress 6.6 restores the selection saved with that history step); a person would click the block again.
+  await page.evaluate((id) => wp.data.dispatch("core/block-editor").selectBlock(id), a0.id);
+  await page.waitForSelector(".sct__row", { timeout: 20000 });
   check("undo restores the earlier timing", a2.scene.layers[1].from === a0.scene.layers[1].from, `${a2.scene.layers[1].from} vs ${a0.scene.layers[1].from}`);
 
   // Number fields are a complete non-drag alternative.

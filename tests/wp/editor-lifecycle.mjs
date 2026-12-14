@@ -11,7 +11,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const { chromium } = require("playwright-core");
-import { record, unexplained } from "../support/error-compare.mjs";
+import { record, unexplained, coreCause } from "../support/error-compare.mjs";
 
 const BASE = process.env.SC_WP_BASE || "http://wordpress-plugin-lab.local";
 const POST = process.env.SC_WP_POST;
@@ -273,6 +273,8 @@ if (process.env.SC_WP_BASELINE_POST) {
 const ours = unexplained(errors, baseline);
 const show = (e) => `${e.kind}: ${e.message.slice(0, 300)} @ ${e.raw}`;
 check("no JavaScript errors from Scroll Craft in the editor or preview", ours.length === 0, ours.slice(0, 5).map(show).join(" || "));
+const attributed = errors.filter((e) => coreCause(e));
+check("(info) errors attributed to WordPress core by exact message and an all-core stack (reported, not hidden)", true, attributed.length ? `${attributed.length}: ${[...new Set(attributed.map((e) => coreCause(e).name + " :: " + show(e)))].join(" || ")}` : "none");
 check("(info) errors that Elementor itself raises with no Scroll Craft widget on the page", true, baseline.length ? `${baseline.length} on a plain page: ${[...new Set(baseline.map(show))].slice(0, 3).join(" || ")}` : "none");
 await browser.close();
 const failed = results.filter((r) => !r.pass);
