@@ -98,8 +98,8 @@ export const MUTATIONS = [
   M("engine-destroy-idempotent", "engine cleanup", ENGINES, "if (scDead) return;\n      scDead = true;", "scDead = true;", "destroy() is no longer idempotent", { existing: ["engine-browser"], added: ["cleanup"] }),
   M("engine-destroy-sc-ready", "engine cleanup", ENGINES, "scopeEl.classList.remove('sc-ready');", "", "destroy() leaves the scoped root marked ready", { existing: ["engine-browser"], added: ["cleanup"] }),
   M("engine-destroy-inflight-fetch", "engine cleanup", ENGINES, "if (scDead) return;   // the Blob is unreferenced from here and is collected", "", "a clip fetch that resolves after destroy() still attaches a blob URL", { existing: ["engine-browser"], added: ["cleanup"] }),
-  M("prune-detached-connected", "engine cleanup", "wordpress/scroll-craft-wp/assets/frontend.js", "if ( el && ! el.isConnected ) {", "if ( false ) {", "pruneDetached() destroys nothing (editor re-renders leak instances)", { existing: ["wp-renderer"], added: ["cleanup"] }),
-  M("prune-detached-too-much", "engine cleanup", "wordpress/scroll-craft-wp/assets/frontend.js", "if ( el && ! el.isConnected ) {", "if ( el ) {", "pruneDetached() destroys live instances too", { existing: ["wp-renderer"], added: ["cleanup"] }),
+  M("prune-detached-connected", "engine cleanup", ENGINES, "!api.root.isConnected && api.root !== document.documentElement", "false", "prune() destroys nothing (editor re-renders leak instances)", { existing: [], added: ["cleanup"] }),
+  M("prune-detached-too-much", "engine cleanup", ENGINES, "!api.root.isConnected && api.root !== document.documentElement", "true", "prune() destroys live instances too", { existing: [], added: ["cleanup"] }),
   M("engine-reduced-motion", "engine reduced motion", ENGINES, "var reduce = reduceMQ.matches;", "var reduce = false;", "prefers-reduced-motion is ignored", { existing: ["engine-browser"], added: ["cleanup"] }),
   // ---- Phase 5 protections
   M("v3-keys-in-v2", "scene validator", SCENE, "if ( ! $this->v3 ) {\n\t\t\tforeach ( self::V3_ROOT as $k ) {", "if ( false ) {\n\t\t\tforeach ( self::V3_ROOT as $k ) {", "version 3 keys are accepted in version 2 documents"),

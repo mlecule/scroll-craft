@@ -191,3 +191,19 @@ test("a stale second destroy() of a replaced instance does not disturb the insta
   assert.deepEqual(r, { same: false, ready: true, alive: true, instances: 1 });
   await t.close();
 });
+
+test("destroy() removes the instance's scheduler job and prune() touches only detached sections", { skip: SKIP }, async () => {
+  const t = await open(section("a") + section("b"));
+  await t.p.evaluate(() => { window.__a = ScrollCraft.mount(document.getElementById("a")); window.__b = ScrollCraft.mount(document.getElementById("b")); });
+  const before = await t.p.evaluate(() => ScrollCraft.stats().jobs);
+  assert.equal(before, 2, "two mounted sections hold two scheduler jobs");
+  assert.equal(await t.p.evaluate(() => ScrollCraft.prune()), 0, "prune() must not destroy sections that are still on the page");
+  assert.equal(await t.p.evaluate(() => ScrollCraft.instances.length), 2);
+  await t.p.evaluate(() => window.__a.destroy());
+  assert.equal(await t.p.evaluate(() => ScrollCraft.stats().jobs), 1, "destroy() must remove its scheduler job");
+  await t.p.evaluate(() => document.getElementById("b").remove());
+  assert.equal(await t.p.evaluate(() => ScrollCraft.prune()), 1, "prune() destroys a section that left the page");
+  assert.equal(await t.p.evaluate(() => ScrollCraft.stats().jobs), 0);
+  assert.deepEqual(t.errors, []);
+  await t.close();
+});
