@@ -1,0 +1,29 @@
+{
+  "name": "@scroll-craft/engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The canonical Scroll Craft scroll-driven interaction engine. Zero dependencies. Distributed as local, versioned artifacts only; never published to a registry (see docs/ENGINE-DISTRIBUTION.md).",
+  "license": "MIT",
+  "main": "src/scrollcraft.js",
+  "style": "src/scrollcraft.css",
+  "exports": {
+    ".": "./src/scrollcraft.js",
+    "./scrollcraft.js": "./src/scrollcraft.js",
+    "./scrollcraft.css": "./src/scrollcraft.css",
+    "./scrollcraft.scoped.css": "./dist/scrollcraft.scoped.css",
+    "./engine-manifest.json": "./engine-manifest.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/scrollcraft.js",
+    "src/scrollcraft.css",
+    "dist/scrollcraft.scoped.css",
+    "engine-manifest.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": true,
+  "scrollCraft": {
+    "sceneSchema": { "min": 1, "max": 2 }
+  }
+}

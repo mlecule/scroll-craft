@@ -44,7 +44,11 @@ const handle = (i, which) => `.sct__row[data-index="${i}"] [data-handle="${which
 async function drag(page, selector, dxPx) {
   const box = await page.locator(selector).boundingBox();
   const x = box.x + box.width / 2, y = box.y + box.height / 2;
-  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dxPx / 2, y, { steps: 3 }); await page.mouse.move(x + dxPx, y, { steps: 3 }); await page.mouse.up();
+  // Keep the pointer inside the viewport: Firefox does not deliver mouse moves that end outside it (Chromium does), and
+  // "drag past the end" only needs the pointer beyond the track, which the page edge still is.
+  const vw = page.viewportSize().width - 1;
+  const end = Math.min(x + dxPx, vw);
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(Math.min(x + dxPx / 2, vw), y, { steps: 3 }); await page.mouse.move(end, y, { steps: 3 }); await page.mouse.up();
 }
 const trackWidth = (page) => page.locator(".sct__row[data-index=\"0\"] .sct__track").evaluate((n) => n.getBoundingClientRect().width);
 

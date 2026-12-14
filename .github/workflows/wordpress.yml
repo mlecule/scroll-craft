@@ -36,9 +36,16 @@ jobs:
           persist-credentials: false
       - name: Tool versions
         run: php -v && composer --version
-      - name: Install dev tools (composer)
+      - name: Composer manifest and lockfile are valid and in sync
         working-directory: wordpress
+        run: composer validate --strict
+      - name: Install dev tools (composer, exactly from composer.lock)
+        working-directory: wordpress
+        # `install` never rewrites the lock: it fails if composer.json and composer.lock disagree.
         run: composer install --no-interaction --no-progress --prefer-dist
+      - name: Composer advisories (locked versions)
+        working-directory: wordpress
+        run: composer audit --locked
       - name: PHPCS (WordPress coding standards + PHP 8.2 compatibility)
         working-directory: wordpress
         run: vendor/bin/phpcs --standard=phpcs.xml.dist
@@ -64,6 +71,9 @@ jobs:
           path: ${{ runner.temp }}/phpcbf.patch
           if-no-files-found: ignore
 
+  # PLACEHOLDER (lead): Lighthouse, axe-core and performance-budget jobs against the wp-env site are added below
+  # this job, as separate jobs, when requested. Not stubbed on purpose: a job that asserts nothing is worse than none.
+
   # Real WordPress in Docker (wp-env), installed from the built ZIP.
   wordpress:
     name: ${{ matrix.name }}
@@ -75,6 +85,9 @@ jobs:
         include:
           - { name: "WP 6.6.2 (minimum) + PHP 8.2", core: "6.6.2", php: "8.2", expect: "6.6" }
           - { name: "WP latest stable + PHP 8.3", core: "latest", php: "8.3", expect: "" }
+          # A middle point between the minimum and latest: the last 6.8 release on PHP 8.4 (8.4 is the newest PHP
+          # the plugin header allows testing against that WordPress 6.8 supports). Same assertions as the others.
+          - { name: "WP 6.8.13 + PHP 8.4", core: "6.8.13", php: "8.4", expect: "6.8" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

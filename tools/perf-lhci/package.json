@@ -1,0 +1,10 @@
+{
+  "name": "scroll-craft-perf-lhci",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Lighthouse CI for the performance gate. Kept out of the root package.json: @lhci/cli needs Node >= 22.19 and pulls about 390 packages, and the root install also runs on Node 18 and 20. Install with: npm ci --prefix tools/perf-lhci",
+  "license": "MIT",
+  "devDependencies": {
+    "@lhci/cli": "0.17.0"
+  }
+}

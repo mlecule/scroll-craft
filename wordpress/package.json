@@ -11,5 +11,11 @@
   },
   "devDependencies": {
     "@wordpress/env": "12.3.0"
+  },
+  "overrides": {
+    "ws": "8.23.2",
+    "qs": "6.17.2",
+    "minimatch": "11.0.13",
+    "glob": "15.0.3"
   }
 }

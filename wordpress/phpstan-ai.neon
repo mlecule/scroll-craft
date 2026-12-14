@@ -1,0 +1,18 @@
+includes:
+	- vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+# Static analysis for the optional AI add-on. Same level and PHP version as phpstan.neon. The core plugin is scanned (not
+# analysed) so its classes are known. Run: vendor/bin/phpstan analyse -c phpstan-ai.neon
+parameters:
+	level: 6
+	phpVersion: 80200
+	paths:
+		- scroll-craft-ai
+	excludePaths:
+		- scroll-craft-ai/tests
+	scanDirectories:
+		- scroll-craft-wp/includes
+	scanFiles:
+		- scroll-craft-ai/scroll-craft-ai.php
+	bootstrapFiles:
+		- tests/phpstan-ai-bootstrap.php

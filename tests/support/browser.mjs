@@ -1,5 +1,12 @@
-// Shared helpers for real-browser tests. Chromium-family only: playwright-core
-// ships no browsers, so these tests use the Chrome/Chromium/Edge already installed.
+// Shared helpers for real-browser tests.
+//
+//   SCROLLCRAFT_BROWSER=chromium (default) | firefox | webkit
+//
+// chromium  uses the Chrome/Chromium/Edge already installed (playwright-core ships no browsers); behaviour is
+//           exactly what it was before the other two were added.
+// firefox, webkit  use Playwright's own builds: `npx playwright-core install firefox webkit` (CI does this).
+//           Locally, if one is not installed the tests SKIP with the reason; with SCROLLCRAFT_REQUIRE_BROWSER=1
+//           they FAIL instead (a requested browser that is missing must never look like a pass).
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -13,11 +20,24 @@ export const CHROME = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 ].find((p) => p && fs.existsSync(p));
 
+/** Which engine these tests drive. */
+export const BROWSER = (process.env.SCROLLCRAFT_BROWSER || "chromium").trim().toLowerCase();
+const KNOWN = ["chromium", "firefox", "webkit"];
+
 const nodeMajor = Number(process.versions.node.split(".")[0]);
 const hasPw = fs.existsSync(path.join(ROOT, "node_modules", "playwright-core"));
-const REASON = nodeMajor < 20 ? "playwright-core 1.66 requires Node 20+"
-  : !CHROME ? "no Chrome/Chromium/Edge found"
-  : !hasPw ? "playwright-core not installed (run npm ci)" : false;
+// Playwright's own build of firefox/webkit, if installed. (Top-level await: ESM, Node 18+.)
+let pwExecutable = null;
+if (BROWSER !== "chromium" && KNOWN.includes(BROWSER) && hasPw && nodeMajor >= 20) {
+  try { pwExecutable = (await import("playwright-core"))[BROWSER].executablePath(); } catch { pwExecutable = null; }
+}
+/** The browser binary that will be launched, or undefined when it is not available. */
+export const EXECUTABLE = BROWSER === "chromium" ? CHROME : (pwExecutable && fs.existsSync(pwExecutable) ? pwExecutable : undefined);
+const REASON = !KNOWN.includes(BROWSER) ? `SCROLLCRAFT_BROWSER=${BROWSER} is not one of ${KNOWN.join(", ")}`
+  : nodeMajor < 20 ? "playwright-core 1.66 requires Node 20+"
+  : BROWSER === "chromium" && !CHROME ? "no Chrome/Chromium/Edge found"
+  : !hasPw ? "playwright-core not installed (run npm ci)"
+  : !EXECUTABLE ? `${BROWSER} is not installed for Playwright (run: npx playwright-core install ${BROWSER})` : false;
 /**
  * CI sets SCROLLCRAFT_REQUIRE_BROWSER=1 wherever browser tests are expected to
  * run (every job except the intentional Node 18 exception). Then a missing
@@ -31,14 +51,18 @@ export const SKIP = REQUIRED ? false : REASON;
 
 export async function launch() {
   if (REASON) throw new Error(`browser tests are unavailable: ${REASON}${REQUIRED ? " (SCROLLCRAFT_REQUIRE_BROWSER=1: this must not be skipped)" : ""}`);
-  const { chromium } = await import("playwright-core");
-  return chromium.launch({ executablePath: CHROME, headless: true });
+  const pw = await import("playwright-core");
+  if (BROWSER === "chromium") return pw.chromium.launch({ executablePath: CHROME, headless: true });
+  return pw[BROWSER].launch({ headless: true });
 }
 
+// Firefox does not implement `isMobile` (Playwright throws "isMobile is not supported in Firefox"), so there the
+// phone and tablet profiles keep their viewport, touch and scale and lose only that flag. Chromium and WebKit get it.
+const mobile = BROWSER === "firefox" ? {} : { isMobile: true };
 export const DEVICES = {
   desktop: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
-  tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
-  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true },
+  tablet: { viewport: { width: 820, height: 1180 }, deviceScaleFactor: 1, ...mobile, hasTouch: true },
+  mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, ...mobile, hasTouch: true },
 };
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".mp4": "video/mp4" };

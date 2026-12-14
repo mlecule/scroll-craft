@@ -2,7 +2,7 @@
 // SIMULATED with hand-written structural approximations; see support/fixtures.mjs.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SKIP, launch, serve, settle, scrollTo, DEVICES } from "./support/browser.mjs";
+import { SKIP, BROWSER, launch, serve, settle, scrollTo, DEVICES } from "./support/browser.mjs";
 import { ENGINE, engineFiles, section, page, HOST_KINDS, PINS_OK, PINS_BROKEN } from "./support/fixtures.mjs";
 
 let browser;
@@ -102,6 +102,17 @@ test("negative control: the CLASSIC stylesheet does restyle the theme (so the is
 
 // ------------------------------------------------------- simulated host pages
 // With JavaScript disabled page.evaluate() is unavailable; Runtime.evaluate over CDP still runs (it is the debugger, not page script).
+/**
+ * Evaluate in a page whose JavaScript is switched off. That needs the Chrome DevTools Protocol, which only
+ * Chromium has. On Firefox and WebKit the same claim is checked the closest way available: the page is loaded
+ * with the stylesheet but WITHOUT the engine script (so no code runs that could add .sc-ready), and read with
+ * a normal evaluate. What is proven is identical for the CSS (nothing is hidden until the engine marks the page
+ * ready); what is not exercised there is the browser's own scripting-off switch.
+ */
+const noJsOpen = (files, markup, kind) => BROWSER === "chromium"
+  ? open(files, markup, DEVICES.desktop, { js: false })
+  : open(files, markup.replace(/<script[\s\S]*?<\/script>/g, ""), DEVICES.desktop);
+const noJsEval = (p, expr) => (BROWSER === "chromium" ? cdpEval(p, expr) : p.evaluate(expr));
 async function cdpEval(p, expr) {
   const c = await p.context().newCDPSession(p);
   const r = await c.send("Runtime.evaluate", { expression: expr, returnByValue: true });
@@ -238,8 +249,8 @@ test("reduced motion: cues still fade in by scroll, but nothing moves", { skip: 
 });
 
 test("no JavaScript: all content is visible (scoped CSS hides nothing until the engine is ready)", { skip: SKIP }, async () => {
-  const t = await open(engineFiles("scoped"), page("block-theme", section("s1"), { engine: "scoped" }), DEVICES.desktop, { js: false });
-  const o = await cdpEval(t.p, `["s1-h","s1-p","s1-link","s1-rev","s1-in"].map((id) => +getComputedStyle(document.getElementById(id)).opacity)`);
+  const t = await noJsOpen(engineFiles("scoped"), page("block-theme", section("s1"), { engine: "scoped" }));
+  const o = await noJsEval(t.p, `["s1-h","s1-p","s1-link","s1-rev","s1-in"].map((id) => +getComputedStyle(document.getElementById(id)).opacity)`);
   assert.deepEqual(o, [1, 1, 1, 1, 1]);
   await t.close();
 });
@@ -280,8 +291,8 @@ test("no flash: after mount the first painted frame already has cues at their sc
 });
 
 test("negative control: classic CSS, JS never runs: cues stay invisible (documented classic behaviour)", { skip: SKIP }, async () => {
-  const t = await open(engineFiles("classic"), page("block-theme", section("s1"), { engine: "classic", mount: "" }), DEVICES.desktop, { js: false });
-  const o = await cdpEval(t.p, `+getComputedStyle(document.getElementById("s1-h")).opacity`);
+  const t = await noJsOpen(engineFiles("classic"), page("block-theme", section("s1"), { engine: "classic", mount: "" }));
+  const o = await noJsEval(t.p, `+getComputedStyle(document.getElementById("s1-h")).opacity`);
   assert.equal(o, 0);
   await t.close();
 });

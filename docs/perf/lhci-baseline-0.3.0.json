@@ -1,0 +1,108 @@
+{
+  "label": "baseline-0.3.0",
+  "createdAt": "2026-12-14T02:09:19.780Z",
+  "engine": {
+    "dir": "wordpress/scroll-craft-wp/assets/engine",
+    "sha256": {
+      "js": "ffcc44b85608",
+      "css": "47b38ad26a73"
+    }
+  },
+  "runs": 3,
+  "profiles": {
+    "mobile": {
+      "exitCode": 0,
+      "pages": {
+        "hero.html": {
+          "performance": 1,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "seo": 1,
+          "fcpMs": 905,
+          "lcpMs": 905,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 965,
+          "transferKB": 135,
+          "lighthouse": "13.8.0",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+        },
+        "large.html": {
+          "performance": 1,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "seo": 1,
+          "fcpMs": 904,
+          "lcpMs": 904,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 904,
+          "transferKB": 37,
+          "lighthouse": "13.8.0",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+        },
+        "n5.html": {
+          "performance": 1,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "seo": 1,
+          "fcpMs": 904,
+          "lcpMs": 1054,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 904,
+          "transferKB": 37,
+          "lighthouse": "13.8.0",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+        }
+      }
+    },
+    "desktop": {
+      "exitCode": 0,
+      "pages": {
+        "hero.html": {
+          "performance": 1,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "seo": 1,
+          "fcpMs": 243,
+          "lcpMs": 323,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 287,
+          "transferKB": 135,
+          "lighthouse": "13.8.0",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+        },
+        "large.html": {
+          "performance": 1,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "seo": 1,
+          "fcpMs": 244,
+          "lcpMs": 284,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 244,
+          "transferKB": 37,
+          "lighthouse": "13.8.0",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+        },
+        "n5.html": {
+          "performance": 1,
+          "accessibility": 1,
+          "bestPractices": 1,
+          "seo": 1,
+          "fcpMs": 295,
+          "lcpMs": 315,
+          "tbtMs": 0,
+          "cls": 0,
+          "speedIndexMs": 295,
+          "transferKB": 37,
+          "lighthouse": "13.8.0",
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0"
+        }
+      }
+    }
+  }
+}

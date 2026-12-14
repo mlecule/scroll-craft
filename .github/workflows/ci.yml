@@ -64,13 +64,23 @@ jobs:
           node tools/build-wp-zip.mjs
           node -e "const c=require('crypto'),f=require('fs');const z=f.readdirSync('dist').find(n=>/^scroll-craft-wp-.*\.zip\$/.test(n));f.writeFileSync('zip-sha.txt',c.createHash('sha256').update(f.readFileSync('dist/'+z)).digest('hex')+'\n')"
           echo "ZIP sha256 on ${{ matrix.os }} / node ${{ matrix.node }}: $(cat zip-sha.txt)"
+      - name: Build the engine package and record its checksum
+        shell: bash
+        # The versioned engine tarball (docs/ENGINE-DISTRIBUTION.md) is reproducible too: same bytes everywhere.
+        run: |
+          node tools/engine-dist.mjs
+          node tools/engine-dist.mjs --verify "dist/engine/$(ls dist/engine | grep '\.tgz$')"
+          cut -d' ' -f1 dist/engine/SHA256SUMS > engine-sha.txt
+          echo "engine package sha256 on ${{ matrix.os }} / node ${{ matrix.node }}: $(cat engine-sha.txt)"
       - name: Keep the checksum for the cross-platform comparison
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zip-sha-${{ matrix.os }}-node${{ matrix.node }}
-          path: zip-sha.txt
+          path: |
+            zip-sha.txt
+            engine-sha.txt
 
-  # The installable ZIP must be byte-identical wherever it is built (Windows, Linux, macOS, every Node/zlib
+  # The installable ZIP and the engine package must be byte-identical wherever it is built (Windows, Linux, macOS, every Node/zlib
   # in the matrix). If a compression library ever changes the bytes, this fails; the documented fallback is
   # `node tools/build-wp-zip.mjs --store` (see docs/PACKAGING.md).
   zip-identical:
@@ -90,3 +100,52 @@ jobs:
           cat shas/*/zip-sha.txt | sort | uniq -c
           test "$(ls shas | wc -l)" -ge 6 || { echo "expected a checksum from every matrix job"; exit 1; }
           test "$n" -eq 1 || { echo "ZIP bytes differ between platforms"; exit 1; }
+          e=$(cat shas/*/engine-sha.txt | sort -u | wc -l)
+          cat shas/*/engine-sha.txt | sort | uniq -c
+          test "$e" -eq 1 || { echo "engine package bytes differ between platforms"; exit 1; }
+
+  # The browser tests above run on the Chromium-family browser already installed on each runner. This job runs
+  # the same real-browser suites on Firefox and WebKit (Playwright's own builds). Nothing here may fail silently:
+  # SCROLLCRAFT_REQUIRE_BROWSER=1 turns a missing browser into a failure, and a test that genuinely cannot work on
+  # an engine carries an explicit, documented skip in the test file (docs/COMPATIBILITY.md lists them).
+  cross-browser:
+    name: browser tests (${{ matrix.browser }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, browser: firefox }
+          - { os: ubuntu-latest, browser: webkit }
+          - { os: macos-latest, browser: webkit }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install (reproducible, from the lockfile)
+        run: npm ci --ignore-scripts
+      - name: Install ${{ matrix.browser }} (Playwright build, pinned by the playwright-core version in package-lock.json)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Linux" ]; then npx playwright-core install --with-deps "${{ matrix.browser }}"; else npx playwright-core install "${{ matrix.browser }}"; fi
+      - name: Browser tests on ${{ matrix.browser }}
+        timeout-minutes: 18
+        # Every suite that drives a real browser through tests/support/browser.mjs. PHP is preinstalled on Ubuntu
+        # runners (the renderer suites need it); macOS runners are not required to have PHP, as in the test job.
+        run: >
+          npm test -- --test-timeout=240000
+          tests/browser-required.test.mjs tests/engine-browser.test.mjs tests/engine-cleanup.test.mjs
+          tests/timeline.test.mjs tests/wp-renderer.test.mjs tests/wp-html-export.test.mjs
+          tests/mutation-guards.test.mjs
+        env:
+          SCROLLCRAFT_BROWSER: ${{ matrix.browser }}
+          SCROLLCRAFT_REQUIRE_BROWSER: "1"
+          SCROLLCRAFT_REQUIRE_PHP: ${{ startsWith(matrix.os, 'ubuntu') && '1' || '' }}
+
+  # PLACEHOLDER (lead): Lighthouse, axe-core and performance-budget jobs are added here, as separate jobs, when
+  # requested. They are deliberately not stubbed yet so that no job exists that does not assert anything.

@@ -1,0 +1,73 @@
+# Compatibility
+
+What Scroll Craft is supported on, where each claim is tested, and what is **not** tested. "Tested" means a named command ran and passed; the evidence column says where. Anything not in a "tested" cell is untested.
+
+## Support matrix
+
+| Component | Supported | Tested in CI | Tested by hand / lab | Not tested |
+|---|---|---|---|---|
+| WordPress | 6.6 and newer (plugin header) | 6.6.2 (minimum), latest stable, 6.8.13 (`wordpress.yml`, wp-env) | Lab WP 7.2 | 6.7, 6.9 to 7.1 individually, multisite, any non-wp-env hosting stack |
+| PHP | 8.2 and newer | 8.2, 8.3, 8.4 (wp-env containers); PHP unit and renderer suites on Ubuntu runners' PHP | Lab PHP 8.3.17; local PHP 8.3 | 8.5, PHP 8.1 and older (refused by the header) |
+| Elementor Free (widget) | 3.5 and newer (API guard only) | 3.28.4 (`tests/wp`, real editor lifecycle) | Lab 4.4.3 (Atomic editor era) | Versions between, older than 3.28.4, Elementor Pro, PRO Elements (optional compatibility target: not installed, no purchase), Cloud |
+| Gutenberg / block editor | Core editor of the WordPress versions above | `tests/wp/block-editor.mjs` in the wp-env matrix | Lab | Gutenberg plugin builds, Full Site Editing templates other than the five themes in `widget-matrix.mjs` |
+| Themes | Any; sticky pinning needs no ancestor with `overflow` hidden/auto/scroll | Twenty Twenty-Four, Twenty Twenty-One, Hello Elementor (wp-env); simulated hosts in `engine-browser.test.mjs` | Lab theme `ipsum` | Other themes, builders other than Elementor |
+| Browsers | Current Chrome/Edge, Firefox, Safari engines | Chromium family (Chrome/Edge on runners), Firefox and WebKit (Playwright builds), see below | Edge on Windows | Real Safari on macOS or iOS, Samsung Internet, older browsers, Playwright device emulation is not a device |
+| Operating systems | Windows, Linux, macOS for the tooling | Node matrix: Ubuntu (Node 18, 20, 22, 24), Windows (22), macOS (22); WebKit on Ubuntu and macOS | Windows 11 | Real touch hardware, assistive-technology screen readers |
+| Node (development tooling only) | 18+ (browser tests need 20+) | as above | Node 24 | Node 16 and older |
+
+## Browser matrix in detail
+
+Selected with `SCROLLCRAFT_BROWSER=chromium|firefox|webkit` (default `chromium`), implemented in `tests/support/browser.mjs`. `SCROLLCRAFT_REQUIRE_BROWSER=1` turns a missing browser into a failure; without it a missing browser skips with the reason printed. Firefox and WebKit come from `npx playwright-core install firefox webkit` (playwright-core 1.66.0, pinned).
+
+Results from a local run on Windows 11 (Playwright Firefox build 1586 and WebKit 27.2), after the fixes described below:
+
+| Suite | Chromium | Firefox | WebKit |
+|---|---|---|---|
+| `browser-required` | 1/1 | 1/1 | 1/1 |
+| `engine-browser` | 27/27 | 27/27 | 27/27 |
+| `engine-cleanup` (new) | 6/6 | 6/6 | 6/6 |
+| `timeline` | 12/12 | 12/12 | 12/12 |
+| `wp-renderer` | 11/11 | 11/11 | 11/11 |
+| `wp-html-export` | 3/3 | 3/3 | 3/3 |
+| `guard` | 11/11 | 11/11 | 11/11 |
+| `mutation-guards` | 4 pass, 1 skip | 4 pass, 1 skip | 4 pass, 1 skip |
+
+CI (`ci.yml`, job `cross-browser`) runs these on Firefox (Ubuntu), WebKit (Ubuntu) and WebKit (macOS). Those CI jobs had not run when this was written; only the local run above is evidence.
+
+Differences found by running the suites on the other engines, none of which is an engine defect:
+
+- **"No JavaScript" tests** (`engine-browser`, two tests) switch scripting off and read computed styles through the Chrome DevTools Protocol, which exists only in Chromium. On Firefox and WebKit the page is loaded with the stylesheet and without the engine script, and read normally. That proves the same CSS claim (nothing is hidden until the engine marks the page ready) but does not exercise the browser's own scripting-off switch. Documented in the test.
+- **Timeline drag** (`timeline.test.mjs`): the helper moved the pointer outside the viewport. Firefox does not deliver such moves, so the "drag past the end" assertion failed there. The helper now keeps the pointer inside the viewport.
+- **`isMobile`**: not implemented by Firefox in Playwright (throws). `DEVICES.tablet/mobile` drop that single flag on Firefox and keep viewport, touch and scale factor.
+- **Failed assertions can hang Firefox's teardown**: a test that throws before closing its page left the Firefox process alive and the file hung for 12 minutes. CI sets `--test-timeout` so a hang fails by name; the passing suites close their contexts.
+
+Explicit skips (reason printed in the test output):
+
+| Test | Skipped on | Why |
+|---|---|---|
+| `mutation-guards`: service workers blocked in the guarded browser | Firefox, WebKit | `serviceWorkers: "block"` is asserted only on Chromium, where the verification harness (`shoot.mjs`) runs. |
+| Anything needing PHP | macOS cross-browser job | macOS runners are not required to have PHP, as in the existing `test` job; Ubuntu runs them with `SCROLLCRAFT_REQUIRE_PHP=1`. |
+| All browser suites | Node 18 | Playwright 1.66 needs Node 20+ (existing, documented in `ci.yml`). |
+
+`smoke.test.mjs` and the scripts it drives (`shoot.mjs`, `doctor.mjs`) are the Claude plugin's own harness and run Chromium only by design.
+
+## What is tested where
+
+| Layer | CI | Local lab (WordPress Plugin Lab) | Manual |
+|---|---|---|---|
+| Engine behaviour, containment, teardown | `engine-browser`, `engine-cleanup` on three engines | | |
+| PHP validator, renderer, exchange, authorization (simulated) | `php tests/php/run.php`, `tests/mutation-guards` | | |
+| Real WordPress: install from ZIP, editors, library, REST, uninstall | `tests/wp` on wp-env (6.6.2/8.2, latest/8.3, 6.8.13/8.4) | shared lab, after snapshot | |
+| Plugin Check (WordPress.org rules) | wp-env job | | |
+| Static analysis | PHPCS, PHPStan (`wordpress.yml`), exact versions from `composer.lock` | | |
+| Reproducible packages | ZIP and engine tarball byte-identical on six platform/Node cells | | |
+| Clean install, minimum versions, upgrade, uninstall | wp-env (disposable) | never in the shared lab | |
+| Real devices, real Safari/iOS, screen readers, third-party plugin interactions | | | **not covered** |
+| Lighthouse, axe, performance budgets | placeholders marked in `ci.yml` and `wordpress.yml` | | requested separately |
+
+## Versioned guarantees
+
+- **Engine:** semantic versioning of the `data-sc-*` and CSS-class contract; same version means the same JS file in both editions (`docs/ENGINE-DISTRIBUTION.md`).
+- **Scene documents:** versions 1 and 2 are read; the newest is written. Imports from a newer exchange version are refused with an update message rather than guessed.
+- **Plugin:** a downgrade leaves scenes stored as ordinary blocks and posts; they are re-validated on render.
+- **Not promised:** pixel-identical output across browsers, behaviour inside themes or builders that clip scrolling (the plugin diagnoses it), or any version outside the "Tested in CI" column.
