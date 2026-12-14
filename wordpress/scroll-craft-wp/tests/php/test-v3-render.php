@@ -73,3 +73,21 @@ foreach ( array( $plain, $uses, Scene::validate( array( 'version' => 3, 'layout'
 	$again = Scene::validate( Scene::to_input( $sc ) );
 	ok( $again['ok'] && wp_json_encode( $again['scene'] ) === wp_json_encode( $sc ), 'scene ' . $i . ' survives to_input -> validate unchanged', wp_json_encode( $again['errors'] ) );
 }
+
+// Exchange: pictures in layers travel as roles (never IDs), and importing with a mapping puts them back.
+require_once dirname( __DIR__, 2 ) . '/includes/class-scene-exchange.php';
+use ScrollCraftWP\Scene_Exchange;
+$sc  = Scene::validate( array( 'version' => 3, 'layout' => 'gallery', 'layers' => array( array( 'type' => 'image', 'image' => 7, 'alt' => 'A red door' ), array( 'type' => 'heading', 'text' => 'Doors' ), array( 'type' => 'image', 'image' => 8, 'alt' => 'Blue' ) ) ) )['scene'];
+$env = Scene_Exchange::export( $sc, 'Doors', '', static fn( int $id, string $k ): array => array( 'filename' => 'door-' . $id . '.jpg', 'mime' => 'image/jpeg' ) );
+$js  = Scene_Exchange::to_json( $env );
+ok( ! preg_match( '/"image":\s*\d/', $js ) && ! str_contains( $js, '"image": 7' ), 'an export never carries an attachment ID' );
+ok( array( 'layer.image.0', 'layer.image.2' ) === array_column( $env['media'], 'role' ), 'each picture layer is listed as a layer.image.N need' );
+$parsed = Scene_Exchange::parse( $js );
+ok( $parsed['ok'] && 2 === count( $parsed['needs'] ), 'the export parses back with two needs', wp_json_encode( $parsed['errors'] ) );
+$applied = Scene_Exchange::apply_media( $parsed['scene'], $parsed['needs'], array( 'layer.image.0' => 7 ), static fn( int $id, string $k ): bool => 7 === $id );
+ok( 7 === $applied['scene']['layers'][0]['image'] && false === $applied['scene']['layers'][0]['hidden'] && 1 === count( $applied['missing'] ), 'a mapped picture goes into its layer and shows itself; the unmapped one is still missing' );
+ok( true === $applied['scene']['layers'][2]['hidden'] && null === $applied['scene']['layers'][2]['image'], 'an unmapped picture stays a hidden placeholder' );
+$bad = str_replace( 'layer.image.0', 'layer.image.99', $js );
+ok( ! Scene_Exchange::parse( $bad )['ok'], 'a layer role beyond the layer limit is refused' );
+$bad2 = str_replace( '"filename": "door-7.jpg"', '"filename": "shell.php.png"', $js );
+ok( ! Scene_Exchange::parse( $bad2 )['ok'], 'executable names are refused for picture roles too' );

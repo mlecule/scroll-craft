@@ -129,7 +129,7 @@ $dup = sc_env( array( 'media' => array(
 	array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'b.jpg', 'mime' => 'image/jpeg' ),
 ) ) );
 ok( ! sc_parse( $dup )['ok'], 'SEC: the same media role twice is rejected' );
-$many = sc_env( array( 'media' => array_fill( 0, 4, array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.jpg', 'mime' => 'image/jpeg' ) ) ) );
+$many = sc_env( array( 'media' => array_fill( 0, 16, array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.jpg', 'mime' => 'image/jpeg' ) ) ) );
 ok( in_array( 'media|too_many', sc_codes( sc_parse( $many ) ), true ), 'SEC: too many media entries are rejected' );
 
 $big = sc_env();

@@ -395,7 +395,7 @@ final class Library_REST {
 		$map = array();
 		if ( isset( $b['media_map'] ) && is_array( $b['media_map'] ) ) {
 			foreach ( $b['media_map'] as $role => $id ) {
-				if ( is_string( $role ) && isset( Scene_Exchange::ROLES[ $role ] ) && is_int( $id ) ) {
+				if ( is_string( $role ) && null !== Scene_Exchange::role_kind( $role ) && is_int( $id ) ) {
 					$map[ $role ] = $id;
 				}
 			}
