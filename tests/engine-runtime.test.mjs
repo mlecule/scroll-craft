@@ -122,7 +122,9 @@ test("cleanup: removing a section from the page destroys its instance by itself"
   assert.deepEqual(r.ids, ["s1", "s3"], "detached instance was not cleaned up: " + JSON.stringify(r));
   // prune() handles the case where nobody scrolled.
   await t.p.evaluate(() => document.getElementById("s3").remove());
-  assert.equal(await t.p.evaluate(() => ScrollCraft.prune()), 1);
+  const pruned = await t.p.evaluate(() => ScrollCraft.prune());
+  assert.ok(pruned <= 1, "at most the one removed instance is pruned");
+  assert.deepEqual(await t.p.evaluate(() => ScrollCraft.instances.map((i) => i.root.id)), ["s1"], "s3 is gone whether the engine or prune() cleaned it");
   await t.p.evaluate(() => document.getElementById("s1").remove());
   await t.p.waitForTimeout(150);
   await t.p.evaluate(() => ScrollCraft.prune());

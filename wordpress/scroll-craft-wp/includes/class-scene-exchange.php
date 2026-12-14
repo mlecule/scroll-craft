@@ -105,11 +105,7 @@ final class Scene_Exchange {
 		}
 
 		// The scene in an envelope never holds attachment IDs: they mean nothing on another site.
-		$out_scene               = Scene::to_input( $scene );
-		$out_scene['background'] = array(
-			'type'    => 'color',
-			'overlay' => $bg['overlay'],
-		);
+		$out_scene = Scene::strip_media( Scene::to_input( $scene ) );
 
 		$envelope = array(
 			'format'           => self::FORMAT,

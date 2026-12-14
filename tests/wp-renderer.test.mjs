@@ -70,7 +70,16 @@ test("three independent sections on one page all mount, pin independently, and s
   const ids = await t.p.$$eval(".scroll-craft", (els) => els.map((e) => e.id));
   assert.equal(ids.length, 3);
   assert.equal(new Set(ids).size, 3, "ids must be unique");
-  assert.equal(await t.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three mounted");
+  // Sections mount lazily when they near the viewport (their pinned height is reserved up front), so
+  // the first is ready at load and the rest are ready once the visitor gets near them.
+  assert.ok(await t.p.$$eval(".scroll-craft.sc-ready", (e) => e.length) >= 1, "first section mounted at load");
+  for (const id of ids) {
+    await scrollTo(t.p, await t.p.evaluate((i) => Math.round(document.getElementById(i).getBoundingClientRect().top + scrollY), id));
+    await t.p.waitForTimeout(200);
+  }
+  await scrollTo(t.p, 0);
+  await t.p.waitForTimeout(250);
+  assert.equal(await t.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three mounted once scrolled near");
   // Scroll into section 2 only: section 2's headline is visible, section 3's is not.
   const [top, travel] = await actTop(t.p, ids[1]);
   await scrollTo(t.p, Math.round(top + travel * 0.6));

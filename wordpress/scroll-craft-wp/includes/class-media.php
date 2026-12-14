@@ -36,19 +36,21 @@ final class Media implements Media_Source {
 	 *
 	 * @param int    $id    Attachment ID.
 	 * @param string $css_class CSS class.
+	 * @param string|null $alt   Alternative text (null: decorative).
 	 */
-	public function image_html( int $id, string $css_class ): string {
+	public function image_html( int $id, string $css_class, ?string $alt = null ): string {
 		if ( ! $this->is_allowed( $id, self::IMAGE_TYPES ) ) {
 			return '';
 		}
-		// Background imagery is decorative: empty alt. WordPress escapes the output.
+		// Background imagery is decorative (null alt: empty). An image layer passes the author's alt text.
+		// WordPress escapes the output.
 		return (string) wp_get_attachment_image(
 			$id,
 			'full',
 			false,
 			array(
 				'class'    => $css_class,
-				'alt'      => '',
+				'alt'      => null === $alt ? '' : $alt,
 				'loading'  => 'lazy',
 				'decoding' => 'async',
 			)

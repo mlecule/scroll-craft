@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mlecule/scroll-craft/packages/scene-schema/scene.schema.json",
-  "title": "Scroll Craft scene, version 2 (version 1 documents are still accepted)",
+  "title": "Scroll Craft scene, version 3 (versions 1 and 2 are still accepted)",
   "description": "Documentation and editor-tooling copy of the contract. The AUTHORITATIVE implementations are validate.mjs (JS) and the plugin's PHP validator; both are tested against fixtures/. Constraints JSON Schema cannot express (no HTML tags in text, link shape, cross-field rules) are described in README.md and enforced by the validators.",
   "type": "object",
   "additionalProperties": false,
@@ -13,9 +13,10 @@
     "version": {
       "enum": [
         1,
-        2
+        2,
+        3
       ],
-      "description": "2 is current. 1 documents (Scroll Craft 0.1.x and 0.2.0) are accepted and normalised to 2. The keys marked v2 are refused in a version 1 document."
+      "description": "3 is current. 1 documents (Scroll Craft 0.1.x, 0.2.0) and 2 documents (0.3.x) are accepted and normalised to 3. Keys marked v2 are refused in version 1; keys marked v3 are refused in versions 1 and 2. Editors save the lowest version that can express the scene (see minimalVersion in validate.mjs), so rolling the plugin back keeps content that does not use version 3 features."
     },
     "title": {
       "type": "string",
@@ -124,13 +125,16 @@
             "enum": [
               "heading",
               "text",
-              "button"
+              "button",
+              "image",
+              "stat"
             ]
           },
           "text": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 600
+            "maxLength": 600,
+            "description": "Text. For an image layer it is an optional caption (0 to 160 characters); for a stat it is the label (1 to 80)."
           },
           "effect": {
             "enum": [
@@ -171,9 +175,113 @@
             "type": "boolean",
             "default": false,
             "description": "v2. A hidden layer is kept in the scene but not rendered."
+          },
+          "ease": {
+            "enum": [
+              "smooth",
+              "linear",
+              "in",
+              "out",
+              "in-out",
+              "expo",
+              "back"
+            ],
+            "default": "smooth",
+            "description": "v3. Easing of this layer's entrance and exit."
+          },
+          "fx": {
+            "enum": [
+              "rise",
+              "fade",
+              "scale",
+              "zoom",
+              "slide-left",
+              "slide-right"
+            ],
+            "default": "rise",
+            "description": "v3. Entrance motion."
+          },
+          "image": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647,
+            "description": "v3, image layers. Media Library attachment ID."
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "v3, image layers. Required unless decorative is true."
+          },
+          "decorative": {
+            "type": "boolean",
+            "default": false,
+            "description": "v3, image layers. No alternative text; hidden from assistive technology."
+          },
+          "direction": {
+            "enum": [
+              "up",
+              "down",
+              "left",
+              "right",
+              "iris"
+            ],
+            "default": "up",
+            "description": "v3, image layers with effect reveal."
+          },
+          "depth": {
+            "type": "number",
+            "minimum": -0.6,
+            "maximum": 0.6,
+            "default": 0,
+            "description": "v3, image layers. Parallax depth."
+          },
+          "scaleTo": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.5,
+            "description": "v3, image layers. End scale across the section."
+          },
+          "rotateTo": {
+            "type": "number",
+            "minimum": -30,
+            "maximum": 30,
+            "description": "v3, image layers. End rotation in degrees."
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999999,
+            "description": "v3, stat layers (required). Counted up to."
+          },
+          "suffix": {
+            "type": "string",
+            "maxLength": 8,
+            "description": "v3, stat layers."
           }
         }
       }
+    },
+    "layout": {
+      "enum": [
+        "stage",
+        "hero",
+        "cta",
+        "split",
+        "gallery",
+        "horizontal",
+        "sequence",
+        "typographic",
+        "parallax",
+        "product",
+        "reveal"
+      ],
+      "default": "stage",
+      "description": "v3. How the layers are laid out on the stage. Timing always comes from each layer's from/to."
+    },
+    "motionControl": {
+      "type": "boolean",
+      "default": false,
+      "description": "v3. Show a visible \"pause animation\" switch in the section."
     }
   }
 }

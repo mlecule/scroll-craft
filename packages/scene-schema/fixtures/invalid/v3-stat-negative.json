@@ -1,0 +1,21 @@
+{
+  "name": "v3-stat-negative",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "stat",
+        "text": "Meals",
+        "value": -1
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].value",
+        "code": "range"
+      }
+    ]
+  }
+}

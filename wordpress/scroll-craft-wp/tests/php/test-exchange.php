@@ -82,7 +82,7 @@ ok( 2 === count( $nomap['missing'] ), 'no mapping means every need is reported m
 
 // A v1 scene inside an envelope (older plugin content) imports and is normalised.
 $old = sc_parse( sc_env( array( 'scene' => array( 'version' => 1, 'layers' => array( array( 'type' => 'text', 'text' => 'old' ) ) ) ) ) );
-ok( $old['ok'] && 2 === $old['scene']['version'], 'a version 1 scene in an envelope is accepted and normalised to 2' );
+ok( $old['ok'] && 3 === $old['scene']['version'], 'a version 1 scene in an envelope is accepted and normalised to 3' );
 
 // Hostile and malformed input. Each must be rejected with a code, never stored.
 $bad = array(

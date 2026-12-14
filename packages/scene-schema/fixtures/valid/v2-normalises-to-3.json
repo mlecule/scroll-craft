@@ -1,0 +1,19 @@
+{
+  "name": "v2-normalises-to-3",
+  "input": {
+    "version": 2,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "version": 3,
+      "layout": "stage",
+      "layers[0].ease": "smooth"
+    }
+  }
+}

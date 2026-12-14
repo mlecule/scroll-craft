@@ -1,0 +1,21 @@
+{
+  "name": "v3-motion-control-string",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "motionControl": "yes"
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "motionControl",
+        "code": "type"
+      }
+    ]
+  }
+}

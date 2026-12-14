@@ -1,0 +1,21 @@
+{
+  "name": "v2-layer-ease",
+  "input": {
+    "version": 2,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "ease": "in"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].ease",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "v1-layout",
+  "input": {
+    "version": 1,
+    "layout": "split",
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layout",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

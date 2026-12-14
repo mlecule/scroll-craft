@@ -1,0 +1,22 @@
+{
+  "name": "v3-image-scale-range",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 4,
+        "alt": "x",
+        "scaleTo": 9
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].scaleTo",
+        "code": "range"
+      }
+    ]
+  }
+}

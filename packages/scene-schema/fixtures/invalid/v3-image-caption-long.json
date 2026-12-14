@@ -1,0 +1,22 @@
+{
+  "name": "v3-image-caption-long",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 4,
+        "alt": "x",
+        "text": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].text",
+        "code": "length"
+      }
+    ]
+  }
+}

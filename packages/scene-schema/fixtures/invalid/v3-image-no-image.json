@@ -1,0 +1,20 @@
+{
+  "name": "v3-image-no-image",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "alt": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].image",
+        "code": "required"
+      }
+    ]
+  }
+}

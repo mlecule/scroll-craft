@@ -1,0 +1,22 @@
+{
+  "name": "v3-decorative-with-alt",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 4,
+        "decorative": true,
+        "alt": "a cat"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].alt",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

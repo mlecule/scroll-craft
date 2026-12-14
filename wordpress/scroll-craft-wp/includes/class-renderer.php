@@ -96,19 +96,43 @@ final class Renderer {
 		$copy_class = 'sc-copy sc-copy--' . ( 'center' === $scene['align'] ? 'center' : ( 'right' === $scene['align'] ? 'trail' : 'lead' ) );
 
 		$media_html = self::background_html( $bg, $media );
+		$layout     = self::layout_of( $scene );
+		$panelled   = in_array( $layout, array( 'gallery', 'horizontal' ), true );
 
-		$layers = '';
+		// Hidden layers stay in the saved scene (so they can be switched back on) but are never rendered.
+		$visible = array();
 		foreach ( $scene['layers'] as $layer ) {
-			// Hidden layers stay in the saved scene (so they can be switched back on) but are never rendered.
-			if ( ! empty( $layer['hidden'] ) ) {
-				continue;
+			if ( empty( $layer['hidden'] ) ) {
+				$visible[] = $layer;
 			}
-			$layers .= self::layer_html( $layer );
 		}
+
+		if ( $panelled ) {
+			$body = self::rail_html( $layout, $visible, $media );
+		} else {
+			$figs  = '';
+			$copy  = '';
+			foreach ( $visible as $layer ) {
+				if ( 'image' === $layer['type'] ) {
+					$figs .= self::figure_html( $layer, $media, true );
+				} else {
+					$copy .= self::layer_html( $layer );
+				}
+			}
+			$body = ( '' !== $figs ? '<div class="scroll-craft__figures">' . $figs . '</div>' : '' ) .
+				( '' !== $copy ? '<div class="' . esc_attr( $copy_class ) . '">' . $copy . '</div>' : '' );
+		}
+		if ( '' === $body && '' === $media_html ) {
+			// Nothing renderable (every image missing, say): emit nothing rather than a blank, tall section.
+			return '';
+		}
+
+		$controls = ! empty( $scene['motionControl'] ) ? self::motion_control_html() : '';
 
 		$root = array(
 			'id'                => 'scroll-craft-' . self::$counter,
-			'class'             => 'sc-root scroll-craft' . ( '' !== $media_html ? ' scroll-craft--media' : '' ),
+			// The default stage layout keeps the exact class string of earlier versions.
+			'class'             => 'sc-root scroll-craft' . ( 'stage' !== $layout ? ' scroll-craft--layout-' . $layout : '' ) . ( '' !== $media_html ? ' scroll-craft--media' : '' ),
 			'style'             => $style,
 			'data-scroll-craft' => '1',
 		);
@@ -131,10 +155,134 @@ final class Renderer {
 
 		// $attr_string is escaped by WordPress or attribute_string(); $media_html by Media /
 		// background_html(); $layers per element in layer_html().
+		$act = $panelled ? 'pan' : 'pin';
 		return '<section ' . $attr_string . '>' .
-			'<div data-sc-act="pin" data-sc-span="' . esc_attr( self::num( $scene['span'] ) ) . '">' .
-			'<div class="sc-stage">' . $media_html . '<div class="' . esc_attr( $copy_class ) . '">' . $layers . '</div></div>' .
+			'<div data-sc-act="' . $act . '" data-sc-span="' . esc_attr( self::num( $scene['span'] ) ) . '">' .
+			'<div class="sc-stage">' . $media_html . $controls . $body . '</div>' .
 			'</div></section>';
+	}
+
+	/**
+	 * The layout of a validated scene (stage when absent: scenes from before 0.4.0).
+	 *
+	 * @param array<string,mixed> $scene Validated scene.
+	 */
+	private static function layout_of( array $scene ): string {
+		$layout = isset( $scene['layout'] ) && is_string( $scene['layout'] ) ? $scene['layout'] : 'stage';
+		return in_array( $layout, Scene::LAYOUTS, true ) ? $layout : 'stage';
+	}
+
+	/**
+	 * The visible "pause animation" switch (only when the scene asks for it).
+	 * frontend.js wires it to ScrollCraft.setMotion; without JavaScript it is hidden by CSS.
+	 */
+	private static function motion_control_html(): string {
+		return '<button type="button" class="scroll-craft__motion" aria-pressed="false" data-sc-motion-toggle data-label-off="' .
+			esc_attr__( 'Pause animation', 'scroll-craft-wp' ) . '" data-label-on="' . esc_attr__( 'Resume animation', 'scroll-craft-wp' ) . '">' .
+			esc_html__( 'Pause animation', 'scroll-craft-wp' ) . '</button>';
+	}
+
+	/**
+	 * The horizontal rail (gallery and horizontal layouts): one panel per picture or per layer.
+	 *
+	 * @param string                           $layout  gallery or horizontal.
+	 * @param array<int,array<string,mixed>>   $visible Visible layers.
+	 * @param Media_Source                     $media   Media lookup.
+	 * @return string Escaped HTML ('' when nothing renders).
+	 */
+	private static function rail_html( string $layout, array $visible, Media_Source $media ): string {
+		$panels = '';
+		if ( 'gallery' === $layout ) {
+			$intro = '';
+			foreach ( $visible as $layer ) {
+				if ( 'image' !== $layer['type'] ) {
+					$intro .= self::layer_html( $layer, false );
+				}
+			}
+			if ( '' !== $intro ) {
+				$panels .= '<div class="scroll-craft__panel scroll-craft__panel--intro">' . $intro . '</div>';
+			}
+			foreach ( $visible as $layer ) {
+				if ( 'image' === $layer['type'] ) {
+					$fig = self::figure_html( $layer, $media, false );
+					if ( '' !== $fig ) {
+						$panels .= '<div class="scroll-craft__panel scroll-craft__panel--figure">' . $fig . '</div>';
+					}
+				}
+			}
+		} else {
+			foreach ( $visible as $layer ) {
+				$inner = 'image' === $layer['type'] ? self::figure_html( $layer, $media, false ) : self::layer_html( $layer, false );
+				if ( '' !== $inner ) {
+					$panels .= '<div class="scroll-craft__panel scroll-craft__panel--' . esc_attr( 'image' === $layer['type'] ? 'figure' : 'text' ) . '">' . $inner . '</div>';
+				}
+			}
+		}
+		if ( '' === $panels ) {
+			return '';
+		}
+		return '<div class="scroll-craft__rail sc-track" data-sc-pan="0.1">' . $panels . '</div>';
+	}
+
+	/**
+	 * Motion attributes shared by every layer type: easing and entrance.
+	 *
+	 * @param array<string,mixed> $l Normalised layer.
+	 */
+	private static function motion_attrs( array $l ): string {
+		$a = '';
+		if ( ! empty( $l['ease'] ) && 'smooth' !== $l['ease'] && in_array( $l['ease'], Scene::EASES, true ) ) {
+			$a .= ' data-sc-ease="' . esc_attr( $l['ease'] ) . '"';
+		}
+		if ( ! empty( $l['fx'] ) && 'rise' !== $l['fx'] && 'kinetic' !== $l['effect'] && in_array( $l['fx'], Scene::FXS, true ) ) {
+			$a .= ' data-sc-fx="' . esc_attr( $l['fx'] ) . '"';
+		}
+		return $a;
+	}
+
+	/**
+	 * An image layer: a figure with a real <img> (alternative text from the scene), optional caption,
+	 * reveal wipe, parallax depth and scale / rotate motion.
+	 *
+	 * @param array<string,mixed> $l     Normalised image layer.
+	 * @param Media_Source        $media Media lookup.
+	 * @param bool                $cued  Whether the figure fades in and out on its own timing.
+	 * @return string Escaped HTML, or '' when the attachment is missing or not an allowed image.
+	 */
+	private static function figure_html( array $l, Media_Source $media, bool $cued ): string {
+		$alt = ! empty( $l['decorative'] ) ? '' : (string) $l['alt'];
+		$img = $media->image_html( (int) $l['image'], 'scroll-craft__img', $alt );
+		if ( '' === $img ) {
+			return '';
+		}
+		$from = (float) $l['from'];
+		$to   = null !== $l['to'] ? (float) $l['to'] : 1.0;
+		$attrs = '';
+		if ( $cued ) {
+			$cue    = self::num( $from ) . ( null !== $l['to'] ? ' ' . self::num( $to ) : '' );
+			$attrs .= ' data-sc-cue="' . esc_attr( $cue ) . '"' . self::motion_attrs( $l );
+		}
+		$inner = $img;
+		if ( null !== $l['scaleTo'] || null !== $l['rotateTo'] ) {
+			$inner = '<div class="scroll-craft__motion-wrap" data-sc-scale="1 ' . esc_attr( self::num( $l['scaleTo'] ?? 1 ) ) . '"' .
+				( null !== $l['rotateTo'] ? ' data-sc-rotate="0 ' . esc_attr( self::num( $l['rotateTo'] ) ) . '"' : '' ) .
+				' data-sc-motion-at="' . esc_attr( self::num( $from ) . ' ' . self::num( $to ) ) . '"' .
+				( ! empty( $l['ease'] ) && 'smooth' !== $l['ease'] ? ' data-sc-ease="' . esc_attr( $l['ease'] ) . '"' : '' ) . '>' . $img . '</div>';
+		}
+		$frame = '';
+		if ( 'reveal' === $l['effect'] ) {
+			$end    = min( $to, $from + max( 0.12, ( $to - $from ) * 0.5 ) );
+			$frame .= ' data-sc-reveal="' . esc_attr( in_array( $l['direction'], Scene::DIRECTIONS, true ) ? $l['direction'] : 'up' ) . '"' .
+				' data-sc-reveal-at="' . esc_attr( self::num( $from ) . ' ' . self::num( $end ) ) . '"';
+			if ( ! empty( $l['ease'] ) && 'smooth' !== $l['ease'] ) {
+				$frame .= ' data-sc-ease="' . esc_attr( $l['ease'] ) . '"';
+			}
+		}
+		if ( 0.0 !== (float) $l['depth'] ) {
+			$frame .= ' data-sc-parallax="' . esc_attr( self::num( $l['depth'] ) ) . '"';
+		}
+		$caption = '' !== $l['text'] ? '<figcaption class="scroll-craft__caption">' . esc_html( $l['text'] ) . '</figcaption>' : '';
+		return '<figure class="scroll-craft__figure"' . $attrs . '><div class="scroll-craft__frame"' . $frame . '>' . $inner . '</div>' . $caption . '</figure>';
 	}
 
 	/**
@@ -186,14 +334,24 @@ final class Renderer {
 	 * @param array<string,mixed> $l Normalised layer.
 	 * @return string Escaped HTML.
 	 */
-	private static function layer_html( array $l ): string {
-		$cue = self::num( $l['from'] ) . ( null !== $l['to'] ? ' ' . self::num( $l['to'] ) : '' );
+	private static function layer_html( array $l, bool $cued = true ): string {
+		$attrs = '';
+		if ( $cued ) {
+			$cue    = self::num( $l['from'] ) . ( null !== $l['to'] ? ' ' . self::num( $l['to'] ) : '' );
+			$attrs  = ' data-sc-cue="' . esc_attr( $cue ) . '"' . self::motion_attrs( $l );
+			if ( 'reveal' === $l['effect'] ) {
+				$attrs .= ' data-sc-reveal="up"';
+			} elseif ( 'kinetic' === $l['effect'] ) {
+				$attrs .= ' data-sc-kinetic="words"';
+			}
+		}
 
-		$attrs = ' data-sc-cue="' . esc_attr( $cue ) . '"';
-		if ( 'reveal' === $l['effect'] ) {
-			$attrs .= ' data-sc-reveal="up"';
-		} elseif ( 'kinetic' === $l['effect'] ) {
-			$attrs .= ' data-sc-kinetic="words"';
+		if ( 'stat' === $l['type'] ) {
+			// The final number is in the HTML: search engines, no-JS visitors and reduced motion all see it.
+			$from  = (float) $l['from'];
+			$count = 'data-sc-count="0 ' . esc_attr( number_format( (int) $l['value'] ) ) . '"' . ( $cued ? ' data-sc-count-at="' . esc_attr( self::num( $from ) . ' ' . self::num( min( 1, $from + 0.25 ) ) ) . '"' : '' );
+			return '<p class="scroll-craft__stat"' . $attrs . '><span class="scroll-craft__stat-number"><span ' . $count . '>' . esc_html( number_format( (int) $l['value'] ) ) . '</span>' .
+				esc_html( (string) $l['suffix'] ) . '</span> <span class="scroll-craft__stat-label">' . esc_html( $l['text'] ) . '</span></p>';
 		}
 
 		if ( 'heading' === $l['type'] ) {

@@ -21,7 +21,7 @@
   },
   "expect": {
     "values": {
-      "version": 2,
+      "version": 3,
       "span": 4,
       "spans.tablet": null,
       "spans.mobile": null,

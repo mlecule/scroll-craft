@@ -14,6 +14,11 @@
  *
  * Sections marked data-sc-manual are left alone here: the Elementor editor
  * decides when (and whether) to animate them.
+ *
+ * 0.4.0: sections mount lazily (the engine reserves their height first, so
+ * nothing shifts), responsive scroll lengths follow matchMedia change events
+ * instead of a resize timer, and the optional "Pause animation" switch drives
+ * ScrollCraft.setMotion.
  */
 ( function () {
 	'use strict';
@@ -58,7 +63,7 @@
 	function applySpan( root ) {
 		var v = root.getAttribute( 'data-sc-span-' + deviceOf( root ) );
 		if ( ! v ) { return false; }
-		var pin = root.querySelector( '[data-sc-act="pin"]' );
+		var pin = root.querySelector( '[data-sc-act="pin"],[data-sc-act="pan"]' );
 		if ( ! pin || pin.getAttribute( 'data-sc-span' ) === v ) { return false; }
 		pin.setAttribute( 'data-sc-span', v );
 		return true;
@@ -84,6 +89,9 @@
 
 	/* Stop one section and release everything it holds. Safe to call twice. */
 	function unmountRoot( root ) {
+		if ( root && root.__scLazy && typeof root.__scLazy.destroy === 'function' ) {
+			try { root.__scLazy.destroy(); } catch ( e ) { /* already gone */ }
+		}
 		if ( root && root.__scApi && typeof root.__scApi.destroy === 'function' ) {
 			try { root.__scApi.destroy(); } catch ( e ) { /* already gone */ }
 		}
@@ -97,6 +105,8 @@
 	function pruneDetached() {
 		var SC = engine();
 		if ( ! SC || ! SC.instances ) { return 0; }
+		// Engine 1.0 cleans up after itself and can prune on demand.
+		if ( typeof SC.prune === 'function' ) { return SC.prune(); }
 		var n = 0;
 		SC.instances.slice().forEach( function ( api ) {
 			var el = api && api.__root;
@@ -114,28 +124,73 @@
 		return api;
 	}
 
-	/* Re-mount sections whose device class changed (window resized across a breakpoint). */
+	/*
+	 * Responsive scroll length. A breakpoint is a media query, so the browser tells
+	 * us exactly when it is crossed: no resize listener, no timer, no polling. The
+	 * section is not torn down and re-mounted; the engine re-reads the new length
+	 * (api.refresh) or, for a section that has not mounted yet, the reserved height
+	 * is updated.
+	 */
 	var lastDevice = new WeakMap();
-	function watchBreakpoints( roots ) {
-		var timer = 0;
+	function onDeviceChange( roots ) {
 		roots.forEach( function ( r ) {
-			if ( r.hasAttribute( 'data-sc-span-tablet' ) ) { lastDevice.set( r, deviceOf( r ) ); }
+			if ( ! r.hasAttribute( 'data-sc-span-tablet' ) ) { return; }
+			var d = deviceOf( r );
+			if ( lastDevice.get( r ) === d ) { return; }
+			lastDevice.set( r, d );
+			if ( ! applySpan( r ) ) { return; }
+			var act = r.querySelector( '[data-sc-act="pin"],[data-sc-act="pan"]' );
+			if ( r.__scApi && ! r.__scApi.dead && typeof r.__scApi.refresh === 'function' ) {
+				r.__scApi.refresh();
+			} else if ( act ) {
+				act.style.height = ( parseFloat( act.getAttribute( 'data-sc-span' ) ) * 100 ) + 'vh';
+			}
 		} );
-		window.addEventListener( 'resize', function () {
-			clearTimeout( timer );
-			timer = setTimeout( function () {
-				roots.forEach( function ( r ) {
-					if ( ! r.hasAttribute( 'data-sc-span-tablet' ) || ! r.__scApi ) { return; }
-					var d = deviceOf( r );
-					if ( lastDevice.get( r ) === d ) { return; }
-					lastDevice.set( r, d );
-					if ( applySpan( r ) ) {
-						unmountRoot( r );
-						mountTracked( r );
-					}
-				} );
-			}, 200 );
-		}, { passive: true } );
+	}
+	function watchBreakpoints( roots ) {
+		var queries = {};
+		roots.forEach( function ( r ) {
+			if ( ! r.hasAttribute( 'data-sc-span-tablet' ) ) { return; }
+			lastDevice.set( r, deviceOf( r ) );
+			[ 'data-sc-bp-mobile', 'data-sc-bp-tablet' ].forEach( function ( a ) {
+				var px = parseInt( r.getAttribute( a ), 10 ) || 0;
+				if ( px ) { queries[ '(max-width: ' + px + 'px)' ] = true; }
+			} );
+		} );
+		var handler = function () { onDeviceChange( roots ); };
+		Object.keys( queries ).forEach( function ( q ) {
+			var mq = window.matchMedia( q );
+			if ( mq.addEventListener ) { mq.addEventListener( 'change', handler ); } else if ( mq.addListener ) { mq.addListener( handler ); }
+		} );
+	}
+
+	/*
+	 * The optional "Pause animation" switch. State lives in sessionStorage (this
+	 * tab only, no cookie, nothing sent anywhere) so it survives a page change.
+	 */
+	var MOTION_KEY = 'scroll-craft-motion';
+	function motionOff() {
+		try { return window.sessionStorage.getItem( MOTION_KEY ) === 'off'; } catch ( e ) { return false; }
+	}
+	function syncMotionButtons( off ) {
+		Array.prototype.forEach.call( document.querySelectorAll( '[data-sc-motion-toggle]' ), function ( b ) {
+			b.setAttribute( 'aria-pressed', off ? 'true' : 'false' );
+			b.textContent = b.getAttribute( off ? 'data-label-on' : 'data-label-off' ) || b.textContent;
+		} );
+	}
+	function initMotionControl() {
+		var SC = engine();
+		if ( ! SC || typeof SC.setMotion !== 'function' ) { return; }
+		if ( motionOff() ) { SC.setMotion( 'off' ); }
+		syncMotionButtons( motionOff() );
+		document.addEventListener( 'click', function ( e ) {
+			var b = e.target && e.target.closest ? e.target.closest( '[data-sc-motion-toggle]' ) : null;
+			if ( ! b ) { return; }
+			var off = b.getAttribute( 'aria-pressed' ) !== 'true';
+			SC.setMotion( off ? 'off' : 'auto' );
+			try { window.sessionStorage.setItem( MOTION_KEY, off ? 'off' : 'auto' ); } catch ( err ) { /* storage blocked: the switch still works for this page */ }
+			syncMotionButtons( off );
+		} );
 	}
 
 	cfg.api = {
@@ -154,9 +209,18 @@
 
 		var all = Array.prototype.slice.call( document.querySelectorAll( '.sc-root' ) );
 		var auto = all.filter( function ( r ) { return ! r.hasAttribute( 'data-sc-manual' ); } );
-		// One broken section must not stop the others from mounting.
-		auto.forEach( mountTracked );
+		// One broken section must not stop the others from mounting. Each mounts when it is
+		// near the viewport (the engine reserves its height first, so the page does not move).
+		auto.forEach( function ( root ) {
+			try {
+				applySpan( root );
+				if ( typeof SC.mountLazy === 'function' ) { SC.mountLazy( root ); } else { mountTracked( root ); }
+			} catch ( e ) {
+				if ( window.console && console.error ) { console.error( 'ScrollCraft: a section failed to mount and was left as plain content.', e ); }
+			}
+		} );
 		watchBreakpoints( auto );
+		initMotionControl();
 
 		if ( ! cfg.diagnostics || typeof SC.diagnose !== 'function' ) { return; }
 		var sections = document.querySelectorAll( '.scroll-craft:not([data-sc-manual])' );

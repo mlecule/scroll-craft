@@ -113,12 +113,12 @@ final class Html_Media implements Media_Source {
 	 * @param int    $id        Attachment ID.
 	 * @param string $css_class Class for the image.
 	 */
-	public function image_html( int $id, string $css_class ): string {
+	public function image_html( int $id, string $css_class, ?string $alt = null ): string {
 		$name = $this->name_for( $id, 'image' );
 		if ( null === $name ) {
 			return '';
 		}
-		return '<img class="' . esc_attr( $css_class ) . '" src="' . esc_attr( $this->prefix . rawurlencode( $name ) ) . '" alt="" loading="lazy" decoding="async">';
+		return '<img class="' . esc_attr( $css_class ) . '" src="' . esc_attr( $this->prefix . rawurlencode( $name ) ) . '" alt="' . esc_attr( null === $alt ? '' : $alt ) . '" loading="lazy" decoding="async">';
 	}
 
 	/**

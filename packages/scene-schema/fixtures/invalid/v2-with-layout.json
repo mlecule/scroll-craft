@@ -1,0 +1,21 @@
+{
+  "name": "v2-with-layout",
+  "input": {
+    "version": 2,
+    "layout": "gallery",
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layout",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

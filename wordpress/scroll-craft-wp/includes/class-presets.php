@@ -365,10 +365,270 @@ final class Presets {
 				),
 			),
 		);
+		$list = array_merge( $list, self::layout_presets( $p, $bg ) );
 		foreach ( $list as $i => $preset ) {
 			$list[ $i ]['builtin'] = true;
 		}
 		return $list;
+	}
+
+	/**
+	 * A picture the person still has to add. Pictures are never bundled: the preset holds a hidden
+	 * placeholder layer, and the person chooses their own file and describes it.
+	 *
+	 * @param string $label Plain-language instruction.
+	 * @return array<string,string>
+	 */
+	private static function need_picture( string $label ): array {
+		return array(
+			'role'  => 'layer.image',
+			'kind'  => 'image',
+			'label' => $label,
+		);
+	}
+
+	/**
+	 * A hidden picture placeholder layer.
+	 *
+	 * @param string              $name  Editor label.
+	 * @param float               $from  Start.
+	 * @param float|null          $to    End.
+	 * @param array<string,mixed> $extra Extra keys (effect, depth, scaleTo, direction, ease, fx, text).
+	 * @return array<string,mixed>
+	 */
+	private static function pic( string $name, float $from, ?float $to = null, array $extra = array() ): array {
+		$row = array(
+			'type'   => 'image',
+			'hidden' => true,
+			'name'   => $name,
+			'effect' => 'rise',
+			'from'   => $from,
+		);
+		if ( null !== $to ) {
+			$row['to'] = $to;
+		}
+		return $extra + $row;
+	}
+
+	/**
+	 * Presets that show off the version 3 layouts. All original: text, timing and colours only.
+	 *
+	 * @param callable $p  Palette builder.
+	 * @param callable $bg Background builder.
+	 * @return array<int,array<string,mixed>>
+	 */
+	private static function layout_presets( callable $p, callable $bg ): array {
+		return array(
+			array(
+				'id'          => 'photo-gallery',
+				'name'        => __( 'Animated photo gallery', 'scroll-craft-wp' ),
+				'description' => __( 'The page scrolls sideways through your photos, each with a caption. Add four to six pictures.', 'scroll-craft-wp' ),
+				'category'    => 'gallery',
+				'needs'       => array( self::need_picture( __( 'Add 4 to 6 photos and describe each one', 'scroll-craft-wp' ) ) ),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'gallery',
+					'span'       => 5,
+					'align'      => 'left',
+					'palette'    => $p( '#16130f', '#f6efe3', '#e0a458' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::l( 'heading', 'A season in pictures', 0.0, null, 'rise', array( 'name' => 'Title' ) ),
+						self::l( 'text', 'Scroll to move along the wall.', 0.0, null, 'rise', array( 'name' => 'Hint' ) ),
+						self::pic( 'Photo 1', 0.0, null, array( 'text' => 'First caption' ) ),
+						self::pic( 'Photo 2', 0.0, null, array( 'text' => 'Second caption' ) ),
+						self::pic( 'Photo 3', 0.0, null, array( 'text' => 'Third caption' ) ),
+						self::pic( 'Photo 4', 0.0, null, array( 'text' => 'Fourth caption' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'split-storytelling',
+				'name'        => __( 'Split-screen storytelling', 'scroll-craft-wp' ),
+				'description' => __( 'A picture on one side that changes while the story unfolds on the other.', 'scroll-craft-wp' ),
+				'category'    => 'story',
+				'needs'       => array( self::need_picture( __( 'Add two pictures, one for each half of the story', 'scroll-craft-wp' ) ) ),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'split',
+					'span'       => 5,
+					'align'      => 'left',
+					'palette'    => $p( '#0f1b2d', '#eef2f7', '#5eead4' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::pic( 'Picture: before', 0.0, 0.5, array( 'effect' => 'reveal', 'direction' => 'left' ) ),
+						self::pic( 'Picture: after', 0.5, null, array( 'effect' => 'reveal', 'direction' => 'right' ) ),
+						self::l( 'heading', 'Where we started', 0.02, 0.48, 'rise', array( 'name' => 'Chapter 1', 'fx' => 'slide-right' ) ),
+						self::l( 'heading', 'What changed', 0.52, null, 'rise', array( 'name' => 'Chapter 2', 'fx' => 'slide-right' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'product-spotlight',
+				'name'        => __( 'Product spotlight', 'scroll-craft-wp' ),
+				'description' => __( 'One product photo that grows and turns slightly, with callouts and a key number on either side.', 'scroll-craft-wp' ),
+				'category'    => 'marketing',
+				'needs'       => array( self::need_picture( __( 'Add one clear product photo', 'scroll-craft-wp' ) ) ),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'product',
+					'span'       => 5,
+					'align'      => 'left',
+					'palette'    => $p( '#f4f1ec', '#1d1b19', '#c2410c' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::pic( 'Product', 0.0, null, array( 'scaleTo' => 1.25, 'rotateTo' => 6, 'ease' => 'out' ) ),
+						self::l( 'heading', 'Built to last', 0.15, 0.8, 'rise', array( 'name' => 'Callout 1', 'level' => 3, 'fx' => 'slide-right', 'ease' => 'out' ) ),
+						array( 'type' => 'stat', 'text' => 'Years of warranty', 'value' => 10, 'effect' => 'rise', 'from' => 0.3, 'name' => 'Key number', 'ease' => 'expo' ),
+						self::l( 'text', 'One line about the feature people ask about most.', 0.45, null, 'rise', array( 'name' => 'Callout 2', 'fx' => 'slide-left' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'typographic-poster',
+				'name'        => __( 'Typographic poster', 'scroll-craft-wp' ),
+				'description' => __( 'Giant words that arrive one after another. No picture needed.', 'scroll-craft-wp' ),
+				'category'    => 'typography',
+				'needs'       => array(),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'typographic',
+					'span'       => 4,
+					'align'      => 'left',
+					'palette'    => $p( '#f2e9e4', '#22223b', '#c9184a' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::l( 'heading', 'Make it loud', 0.04, 0.4, 'kinetic', array( 'name' => 'Line 1' ) ),
+						self::l( 'heading', 'Make it clear', 0.36, 0.72, 'kinetic', array( 'name' => 'Line 2' ) ),
+						self::l( 'heading', 'Make it yours', 0.68, null, 'kinetic', array( 'name' => 'Line 3' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'layered-parallax',
+				'name'        => __( 'Layered parallax scene', 'scroll-craft-wp' ),
+				'description' => __( 'Pictures float at different depths behind a headline. Add two or three cut-out or soft photos.', 'scroll-craft-wp' ),
+				'category'    => 'media',
+				'needs'       => array( self::need_picture( __( 'Add 2 or 3 pictures to float at different depths', 'scroll-craft-wp' ) ) ),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'parallax',
+					'span'       => 4,
+					'align'      => 'center',
+					'palette'    => $p( '#101828', '#f9fafb', '#fbbf24' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::pic( 'Back picture', 0.0, null, array( 'depth' => -0.5, 'fx' => 'fade' ) ),
+						self::pic( 'Middle picture', 0.0, null, array( 'depth' => 0.2, 'fx' => 'fade' ) ),
+						self::pic( 'Front picture', 0.1, null, array( 'depth' => 0.55, 'fx' => 'zoom' ) ),
+						self::l( 'heading', 'Depth makes it real', 0.1, null, 'rise', array( 'name' => 'Headline' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'sequential-chapters',
+				'name'        => __( 'Sequential storytelling', 'scroll-craft-wp' ),
+				'description' => __( 'Five short chapters take the stage one at a time, each handing over to the next.', 'scroll-craft-wp' ),
+				'category'    => 'story',
+				'needs'       => array(),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'sequence',
+					'span'       => 7,
+					'align'      => 'center',
+					'palette'    => $p( '#14110f', '#f5ebe0', '#d5bdaf' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::l( 'heading', 'It began with a question', 0.0, 0.22, 'rise', array( 'name' => 'Stage 1', 'ease' => 'in-out' ) ),
+						self::l( 'heading', 'Then came a small test', 0.2, 0.42, 'rise', array( 'name' => 'Stage 2', 'ease' => 'in-out' ) ),
+						self::l( 'heading', 'The test grew', 0.4, 0.62, 'rise', array( 'name' => 'Stage 3', 'ease' => 'in-out' ) ),
+						self::l( 'heading', 'People joined in', 0.6, 0.82, 'rise', array( 'name' => 'Stage 4', 'ease' => 'in-out' ) ),
+						self::l( 'heading', 'And now it is yours', 0.8, null, 'rise', array( 'name' => 'Stage 5', 'ease' => 'in-out' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'horizontal-journey',
+				'name'        => __( 'Horizontal journey', 'scroll-craft-wp' ),
+				'description' => __( 'Scrolling down moves a row of steps sideways: a headline, two numbers and a button.', 'scroll-craft-wp' ),
+				'category'    => 'story',
+				'needs'       => array(),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'horizontal',
+					'span'       => 5,
+					'align'      => 'left',
+					'palette'    => $p( '#0b132b', '#f1faee', '#ffd166' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::l( 'heading', 'Follow the path', 0.0, null, 'rise', array( 'name' => 'Start' ) ),
+						array( 'type' => 'stat', 'text' => 'People helped this year', 'value' => 12500, 'suffix' => '+', 'effect' => 'rise', 'from' => 0.2, 'name' => 'Number 1' ),
+						array( 'type' => 'stat', 'text' => 'Volunteers', 'value' => 340, 'effect' => 'rise', 'from' => 0.4, 'name' => 'Number 2' ),
+						self::l( 'text', 'Every step is a person who showed up.', 0.6, null, 'rise', array( 'name' => 'Note' ) ),
+						self::l( 'button', 'Join us', 0.8, null, 'rise', array( 'name' => 'Button', 'url' => '#join' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'reveal-showcase',
+				'name'        => __( 'Picture reveal', 'scroll-craft-wp' ),
+				'description' => __( 'A full-screen picture opens like an iris as the visitor scrolls, with a caption underneath.', 'scroll-craft-wp' ),
+				'category'    => 'media',
+				'needs'       => array( self::need_picture( __( 'Add the picture to reveal', 'scroll-craft-wp' ) ) ),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'reveal',
+					'span'       => 4,
+					'align'      => 'left',
+					'palette'    => $p( '#0a0a0a', '#fafafa', '#38bdf8' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::pic( 'Picture', 0.05, null, array( 'effect' => 'reveal', 'direction' => 'iris', 'ease' => 'out', 'text' => 'A short caption' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'hero-with-actions',
+				'name'        => __( 'Hero with two actions', 'scroll-craft-wp' ),
+				'description' => __( 'A big centred headline, one supporting line and two buttons. Works on a colour or a photo.', 'scroll-craft-wp' ),
+				'category'    => 'marketing',
+				'needs'       => array(),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'hero',
+					'span'       => 3,
+					'align'      => 'center',
+					'palette'    => $p( '#1a1423', '#f7f2fa', '#ff9f1c' ),
+					'background' => $bg(),
+					'layers'     => array(
+						self::l( 'heading', 'The headline people remember', 0.0, null, 'rise', array( 'name' => 'Headline', 'ease' => 'expo' ) ),
+						self::l( 'text', 'One supporting sentence that says who it is for.', 0.12, null, 'rise', array( 'name' => 'Support' ) ),
+						self::l( 'button', 'Get started', 0.25, null, 'rise', array( 'name' => 'Primary', 'url' => '#start' ) ),
+						self::l( 'button', 'Learn more', 0.32, null, 'rise', array( 'name' => 'Secondary', 'url' => '#learn' ) ),
+					),
+				),
+			),
+			array(
+				'id'          => 'impact-call-to-action',
+				'name'        => __( 'Impact numbers and call to action', 'scroll-craft-wp' ),
+				'description' => __( 'Two numbers count up, then one clear request. Good before a donate or sign-up form.', 'scroll-craft-wp' ),
+				'category'    => 'marketing',
+				'needs'       => array(),
+				'scene'       => array(
+					'version'    => 3,
+					'layout'     => 'cta',
+					'span'       => 3,
+					'align'      => 'center',
+					'palette'    => $p( '#fff7ed', '#1c1917', '#9a3412' ),
+					'background' => $bg(),
+					'layers'     => array(
+						array( 'type' => 'stat', 'text' => 'Meals served', 'value' => 48000, 'effect' => 'rise', 'from' => 0.0, 'name' => 'Number 1', 'ease' => 'out' ),
+						array( 'type' => 'stat', 'text' => 'Neighbours welcomed', 'value' => 9200, 'effect' => 'rise', 'from' => 0.12, 'name' => 'Number 2', 'ease' => 'out' ),
+						self::l( 'button', 'Be part of it', 0.35, null, 'rise', array( 'name' => 'Button', 'url' => '#give' ) ),
+					),
+				),
+			),
+		);
 	}
 
 	/**
@@ -639,10 +899,7 @@ final class Presets {
 				$needs[] = self::need( $role, __( 'Choose your own file', 'scroll-craft-wp' ) );
 			}
 		}
-		$input['background'] = array(
-			'type'    => 'color',
-			'overlay' => $input['background']['overlay'],
-		);
+		$input = Scene::strip_media( $input );
 		$data                = array(
 			'post_type'    => self::POST_TYPE,
 			'post_status'  => 'publish',
