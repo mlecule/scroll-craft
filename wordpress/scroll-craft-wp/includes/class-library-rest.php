@@ -275,12 +275,11 @@ final class Library_REST {
 	public static function list_scenes(): \WP_REST_Response {
 		$posts = get_posts(
 			array(
-				'post_type'        => Scenes::POST_TYPE,
-				'post_status'      => array( 'publish', 'draft', 'private' ),
-				'numberposts'      => 100,
-				'orderby'          => 'date',
-				'order'            => 'DESC',
-				'suppress_filters' => true,
+				'post_type'   => Scenes::POST_TYPE,
+				'post_status' => array( 'publish', 'draft', 'private' ),
+				'numberposts' => 100,
+				'orderby'     => 'date',
+				'order'       => 'DESC',
 			)
 		);
 		$out   = array();

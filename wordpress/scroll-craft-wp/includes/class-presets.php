@@ -474,12 +474,11 @@ final class Presets {
 	public static function user_presets(): array {
 		$posts = get_posts(
 			array(
-				'post_type'        => self::POST_TYPE,
-				'post_status'      => 'publish',
-				'numberposts'      => self::MAX_USER,
-				'orderby'          => 'title',
-				'order'            => 'ASC',
-				'suppress_filters' => true,
+				'post_type'   => self::POST_TYPE,
+				'post_status' => 'publish',
+				'numberposts' => self::MAX_USER,
+				'orderby'     => 'title',
+				'order'       => 'ASC',
 			)
 		);
 		$out   = array();
@@ -617,11 +616,10 @@ final class Presets {
 		if ( 0 === $post_id && count(
 			get_posts(
 				array(
-					'post_type'        => self::POST_TYPE,
-					'post_status'      => 'publish',
-					'numberposts'      => self::MAX_USER + 1,
-					'fields'           => 'ids',
-					'suppress_filters' => true,
+					'post_type'   => self::POST_TYPE,
+					'post_status' => 'publish',
+					'numberposts' => self::MAX_USER + 1,
+					'fields'      => 'ids',
 				)
 			)
 		) >= self::MAX_USER ) {
