@@ -28,6 +28,13 @@ final class Renderer {
 	private static int $counter = 0;
 
 	/**
+	 * Whether the scene being rendered allows the two inline marks (bold and italic).
+	 *
+	 * @var bool
+	 */
+	private static bool $inline = false;
+
+	/**
 	 * Reset the counter (tests only).
 	 */
 	public static function reset_counter(): void {
@@ -82,6 +89,7 @@ final class Renderer {
 	 */
 	public static function render( array $scene, Media_Source $media, ?callable $attributes = null ): string {
 		++self::$counter;
+		self::$inline = ! empty( $scene['inlineFormat'] );
 
 		$palette = $scene['palette'];
 		$bg      = $scene['background'];
@@ -329,9 +337,25 @@ final class Renderer {
 	}
 
 	/**
+	 * Escaped text with, when the scene allows it, the two inline marks: **bold** and *italic*.
+	 * The text is escaped first and only these two tags are ever added, so no other markup can result.
+	 *
+	 * @param string $text Plain text.
+	 */
+	private static function inline( string $text ): string {
+		$html = esc_html( $text );
+		if ( ! self::$inline || false === strpos( $html, '*' ) ) {
+			return $html;
+		}
+		$html = (string) preg_replace( '/\*\*(?=\S)(.+?)(?<=\S)\*\*/u', '<strong>$1</strong>', $html );
+		return (string) preg_replace( '/(?<![*\w])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![*\w])/u', '<em>$1</em>', $html );
+	}
+
+	/**
 	 * One layer.
 	 *
-	 * @param array<string,mixed> $l Normalised layer.
+	 * @param array<string,mixed> $l     Normalised layer.
+	 * @param bool                $cued  Whether it carries animation attributes.
 	 * @return string Escaped HTML.
 	 */
 	private static function layer_html( array $l, bool $cued = true ): string {
@@ -355,13 +379,14 @@ final class Renderer {
 		}
 
 		if ( 'heading' === $l['type'] ) {
-			$tag = 'h' . (int) $l['level'];
-			return '<' . $tag . ' class="sc-display sc-display--md"' . $attrs . '>' . esc_html( $l['text'] ) . '</' . $tag . '>';
+			$tag  = 'h' . (int) $l['level'];
+			$html = 'kinetic' === $l['effect'] ? esc_html( $l['text'] ) : self::inline( $l['text'] );
+			return '<' . $tag . ' class="sc-display sc-display--md"' . $attrs . '>' . $html . '</' . $tag . '>';
 		}
 		if ( 'button' === $l['type'] ) {
 			return '<p class="scroll-craft__action"' . $attrs . '><a class="scroll-craft__button" href="' . esc_url( $l['url'] ) . '">' . esc_html( $l['text'] ) . '</a></p>';
 		}
-		$lines = array_map( 'esc_html', explode( "\n", $l['text'] ) );
+		$lines = array_map( array( self::class, 'inline' ), explode( "\n", $l['text'] ) );
 		return '<p class="sc-body"' . $attrs . '>' . implode( '<br>', $lines ) . '</p>';
 	}
 }

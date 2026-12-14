@@ -282,6 +282,11 @@
       "type": "boolean",
       "default": false,
       "description": "v3. Show a visible \"pause animation\" switch in the section."
+    },
+    "inlineFormat": {
+      "type": "boolean",
+      "default": false,
+      "description": "v3. Allow **bold** and *italic* marks in heading and paragraph text. Nothing else is ever allowed: the text stays plain, no HTML."
     }
   }
 }

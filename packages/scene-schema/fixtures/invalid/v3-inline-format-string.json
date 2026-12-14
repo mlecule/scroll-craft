@@ -1,0 +1,21 @@
+{
+  "name": "v3-inline-format-string",
+  "input": {
+    "version": 3,
+    "inlineFormat": "yes",
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "inlineFormat",
+        "code": "type"
+      }
+    ]
+  }
+}

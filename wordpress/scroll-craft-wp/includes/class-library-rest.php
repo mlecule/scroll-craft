@@ -97,6 +97,7 @@ final class Library_REST {
 				),
 			),
 			array( '/scenes/validate', array( self::post( 'validate' ) ) ),
+			array( '/scenes/preview', array( self::post( 'preview' ) ) ),
 			array(
 				'/scenes',
 				array(
@@ -265,6 +266,36 @@ final class Library_REST {
 				'ok'     => $r['ok'],
 				'errors' => $r['errors'],
 				'scene'  => $r['ok'] && null !== $r['scene'] ? Scene::to_input( $r['scene'] ) : null,
+			)
+		);
+	}
+
+	/**
+	 * POST /scenes/preview {scene}: the exact markup the front end would print for this scene, for the editor's live
+	 * preview. The scene is validated like any other, so a scene that cannot be shown returns its errors instead.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
+	 */
+	public static function preview( \WP_REST_Request $request ): \WP_REST_Response {
+		$b = self::body( $request );
+		$r = Scene::validate( $b['scene'] ?? null );
+		if ( ! $r['ok'] || null === $r['scene'] ) {
+			return new \WP_REST_Response(
+				array(
+					'ok'     => false,
+					'errors' => $r['errors'],
+					'html'   => '',
+				)
+			);
+		}
+		$visible = Renderer::visible_layers( $r['scene'] );
+		return new \WP_REST_Response(
+			array(
+				'ok'      => true,
+				'errors'  => array(),
+				'visible' => $visible,
+				'html'    => $visible > 0 ? Renderer::render( $r['scene'], new Media() ) : '',
 			)
 		);
 	}

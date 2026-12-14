@@ -113,6 +113,7 @@
 			var a = size( m.get( 'appears_at' ) );
 			var d = size( m.get( 'disappears_at' ) );
 			var txt = ( m.get( 'layer_text' ) || '' ).trim();
+			if ( ! txt && m.get( 'layer_type' ) === 'image' ) { txt = ( t.timeline && t.timeline.picture ) || 'Picture'; }
 			return {
 				type: m.get( 'layer_type' ) || 'text',
 				name: m.get( 'layer_name' ) || '',

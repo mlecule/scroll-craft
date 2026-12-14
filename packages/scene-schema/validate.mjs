@@ -50,10 +50,10 @@ export const LIMITS = Object.freeze({
 });
 
 const DEFAULT_PALETTE = Object.freeze({ canvas: "#0b0c10", ink: "#f4f2ef", accent: "#d8ff3e" });
-export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"], spans: ["tablet", "mobile"] };
+export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl", "inlineFormat"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"], spans: ["tablet", "mobile"] };
 const V2_ROOT = ["spans"];
 const V2_LAYER = ["name", "hidden"];
-const V3_ROOT = ["layout", "motionControl"];
+const V3_ROOT = ["layout", "motionControl", "inlineFormat"];
 const V3_LAYER = ["ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"];
 const IMAGE_ONLY = ["image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo"];
 const STAT_ONLY = ["value", "suffix"];
@@ -144,10 +144,11 @@ export function validateScene(input) {
   if (isV1) { for (const k of V2_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 2.`); }
   if (!isV3) { for (const k of V3_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 3.`); }
 
-  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", layout: "stage", motionControl: false, background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
+  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", layout: "stage", motionControl: false, inlineFormat: false, background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
   if (isV3) {
     scene.layout = enumOf(input.layout, LAYOUTS, "layout", "stage");
     if (input.motionControl !== undefined) { if (typeof input.motionControl !== "boolean") err("motionControl", "type", "Must be true or false."); else scene.motionControl = input.motionControl; }
+    if (input.inlineFormat !== undefined) { if (typeof input.inlineFormat !== "boolean") err("inlineFormat", "type", "Must be true or false."); else scene.inlineFormat = input.inlineFormat; }
   }
 
   if (input.title !== undefined) scene.title = plain(input.title, 0, LIMITS.titleMax, "title");
@@ -277,7 +278,7 @@ export function validateScene(input) {
  * by Scroll Craft 0.3.x if the plugin is rolled back.
  */
 export function minimalVersion(scene) {
-  if (scene.layout !== "stage" || scene.motionControl) return 3;
+  if (scene.layout !== "stage" || scene.motionControl || scene.inlineFormat) return 3;
   for (const l of scene.layers) {
     if (l.type === "image" || l.type === "stat" || l.ease !== "smooth" || l.fx !== "rise") return 3;
   }

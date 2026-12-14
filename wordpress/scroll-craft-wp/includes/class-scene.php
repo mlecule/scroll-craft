@@ -54,11 +54,11 @@ final class Scene {
 	public const SPAN_MAX       = 8;
 	public const OVERLAY_MAX    = 0.85;
 
-	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers', 'layout', 'motionControl' );
+	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers', 'layout', 'motionControl', 'inlineFormat' );
 	private const SPANS_KEYS      = array( 'tablet', 'mobile' );
 	private const V2_ROOT         = array( 'spans' );
 	private const V2_LAYER        = array( 'name', 'hidden' );
-	private const V3_ROOT         = array( 'layout', 'motionControl' );
+	private const V3_ROOT         = array( 'layout', 'motionControl', 'inlineFormat' );
 	private const V3_LAYER        = array( 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix' );
 	private const IMAGE_ONLY      = array( 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo' );
 	private const STAT_ONLY       = array( 'value', 'suffix' );
@@ -146,6 +146,9 @@ final class Scene {
 			}
 			if ( ! empty( $scene['motionControl'] ) ) {
 				$out['motionControl'] = true;
+			}
+			if ( ! empty( $scene['inlineFormat'] ) ) {
+				$out['inlineFormat'] = true;
 			}
 		}
 		$spans = array_filter( (array) ( $scene['spans'] ?? array() ), static fn( $v ) => null !== $v );
@@ -255,7 +258,7 @@ final class Scene {
 	 * @param array<string,mixed> $scene Normalised scene.
 	 */
 	public static function minimal_version( array $scene ): int {
-		if ( 'stage' !== ( $scene['layout'] ?? 'stage' ) || ! empty( $scene['motionControl'] ) ) {
+		if ( 'stage' !== ( $scene['layout'] ?? 'stage' ) || ! empty( $scene['motionControl'] ) || ! empty( $scene['inlineFormat'] ) ) {
 			return 3;
 		}
 		foreach ( $scene['layers'] as $l ) {
@@ -383,6 +386,7 @@ final class Scene {
 			'align'      => 'left',
 			'layout'     => 'stage',
 			'motionControl' => false,
+			'inlineFormat' => false,
 			'background' => null,
 			'palette'    => self::DEFAULT_PALETTE,
 			'layers'     => array(),
@@ -394,6 +398,13 @@ final class Scene {
 					$this->err( 'motionControl', 'type', 'Must be true or false.' );
 				} else {
 					$scene['motionControl'] = $input['motionControl'];
+				}
+			}
+			if ( array_key_exists( 'inlineFormat', $input ) ) {
+				if ( ! is_bool( $input['inlineFormat'] ) ) {
+					$this->err( 'inlineFormat', 'type', 'Must be true or false.' );
+				} else {
+					$scene['inlineFormat'] = $input['inlineFormat'];
 				}
 			}
 		}
