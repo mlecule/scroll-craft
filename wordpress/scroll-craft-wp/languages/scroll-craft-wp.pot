@@ -1,0 +1,2327 @@
+# Copyright (C) 2026 Scroll Craft contributors
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-14T12:56:17+00:00\n"
+"Project-Id-Version: Scroll Craft 1.0.0-rc.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/scroll-craft-wp\n"
+"X-Domain: scroll-craft-wp\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: scroll-craft-wp.php:3
+#: includes/class-elementor.php:180
+#: includes/class-scenes.php:41
+msgid "Scroll Craft"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: scroll-craft-wp.php:4
+msgid "https://github.com/mlecule/scroll-craft"
+msgstr ""
+
+#. Description of the plugin
+#: scroll-craft-wp.php:5
+msgid "Scroll-driven animated sections for WordPress. Build them with a block and visual controls. No code, no AI, no external services."
+msgstr ""
+
+#. Author of the plugin
+#: scroll-craft-wp.php:9
+msgid "Scroll Craft contributors"
+msgstr ""
+
+#: includes/class-admin.php:41
+#: includes/class-admin.php:399
+msgid "Scroll Craft library"
+msgstr ""
+
+#: includes/class-admin.php:42
+msgid "Library"
+msgstr ""
+
+#: includes/class-admin.php:82
+#: includes/class-elementor.php:152
+#: blocks/section/index.js:293
+msgid "Export JSON"
+msgstr ""
+
+#: includes/class-admin.php:83
+#: includes/class-elementor.php:153
+#: blocks/section/index.js:299
+msgid "Export HTML"
+msgstr ""
+
+#: includes/class-admin.php:100
+msgid "Preset saved."
+msgstr ""
+
+#: includes/class-admin.php:101
+msgid "Preset renamed."
+msgstr ""
+
+#: includes/class-admin.php:102
+msgid "Preset duplicated. You can rename it below."
+msgstr ""
+
+#: includes/class-admin.php:103
+msgid "Preset deleted."
+msgstr ""
+
+#: includes/class-admin.php:104
+msgid "Scene imported as a draft. Nothing existing was changed."
+msgstr ""
+
+#: includes/class-admin.php:105
+#: includes/class-elementor.php:156
+#: blocks/section/index.js:212
+#: blocks/section/index.js:268
+msgid "That did not work. Nothing was changed."
+msgstr ""
+
+#: includes/class-admin.php:136
+#: includes/class-welcome.php:179
+msgid "You are not allowed to do that."
+msgstr ""
+
+#: includes/class-admin.php:252
+msgid "Choose a .json scene file exported from Scroll Craft (up to 100 KB)."
+msgstr ""
+
+#: includes/class-admin.php:269
+msgid "Choose a file or paste the contents of one."
+msgstr ""
+
+#: includes/class-admin.php:292
+#: includes/class-admin.php:306
+msgid "That scene cannot be exported."
+msgstr ""
+
+#. translators: %d: number of text pieces.
+#: includes/class-admin.php:367
+#, php-format
+msgid "%d text piece"
+msgid_plural "%d text pieces"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-admin.php:369
+#: includes/class-elementor.php:148
+msgid "You will add:"
+msgstr ""
+
+#: includes/class-admin.php:374
+msgid "Use this preset"
+msgstr ""
+
+#: includes/class-admin.php:379
+#: includes/class-elementor.php:123
+#: blocks/section/index.js:151
+msgid "Name"
+msgstr ""
+
+#: includes/class-admin.php:381
+#: includes/class-elementor.php:141
+#: blocks/section/index.js:227
+msgid "Rename"
+msgstr ""
+
+#: includes/class-admin.php:384
+#: includes/class-elementor.php:121
+#: includes/class-elementor.php:142
+#: blocks/section/index.js:149
+#: blocks/section/index.js:230
+msgid "Delete"
+msgstr ""
+
+#: includes/class-admin.php:388
+#: includes/class-elementor.php:120
+#: includes/class-elementor.php:140
+#: blocks/section/index.js:148
+#: blocks/section/index.js:223
+msgid "Duplicate"
+msgstr ""
+
+#: includes/class-admin.php:397
+#: includes/class-welcome.php:133
+msgid "You are not allowed to see this page."
+msgstr ""
+
+#: includes/class-admin.php:420
+#: includes/class-elementor.php:137
+#: blocks/section/index.js:822
+msgid "Start from a preset"
+msgstr ""
+
+#: includes/class-admin.php:421
+msgid "Pick one, change the words and pictures, and publish. You do not need to know anything about animation."
+msgstr ""
+
+#: includes/class-admin.php:428
+#: includes/class-elementor.php:143
+#: blocks/section/index.js:239
+msgid "Your presets"
+msgstr ""
+
+#: includes/class-admin.php:431
+msgid "You have not saved any presets yet. Save one from the Scroll Craft block or Elementor widget (\"Save as my preset\"), or duplicate a built-in preset above."
+msgstr ""
+
+#: includes/class-admin.php:440
+msgid "Import a scene"
+msgstr ""
+
+#: includes/class-admin.php:441
+msgid "Import a .json scene exported from Scroll Craft on this or another site. It becomes a new draft scene; nothing existing is changed. Pictures and videos are not included: choose your own after importing."
+msgstr ""
+
+#: includes/class-admin.php:443
+msgid "Scene file"
+msgstr ""
+
+#: includes/class-admin.php:444
+msgid "Or paste the file contents"
+msgstr ""
+
+#: includes/class-admin.php:445
+#: blocks/section/index.js:300
+#: blocks/section/index.js:307
+msgid "Import"
+msgstr ""
+
+#: includes/class-admin.php:447
+msgid "Export a scene"
+msgstr ""
+
+#: includes/class-admin.php:448
+msgid "Use \"Export JSON\" or \"Export HTML\" under any scene in the Scroll Craft list. JSON can be imported on another site. HTML is a standalone page that needs no WordPress."
+msgstr ""
+
+#: includes/class-admin.php:449
+msgid "Go to my scenes"
+msgstr ""
+
+#. translators: %s: description of the page element, for example "div.site-content".
+#: includes/class-assets.php:94
+#, php-format
+msgid "Scroll Craft: this section cannot stay pinned while it animates, because a parent element (%s) clips scrolling. Ask your theme or page builder to set that element's overflow to \"visible\" (or \"clip\"). The text is still readable. Only visitors who can edit this page see this message."
+msgstr ""
+
+#: includes/class-assets.php:95
+#: includes/class-elementor.php:221
+msgid "Dismiss"
+msgstr ""
+
+#: includes/class-block.php:50
+msgid "Scroll Craft: this section has settings that cannot be used, so it is not shown to visitors."
+msgstr ""
+
+#: includes/class-block.php:57
+msgid "Scroll Craft: every text piece in this section is hidden, so nothing is shown to visitors. Show at least one piece."
+msgstr ""
+
+#. translators: %d: maximum number of text items.
+#: includes/class-elementor-scene.php:64
+#, php-format
+msgid "A section can hold up to %d text items. The extra ones are not shown."
+msgstr ""
+
+#. translators: %d: position of the text item in the list.
+#: includes/class-elementor-scene.php:79
+#, php-format
+msgid "Item %d is empty, so it is not shown."
+msgstr ""
+
+#. translators: 1: position of the text item, 2: maximum characters.
+#: includes/class-elementor-scene.php:86
+#, php-format
+msgid "Item %1$d was shortened to %2$d characters, the most this kind of item can hold."
+msgstr ""
+
+#. translators: %d: position of the item.
+#: includes/class-elementor-scene.php:122
+#, php-format
+msgid "Item %d is a picture with no image chosen yet, so it is not shown. Click \"Choose picture\"."
+msgstr ""
+
+#. translators: %d: position of the item.
+#: includes/class-elementor-scene.php:130
+#, php-format
+msgid "Item %d is a picture without a description, so it is not shown. Describe what the picture shows for people who cannot see it, or mark it decorative."
+msgstr ""
+
+#. translators: %d: position of the button in the list.
+#: includes/class-elementor-scene.php:158
+#, php-format
+msgid "Item %d is a button without a valid link, so it is not shown. Paste a full address that starts with https://, or use a # anchor, mailto: or tel: link."
+msgstr ""
+
+#. translators: %d: position of the text item.
+#: includes/class-elementor-scene.php:181
+#, php-format
+msgid "Item %d is set to disappear before it appears, so it will stay on screen. Set \"Disappears at\" higher than \"Appears at\", or 0 to keep it."
+msgstr ""
+
+#: includes/class-elementor-scene.php:381
+msgid "Background is set to Image, but no image is chosen yet. Click \"Choose image\" in the Background section."
+msgstr ""
+
+#: includes/class-elementor-scene.php:393
+msgid "Background is set to Video, but no video is chosen yet. Click \"Choose video\" in the Background section."
+msgstr ""
+
+#: includes/class-elementor-scene.php:405
+msgid "Tip: add a cover image for the video. Visitors see it while the video loads, with reduced motion, or if scripts are blocked."
+msgstr ""
+
+#: includes/class-elementor-widget.php:48
+msgid "Scroll Craft Section"
+msgstr ""
+
+#: includes/class-elementor-widget.php:174
+msgid "Layout"
+msgstr ""
+
+#: includes/class-elementor-widget.php:178
+#: blocks/section/index.js:898
+msgid "Arrangement"
+msgstr ""
+
+#: includes/class-elementor-widget.php:182
+#: blocks/section/index.js:107
+msgid "Text over the background (default)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:183
+#: blocks/section/index.js:108
+msgid "Hero: big centred headline"
+msgstr ""
+
+#: includes/class-elementor-widget.php:184
+#: blocks/section/index.js:109
+msgid "Call to action"
+msgstr ""
+
+#: includes/class-elementor-widget.php:185
+#: blocks/section/index.js:110
+msgid "Split screen: picture and text"
+msgstr ""
+
+#: includes/class-elementor-widget.php:186
+#: blocks/section/index.js:111
+msgid "Gallery that scrolls sideways"
+msgstr ""
+
+#: includes/class-elementor-widget.php:187
+#: includes/class-presets.php:708
+#: blocks/section/index.js:112
+msgid "Horizontal journey"
+msgstr ""
+
+#: includes/class-elementor-widget.php:188
+#: blocks/section/index.js:113
+msgid "Sequence: one at a time"
+msgstr ""
+
+#: includes/class-elementor-widget.php:189
+#: blocks/section/index.js:114
+msgid "Giant type"
+msgstr ""
+
+#: includes/class-elementor-widget.php:190
+#: blocks/section/index.js:115
+msgid "Layered parallax"
+msgstr ""
+
+#: includes/class-elementor-widget.php:191
+#: includes/class-presets.php:200
+#: blocks/section/index.js:116
+msgid "Product showcase"
+msgstr ""
+
+#: includes/class-elementor-widget.php:192
+#: includes/class-presets.php:755
+#: blocks/section/index.js:117
+msgid "Picture reveal"
+msgstr ""
+
+#: includes/class-elementor-widget.php:194
+msgid "Changes how the pieces are arranged. When timing looks wrong, pick Text over the background."
+msgstr ""
+
+#: includes/class-elementor-widget.php:200
+#: blocks/section/index.js:899
+msgid "Let visitors turn motion off"
+msgstr ""
+
+#: includes/class-elementor-widget.php:204
+msgid "Adds a small \"Pause animations\" button for visitors. Reduced-motion settings are always respected."
+msgstr ""
+
+#: includes/class-elementor-widget.php:209
+#: includes/class-elementor.php:107
+#: blocks/section/index.js:135
+#: blocks/section/index.js:811
+msgid "Timeline"
+msgstr ""
+
+#: includes/class-elementor-widget.php:221
+msgid "Presets, reuse and export"
+msgstr ""
+
+#: includes/class-elementor-widget.php:238
+msgid "Your content"
+msgstr ""
+
+#: includes/class-elementor-widget.php:245
+msgid "A Scroll Craft section stays on screen while the visitor scrolls, and your text appears one piece at a time. Add the pieces below, in the order they should appear."
+msgstr ""
+
+#: includes/class-elementor-widget.php:255
+#: blocks/section/index.js:543
+msgid "Kind"
+msgstr ""
+
+#: includes/class-elementor-widget.php:259
+#: includes/class-elementor-widget.php:534
+#: blocks/section/index.js:496
+#: blocks/section/index.js:546
+msgid "Heading"
+msgstr ""
+
+#: includes/class-elementor-widget.php:260
+#: includes/class-elementor-widget.php:534
+#: blocks/section/index.js:496
+#: blocks/section/index.js:547
+msgid "Paragraph"
+msgstr ""
+
+#: includes/class-elementor-widget.php:261
+#: includes/class-elementor-widget.php:534
+#: blocks/section/index.js:496
+#: blocks/section/index.js:548
+msgid "Button"
+msgstr ""
+
+#: includes/class-elementor-widget.php:262
+#: includes/class-elementor-widget.php:534
+#: includes/class-elementor-widget.php:617
+#: blocks/section/index.js:129
+#: blocks/section/index.js:496
+#: blocks/section/index.js:549
+#: blocks/section/index.js:564
+msgid "Picture"
+msgstr ""
+
+#: includes/class-elementor-widget.php:263
+#: blocks/section/index.js:550
+msgid "Number that counts up"
+msgstr ""
+
+#: includes/class-elementor-widget.php:270
+msgid "Text (for a picture: its caption; for a number: what it counts)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:274
+msgid "Type your text here"
+msgstr ""
+
+#: includes/class-elementor-widget.php:282
+#: blocks/section/index.js:540
+msgid "Name (just for you)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:284
+#: blocks/section/index.js:540
+msgid "For example: Opening line"
+msgstr ""
+
+#: includes/class-elementor-widget.php:285
+msgid "Shown in the timeline and this list. Visitors never see it."
+msgstr ""
+
+#: includes/class-elementor-widget.php:293
+msgid "Hide from the published page"
+msgstr ""
+
+#: includes/class-elementor-widget.php:297
+msgid "Hidden"
+msgstr ""
+
+#: includes/class-elementor-widget.php:298
+msgid "Shown"
+msgstr ""
+
+#: includes/class-elementor-widget.php:299
+msgid "Keeps this piece here so you can bring it back, but visitors do not see it."
+msgstr ""
+
+#: includes/class-elementor-widget.php:305
+msgid "Heading size for search engines"
+msgstr ""
+
+#: includes/class-elementor-widget.php:309
+msgid "Main (H2)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:310
+msgid "Sub (H3)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:311
+msgid "Minor (H4)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:313
+msgid "This is about page structure, not looks. Change the look under Style."
+msgstr ""
+
+#: includes/class-elementor-widget.php:320
+#: blocks/section/index.js:588
+msgid "Link"
+msgstr ""
+
+#: includes/class-elementor-widget.php:331
+#: includes/class-elementor-widget.php:345
+#: includes/class-elementor-widget.php:388
+#: blocks/section/index.js:599
+msgid "How it appears"
+msgstr ""
+
+#: includes/class-elementor-widget.php:335
+#: includes/class-elementor-widget.php:349
+#: includes/class-elementor-widget.php:392
+msgid "Rise and fade in"
+msgstr ""
+
+#: includes/class-elementor-widget.php:336
+#: includes/class-elementor-widget.php:350
+#: includes/class-elementor-widget.php:393
+#: blocks/section/index.js:602
+msgid "Wipe in"
+msgstr ""
+
+#: includes/class-elementor-widget.php:337
+#: blocks/section/index.js:603
+msgid "Word by word"
+msgstr ""
+
+#: includes/class-elementor-widget.php:358
+msgid "Choose picture"
+msgstr ""
+
+#: includes/class-elementor-widget.php:367
+msgid "Describe the picture"
+msgstr ""
+
+#: includes/class-elementor-widget.php:369
+#: blocks/section/index.js:566
+msgid "Read aloud to people who cannot see it. Say what the picture shows, in a short sentence."
+msgstr ""
+
+#: includes/class-elementor-widget.php:378
+#: blocks/section/index.js:565
+msgid "Decoration only (no description needed)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:401
+#: blocks/section/index.js:629
+msgid "Wipe direction"
+msgstr ""
+
+#: includes/class-elementor-widget.php:405
+#: blocks/section/index.js:630
+msgid "Upwards"
+msgstr ""
+
+#: includes/class-elementor-widget.php:406
+#: blocks/section/index.js:630
+msgid "Downwards"
+msgstr ""
+
+#: includes/class-elementor-widget.php:407
+#: includes/class-elementor-widget.php:501
+#: blocks/section/index.js:627
+#: blocks/section/index.js:630
+msgid "From the left"
+msgstr ""
+
+#: includes/class-elementor-widget.php:408
+#: includes/class-elementor-widget.php:500
+#: blocks/section/index.js:627
+#: blocks/section/index.js:630
+msgid "From the right"
+msgstr ""
+
+#: includes/class-elementor-widget.php:409
+#: blocks/section/index.js:630
+msgid "Opens from the middle"
+msgstr ""
+
+#: includes/class-elementor-widget.php:420
+msgid "Depth (parallax, -60 to 60)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:425
+#: blocks/section/index.js:633
+msgid "Positive moves faster than the page, negative slower. 0 keeps it still."
+msgstr ""
+
+#: includes/class-elementor-widget.php:432
+msgid "Grow or shrink to (% size, 50 to 250)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:436
+msgid "Leave empty for no size change."
+msgstr ""
+
+#: includes/class-elementor-widget.php:443
+msgid "Turn by (degrees, -30 to 30)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:454
+#: blocks/section/index.js:571
+msgid "Final number"
+msgstr ""
+
+#: includes/class-elementor-widget.php:465
+#: blocks/section/index.js:572
+msgid "After the number (for example + or %)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:474
+#: blocks/section/index.js:623
+msgid "Feel of the movement"
+msgstr ""
+
+#: includes/class-elementor-widget.php:478
+#: blocks/section/index.js:624
+msgid "Smooth (default)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:479
+#: blocks/section/index.js:624
+msgid "Steady"
+msgstr ""
+
+#: includes/class-elementor-widget.php:480
+#: blocks/section/index.js:624
+msgid "Starts slow"
+msgstr ""
+
+#: includes/class-elementor-widget.php:481
+#: blocks/section/index.js:624
+msgid "Ends slow"
+msgstr ""
+
+#: includes/class-elementor-widget.php:482
+#: blocks/section/index.js:624
+msgid "Slow at both ends"
+msgstr ""
+
+#: includes/class-elementor-widget.php:483
+#: blocks/section/index.js:624
+msgid "Quick burst"
+msgstr ""
+
+#: includes/class-elementor-widget.php:484
+#: blocks/section/index.js:624
+msgid "Overshoots a little"
+msgstr ""
+
+#: includes/class-elementor-widget.php:486
+msgid "Only changes how the movement feels, never when it happens."
+msgstr ""
+
+#: includes/class-elementor-widget.php:492
+#: blocks/section/index.js:626
+msgid "Direction it comes from"
+msgstr ""
+
+#: includes/class-elementor-widget.php:496
+msgid "From below"
+msgstr ""
+
+#: includes/class-elementor-widget.php:497
+#: blocks/section/index.js:627
+msgid "Just fade"
+msgstr ""
+
+#: includes/class-elementor-widget.php:498
+#: blocks/section/index.js:627
+msgid "Grow in"
+msgstr ""
+
+#: includes/class-elementor-widget.php:499
+#: blocks/section/index.js:627
+msgid "Zoom in"
+msgstr ""
+
+#: includes/class-elementor-widget.php:508
+msgid "Appears at (% of the scroll)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:513
+msgid "0% shows it straight away. Higher numbers make the visitor scroll further first."
+msgstr ""
+
+#: includes/class-elementor-widget.php:519
+msgid "Disappears at (% of the scroll)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:524
+msgid "0 means it stays until the section ends. Otherwise use a number higher than \"Appears at\"."
+msgstr ""
+
+#: includes/class-elementor-widget.php:531
+msgid "Text pieces"
+msgstr ""
+
+#: includes/class-elementor-widget.php:534
+#: blocks/section/index.js:496
+msgid "Number"
+msgstr ""
+
+#: includes/class-elementor-widget.php:534
+#: includes/class-elementor.php:117
+#: blocks/section/index.js:145
+msgid "hidden"
+msgstr ""
+
+#: includes/class-elementor-widget.php:539
+msgid "Tell your story as visitors scroll"
+msgstr ""
+
+#: includes/class-elementor-widget.php:546
+msgid "Add a short line that explains what you do. It fades in a moment after the headline."
+msgstr ""
+
+#: includes/class-elementor-widget.php:557
+msgid "Name for screen readers (optional)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:559
+msgid "For example: Our story"
+msgstr ""
+
+#: includes/class-elementor-widget.php:572
+msgid "Scrolling"
+msgstr ""
+
+#: includes/class-elementor-widget.php:577
+#: includes/class-elementor.php:124
+#: blocks/section/index.js:152
+msgid "Scroll length (screens)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:584
+msgid "How many screens of scrolling the section lasts. Longer means a slower story. Tablet and mobile use the desktop number unless you set their own."
+msgstr ""
+
+#: includes/class-elementor-widget.php:591
+msgid "Play the animation in this editor"
+msgstr ""
+
+#: includes/class-elementor-widget.php:594
+msgid "Yes"
+msgstr ""
+
+#: includes/class-elementor-widget.php:595
+msgid "No"
+msgstr ""
+
+#: includes/class-elementor-widget.php:597
+msgid "Off keeps the page easy to scroll and edit here: you see all the text laid out. Turn it on to scroll through the real animation. Visitors always see the animation. Only this editor preview is affected."
+msgstr ""
+
+#: includes/class-elementor-widget.php:607
+#: includes/class-elementor-widget.php:612
+#: blocks/section/index.js:869
+msgid "Background"
+msgstr ""
+
+#: includes/class-elementor-widget.php:616
+#: blocks/section/index.js:874
+msgid "Solid colour"
+msgstr ""
+
+#: includes/class-elementor-widget.php:618
+msgid "Video (moves as you scroll)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:625
+msgid "Choose image"
+msgstr ""
+
+#: includes/class-elementor-widget.php:636
+msgid "Choose video"
+msgstr ""
+
+#: includes/class-elementor-widget.php:641
+msgid "Short MP4 or WebM clips work best. The video plays forwards and backwards as the visitor scrolls."
+msgstr ""
+
+#: includes/class-elementor-widget.php:648
+msgid "Cover image for the video"
+msgstr ""
+
+#: includes/class-elementor-widget.php:653
+msgid "Shown while the video loads, when visitors prefer reduced motion, and if scripts are blocked."
+msgstr ""
+
+#: includes/class-elementor-widget.php:660
+msgid "Darken the background (%)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:665
+msgid "Makes text easier to read on top of a picture or video."
+msgstr ""
+
+#: includes/class-elementor-widget.php:679
+msgid "Colours"
+msgstr ""
+
+#: includes/class-elementor-widget.php:684
+#: blocks/section/index.js:911
+msgid "Background colour"
+msgstr ""
+
+#: includes/class-elementor-widget.php:685
+#: blocks/section/index.js:911
+msgid "Text colour"
+msgstr ""
+
+#: includes/class-elementor-widget.php:686
+msgid "Button and highlight colour"
+msgstr ""
+
+#: includes/class-elementor-widget.php:707
+msgid "Text layout"
+msgstr ""
+
+#: includes/class-elementor-widget.php:714
+msgid "Where the text sits (desktop)"
+msgstr ""
+
+#: includes/class-elementor-widget.php:719
+#: blocks/section/index.js:908
+msgid "Bottom left"
+msgstr ""
+
+#: includes/class-elementor-widget.php:720
+#: includes/class-elementor-widget.php:733
+#: blocks/section/index.js:908
+msgid "Centre"
+msgstr ""
+
+#: includes/class-elementor-widget.php:721
+#: blocks/section/index.js:908
+msgid "Bottom right"
+msgstr ""
+
+#: includes/class-elementor-widget.php:728
+msgid "Text alignment"
+msgstr ""
+
+#: includes/class-elementor-widget.php:732
+msgid "Left"
+msgstr ""
+
+#: includes/class-elementor-widget.php:734
+msgid "Right"
+msgstr ""
+
+#: includes/class-elementor-widget.php:745
+msgid "Text block width"
+msgstr ""
+
+#: includes/class-elementor-widget.php:771
+msgid "Headings"
+msgstr ""
+
+#: includes/class-elementor-widget.php:787
+msgid "Paragraphs"
+msgstr ""
+
+#: includes/class-elementor-widget.php:803
+msgid "Buttons"
+msgstr ""
+
+#: includes/class-elementor-widget.php:868
+msgid "This section cannot be shown yet. Add at least one text piece with some text."
+msgstr ""
+
+#: includes/class-elementor-widget.php:875
+msgid "Every text piece is hidden, so visitors will see nothing. Show at least one piece."
+msgstr ""
+
+#: includes/class-elementor.php:108
+#: blocks/section/index.js:136
+msgid "Drag a bar to move it, drag its ends to change when it appears and when it goes. Or use the arrow keys on a selected end, or the number boxes below."
+msgstr ""
+
+#: includes/class-elementor.php:109
+msgid "No text pieces yet. Add one under \"Your content\" to see it here."
+msgstr ""
+
+#: includes/class-elementor.php:110
+#: blocks/section/index.js:138
+msgid "Position in the scroll"
+msgstr ""
+
+#: includes/class-elementor.php:111
+#: blocks/section/index.js:139
+msgid "Playhead"
+msgstr ""
+
+#: includes/class-elementor.php:112
+#: blocks/section/index.js:140
+msgid "Appears at (%)"
+msgstr ""
+
+#: includes/class-elementor.php:113
+#: blocks/section/index.js:141
+msgid "Gone at (%)"
+msgstr ""
+
+#: includes/class-elementor.php:114
+#: blocks/section/index.js:142
+msgid "Stays until the end"
+msgstr ""
+
+#: includes/class-elementor.php:115
+#: blocks/section/index.js:143
+msgid "Show on the page"
+msgstr ""
+
+#: includes/class-elementor.php:116
+#: blocks/section/index.js:144
+msgid "Hide from the page"
+msgstr ""
+
+#: includes/class-elementor.php:118
+#: blocks/section/index.js:146
+msgid "Move earlier in the list"
+msgstr ""
+
+#: includes/class-elementor.php:119
+#: blocks/section/index.js:147
+msgid "Move later in the list"
+msgstr ""
+
+#: includes/class-elementor.php:122
+#: blocks/section/index.js:150
+msgid "Reset timing"
+msgstr ""
+
+#: includes/class-elementor.php:125
+#: blocks/section/index.js:153
+msgid "Nothing overlaps."
+msgstr ""
+
+#: includes/class-elementor.php:126
+#: blocks/section/index.js:154
+msgid "Pieces overlap from %1 to %2 (up to %3 at once)."
+msgstr ""
+
+#: includes/class-elementor.php:127
+#: blocks/section/index.js:155
+msgid "Piece"
+msgstr ""
+
+#: includes/class-elementor.php:128
+#: blocks/section/index.js:156
+msgid "Appears at"
+msgstr ""
+
+#: includes/class-elementor.php:129
+#: blocks/section/index.js:157
+msgid "Gone at"
+msgstr ""
+
+#: includes/class-elementor.php:130
+#: blocks/section/index.js:158
+msgid "Preview device"
+msgstr ""
+
+#: includes/class-elementor.php:131
+#: blocks/section/index.js:159
+msgid "Desktop"
+msgstr ""
+
+#: includes/class-elementor.php:132
+#: blocks/section/index.js:160
+msgid "Tablet"
+msgstr ""
+
+#: includes/class-elementor.php:133
+#: blocks/section/index.js:161
+msgid "Mobile"
+msgstr ""
+
+#: includes/class-elementor.php:135
+msgid "Previewing the real animation. The page is scrolled to the playhead."
+msgstr ""
+
+#: includes/class-elementor.php:136
+msgid "Stop previewing and return to editing"
+msgstr ""
+
+#: includes/class-elementor.php:138
+#: blocks/section/index.js:235
+msgid "Pick a starting point, then change the words and pictures. Undo (Ctrl or Cmd + Z) brings your previous version back."
+msgstr ""
+
+#: includes/class-elementor.php:139
+#: blocks/section/index.js:222
+msgid "Use this"
+msgstr ""
+
+#: includes/class-elementor.php:144
+#: blocks/section/index.js:240
+msgid "None yet. Save this section below to reuse it."
+msgstr ""
+
+#: includes/class-elementor.php:145
+#: blocks/section/index.js:241
+msgid "Save this section as my preset"
+msgstr ""
+
+#: includes/class-elementor.php:146
+#: blocks/section/index.js:241
+msgid "Name, for example \"Team intro\""
+msgstr ""
+
+#: includes/class-elementor.php:147
+#: blocks/section/index.js:245
+msgid "Save preset"
+msgstr ""
+
+#: includes/class-elementor.php:149
+msgid "Reuse a scene made in the block editor or with a shortcode"
+msgstr ""
+
+#: includes/class-elementor.php:150
+msgid "Load"
+msgstr ""
+
+#: includes/class-elementor.php:151
+msgid "Save this section as a reusable scene (shortcode and block editor)"
+msgstr ""
+
+#: includes/class-elementor.php:154
+msgid "Import: paste the contents of a scene file"
+msgstr ""
+
+#: includes/class-elementor.php:155
+msgid "Import as a new draft scene"
+msgstr ""
+
+#: includes/class-elementor.php:157
+msgid "The list could not be loaded. Reload the editor to try again."
+msgstr ""
+
+#: includes/class-elementor.php:158
+#: blocks/section/index.js:229
+msgid "Delete this preset? Sections already made from it are not affected."
+msgstr ""
+
+#: includes/class-elementor.php:159
+msgid "Applied. Undo brings your previous version back."
+msgstr ""
+
+#: includes/class-elementor.php:160
+#: blocks/section/index.js:290
+msgid "JSON can be imported on another site. HTML is a standalone page that needs no WordPress. Pictures and videos are listed, not included."
+msgstr ""
+
+#: includes/class-elementor.php:217
+msgid "This section cannot stay pinned while it animates, because the Elementor container around it clips scrolling. Click that container, open Advanced → Layout → Overflow and choose \"Default\". The text is still readable meanwhile."
+msgstr ""
+
+#: includes/class-elementor.php:218
+msgid "This section cannot stay pinned while it animates, because the Elementor section or column around it clips scrolling. Click it, open Advanced → Layout → Overflow and choose \"Default\"."
+msgstr ""
+
+#. translators: %s: description of the page element, for example "div.site-content".
+#: includes/class-elementor.php:220
+#, php-format
+msgid "This section cannot stay pinned while it animates, because your theme or custom CSS (%s) clips scrolling. Try the \"Elementor Full Width\" or \"Elementor Canvas\" page layout in Page Settings, or ask the theme author to set that element's overflow to \"visible\" or \"clip\"."
+msgstr ""
+
+#. translators: %d: number of hidden text pieces.
+#: includes/class-html-export.php:56
+#, php-format
+msgid "%d hidden text piece was left out of the page (it stays in your WordPress scene)."
+msgid_plural "%d hidden text pieces were left out of the page (they stay in your WordPress scene)."
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/class-html-export.php:59
+msgid "Every text piece is hidden, so the page would be empty. Show at least one piece before exporting."
+msgstr ""
+
+#: includes/class-html-export.php:68
+msgid "Layer names are editor labels and are not part of the page."
+msgstr ""
+
+#. translators: %s: media role such as background.image.
+#: includes/class-html-export.php:85
+#, php-format
+msgid "The %s file is missing or not a supported type, so the page uses a plain colour there."
+msgstr ""
+
+#: includes/class-html-export.php:92
+msgid "Scroll-controlled video loads its clip with the browser fetch API, which browsers block for files opened straight from disk (file://). Open the page through a web server, or any static host, for the video to move."
+msgstr ""
+
+#: includes/class-html-export.php:95
+msgid "Copy the files listed under \"Media\" into a folder called \"media\" next to the page. The page does not contain or download them."
+msgstr ""
+
+#: includes/class-html-export.php:97
+msgid "Reduced motion, JavaScript-off and engine-failure fallbacks work exactly as on your site: the text is real HTML."
+msgstr ""
+
+#: includes/class-library-rest.php:41
+msgid "Sorry, you are not allowed to do that."
+msgstr ""
+
+#: includes/class-library-rest.php:204
+msgid "You cannot change that preset. Built-in presets are read-only: duplicate one to make your own."
+msgstr ""
+
+#: includes/class-library-rest.php:234
+msgid "You cannot delete that preset. Built-in presets cannot be deleted."
+msgstr ""
+
+#: includes/class-library-rest.php:370
+msgid "The scene could not be saved."
+msgstr ""
+
+#: includes/class-library-rest.php:521
+#: includes/class-presets.php:1069
+#: includes/class-presets.php:1201
+msgid "That preset no longer exists."
+msgstr ""
+
+#: includes/class-library.php:77
+msgid "Untitled scene"
+msgstr ""
+
+#: includes/class-library.php:96
+msgid "That scene does not exist or you cannot edit it."
+msgstr ""
+
+#: includes/class-library.php:103
+msgid "That scene has no Scroll Craft section in it."
+msgstr ""
+
+#: includes/class-library.php:191
+msgid "You are not allowed to import scenes."
+msgstr ""
+
+#: includes/class-library.php:210
+msgid "Imported scene"
+msgstr ""
+
+#: includes/class-library.php:213
+msgid "The scene could not be saved. Nothing was changed."
+msgstr ""
+
+#: includes/class-plugin.php:67
+msgid "Scroll Craft is ready. Edit any page, add the \"Scroll Craft Section\" block and change its text in the sidebar. No code needed."
+msgstr ""
+
+#: includes/class-plugin.php:68
+#: includes/class-welcome.php:41
+#: includes/class-welcome.php:42
+msgid "Start here"
+msgstr ""
+
+#: includes/class-presets.php:44
+msgid "Scroll Craft presets"
+msgstr ""
+
+#: includes/class-presets.php:45
+msgid "Preset"
+msgstr ""
+
+#: includes/class-presets.php:125
+msgid "Fade-in content"
+msgstr ""
+
+#: includes/class-presets.php:126
+msgid "A headline and two short lines that fade in one after another. The gentlest way to add motion."
+msgstr ""
+
+#: includes/class-presets.php:144
+msgid "Slide-in content"
+msgstr ""
+
+#: includes/class-presets.php:145
+msgid "Text wipes in from the side, with the copy sitting on the right. Good beside a photo on the left of your page."
+msgstr ""
+
+#: includes/class-presets.php:162
+msgid "Parallax imagery"
+msgstr ""
+
+#: includes/class-presets.php:163
+msgid "A full-screen picture with a short caption that appears over it. Pick your own photo."
+msgstr ""
+
+#: includes/class-presets.php:165
+msgid "Choose a large landscape photo"
+msgstr ""
+
+#: includes/class-presets.php:180
+msgid "Pinned storytelling"
+msgstr ""
+
+#: includes/class-presets.php:181
+msgid "The screen stays put while four short chapters appear in turn, each replacing the last."
+msgstr ""
+
+#: includes/class-presets.php:201
+msgid "A product photo with a name, a one-line benefit and a button. Replace the words and the picture."
+msgstr ""
+
+#: includes/class-presets.php:203
+msgid "Choose a product photo"
+msgstr ""
+
+#: includes/class-presets.php:229
+msgid "Image reveal"
+msgstr ""
+
+#: includes/class-presets.php:230
+msgid "A picture first, then a heading that wipes in across it and a line that follows."
+msgstr ""
+
+#: includes/class-presets.php:232
+msgid "Choose the picture to reveal"
+msgstr ""
+
+#: includes/class-presets.php:247
+msgid "Animated typography"
+msgstr ""
+
+#: includes/class-presets.php:248
+msgid "Big words arrive one at a time. Best with short, punchy headlines."
+msgstr ""
+
+#: includes/class-presets.php:265
+#: blocks/section/index.js:876
+msgid "Scroll-controlled video"
+msgstr ""
+
+#: includes/class-presets.php:266
+msgid "A short video that plays forwards and backwards as the visitor scrolls, with a caption on top."
+msgstr ""
+
+#: includes/class-presets.php:269
+msgid "Choose a short MP4 or WebM clip (5 to 15 seconds)"
+msgstr ""
+
+#: includes/class-presets.php:270
+msgid "Choose a cover image (shown while the video loads)"
+msgstr ""
+
+#: includes/class-presets.php:286
+msgid "Multi-layer storytelling"
+msgstr ""
+
+#: includes/class-presets.php:287
+msgid "Six pieces of text that overlap on purpose: a title that stays, with lines arriving and leaving around it."
+msgstr ""
+
+#: includes/class-presets.php:318
+msgid "Hero banner"
+msgstr ""
+
+#: includes/class-presets.php:319
+msgid "A bold opening for the top of a page: headline, sub-line and a button, over your photo."
+msgstr ""
+
+#: includes/class-presets.php:321
+msgid "Choose a hero photo"
+msgstr ""
+
+#: includes/class-presets.php:347
+msgid "Call-to-action section"
+msgstr ""
+
+#: includes/class-presets.php:348
+msgid "A short, high-contrast closing section that asks for one thing. Use it at the end of a page."
+msgstr ""
+
+#: includes/class-presets.php:431
+msgid "Animated photo gallery"
+msgstr ""
+
+#: includes/class-presets.php:432
+msgid "The page scrolls sideways through your photos, each with a caption. Add four to six pictures."
+msgstr ""
+
+#: includes/class-presets.php:434
+msgid "Add 4 to 6 photos and describe each one"
+msgstr ""
+
+#: includes/class-presets.php:454
+msgid "Split-screen storytelling"
+msgstr ""
+
+#: includes/class-presets.php:455
+msgid "A picture on one side that changes while the story unfolds on the other."
+msgstr ""
+
+#: includes/class-presets.php:457
+msgid "Add two pictures, one for each half of the story"
+msgstr ""
+
+#: includes/class-presets.php:511
+msgid "Product spotlight"
+msgstr ""
+
+#: includes/class-presets.php:512
+msgid "One product photo that grows and turns slightly, with callouts and a key number on either side."
+msgstr ""
+
+#: includes/class-presets.php:514
+msgid "Add one clear product photo"
+msgstr ""
+
+#: includes/class-presets.php:571
+msgid "Typographic poster"
+msgstr ""
+
+#: includes/class-presets.php:572
+msgid "Giant words that arrive one after another. No picture needed."
+msgstr ""
+
+#: includes/class-presets.php:591
+msgid "Layered parallax scene"
+msgstr ""
+
+#: includes/class-presets.php:592
+msgid "Pictures float at different depths behind a headline. Add two or three cut-out or soft photos."
+msgstr ""
+
+#: includes/class-presets.php:594
+msgid "Add 2 or 3 pictures to float at different depths"
+msgstr ""
+
+#: includes/class-presets.php:636
+msgid "Sequential storytelling"
+msgstr ""
+
+#: includes/class-presets.php:637
+msgid "Five short chapters take the stage one at a time, each handing over to the next."
+msgstr ""
+
+#: includes/class-presets.php:709
+msgid "Scrolling down moves a row of steps sideways: a headline, two numbers and a button."
+msgstr ""
+
+#: includes/class-presets.php:756
+msgid "A full-screen picture opens like an iris as the visitor scrolls, with a caption underneath."
+msgstr ""
+
+#: includes/class-presets.php:758
+msgid "Add the picture to reveal"
+msgstr ""
+
+#: includes/class-presets.php:783
+msgid "Hero with two actions"
+msgstr ""
+
+#: includes/class-presets.php:784
+msgid "A big centred headline, one supporting line and two buttons. Works on a colour or a photo."
+msgstr ""
+
+#: includes/class-presets.php:834
+msgid "Impact numbers and call to action"
+msgstr ""
+
+#: includes/class-presets.php:835
+msgid "Two numbers count up, then one clear request. Good before a donate or sign-up form."
+msgstr ""
+
+#: includes/class-presets.php:1113
+msgid "Give the preset a name."
+msgstr ""
+
+#. translators: %d: maximum number of presets one person may keep.
+#: includes/class-presets.php:1137
+#, php-format
+msgid "You can keep up to %d presets of your own. Delete one first."
+msgstr ""
+
+#. translators: %d: maximum number of presets on the site.
+#: includes/class-presets.php:1151
+#, php-format
+msgid "This site's preset library is full (%d presets). Ask an administrator to delete some."
+msgstr ""
+
+#: includes/class-presets.php:1164
+msgid "Choose your own file"
+msgstr ""
+
+#: includes/class-presets.php:1180
+msgid "The preset could not be saved."
+msgstr ""
+
+#. translators: %s: preset name.
+#. translators: %s: layer name
+#: includes/class-presets.php:1204
+#: blocks/section/index.js:747
+#, js-format,php-format
+msgid "%s (copy)"
+msgstr ""
+
+#: includes/class-renderer.php:189
+#: includes/class-renderer.php:190
+msgid "Pause animation"
+msgstr ""
+
+#: includes/class-renderer.php:189
+msgid "Resume animation"
+msgstr ""
+
+#: includes/class-scene-exchange.php:200
+msgid "Nothing to import: expected the text of a Scroll Craft scene file."
+msgstr ""
+
+#. translators: %d: size limit in kilobytes.
+#: includes/class-scene-exchange.php:204
+#, php-format
+msgid "This file is too large to be a Scroll Craft scene (the limit is %d KB)."
+msgstr ""
+
+#: includes/class-scene-exchange.php:210
+msgid "This file is not valid UTF-8 text."
+msgstr ""
+
+#: includes/class-scene-exchange.php:214
+msgid "This is not a valid JSON file. Export a scene from Scroll Craft and import that file unchanged."
+msgstr ""
+
+#: includes/class-scene-exchange.php:217
+msgid "This file does not look like a Scroll Craft scene."
+msgstr ""
+
+#: includes/class-scene-exchange.php:227
+msgid "This is not a Scroll Craft scene file (the \"format\" field is missing or different)."
+msgstr ""
+
+#: includes/class-scene-exchange.php:231
+msgid "The file does not say which exchange version it uses."
+msgstr ""
+
+#. translators: %d: exchange version in the file.
+#: includes/class-scene-exchange.php:234
+#, php-format
+msgid "This file was made by a newer Scroll Craft (exchange version %d). Update Scroll Craft on this site, then import it again."
+msgstr ""
+
+#: includes/class-scene-exchange.php:251
+msgid "The file has no scene in it."
+msgstr ""
+
+#: includes/class-scene-exchange.php:257
+msgid "Scene files never contain attachment IDs, because they mean nothing on another site. List the media under \"media\" instead."
+msgstr ""
+
+#: includes/class-scenes-rest-controller.php:29
+msgid "Sorry, you are not allowed to list scenes."
+msgstr ""
+
+#: includes/class-scenes-rest-controller.php:43
+msgid "Sorry, you are not allowed to read scenes."
+msgstr ""
+
+#: includes/class-scenes.php:35
+msgid "Scroll Craft scenes"
+msgstr ""
+
+#: includes/class-scenes.php:36
+msgid "Scene"
+msgstr ""
+
+#: includes/class-scenes.php:37
+#: includes/class-scenes.php:38
+msgid "Add new scene"
+msgstr ""
+
+#: includes/class-scenes.php:39
+msgid "Edit scene"
+msgstr ""
+
+#: includes/class-scenes.php:40
+msgid "All scenes"
+msgstr ""
+
+#: includes/class-scenes.php:43
+msgid "Reusable scroll animations. Insert one anywhere with its shortcode."
+msgstr ""
+
+#: includes/class-scenes.php:80
+msgid "Shortcode"
+msgstr ""
+
+#. translators: %s: the id given to the shortcode.
+#: includes/class-scenes.php:142
+#, php-format
+msgid "Scroll Craft: no scene with id \"%s\"."
+msgstr ""
+
+#. translators: %d: scene id.
+#: includes/class-scenes.php:147
+#, php-format
+msgid "Scroll Craft: scene %d is not published, so visitors do not see it."
+msgstr ""
+
+#. translators: %d: scene id.
+#: includes/class-scenes.php:152
+#, php-format
+msgid "Scroll Craft: scene %d has no Scroll Craft section in it."
+msgstr ""
+
+#: includes/class-welcome.php:85
+msgid "PHP and WordPress versions"
+msgstr ""
+
+#. translators: 1: PHP version 2: WordPress version
+#: includes/class-welcome.php:85
+#, php-format
+msgid "PHP %1$s and WordPress %2$s meet the requirements (PHP 8.2 and WordPress 6.6 or newer)."
+msgstr ""
+
+#: includes/class-welcome.php:89
+#: includes/class-welcome.php:91
+msgid "Animation engine"
+msgstr ""
+
+#: includes/class-welcome.php:89
+msgid "The animation engine file is present. It is loaded only on pages that contain a Scroll Craft section."
+msgstr ""
+
+#: includes/class-welcome.php:91
+msgid "The animation engine file is missing, so sections will show their text without animation. Reinstall the plugin from its ZIP."
+msgstr ""
+
+#: includes/class-welcome.php:96
+#: includes/class-welcome.php:99
+msgid "Elementor"
+msgstr ""
+
+#. translators: %s: Elementor version
+#: includes/class-welcome.php:96
+#, php-format
+msgid "Elementor %s is active, so the \"Scroll Craft Section\" widget is available in the editor."
+msgstr ""
+
+#. translators: %s: Elementor version
+#: includes/class-welcome.php:97
+msgid "Elementor CSS loading"
+msgstr ""
+
+#: includes/class-welcome.php:97
+msgid "Elementor prints its CSS inside the page (internal). Scroll Craft works either way."
+msgstr ""
+
+#: includes/class-welcome.php:97
+msgid "Elementor loads its CSS as a separate file (external). Scroll Craft works either way."
+msgstr ""
+
+#: includes/class-welcome.php:99
+msgid "Elementor is not active. That is fine: use the \"Scroll Craft Section\" block in the block editor, or a saved scene with a shortcode."
+msgstr ""
+
+#: includes/class-welcome.php:114
+#: includes/class-welcome.php:118
+msgid "Caching or optimisation plugin"
+msgstr ""
+
+#. translators: %s: plugin names
+#: includes/class-welcome.php:115
+#, php-format
+msgid "Detected: %s. If a section shows text but does not animate after you publish, clear that plugin's cache first. If it still does not animate, turn off script combining or delaying for this page and test again."
+msgstr ""
+
+#: includes/class-welcome.php:118
+msgid "None of the common caching or script-optimising plugins was detected."
+msgstr ""
+
+#: includes/class-welcome.php:121
+msgid "Outside services"
+msgstr ""
+
+#: includes/class-welcome.php:121
+msgid "Scroll Craft itself makes no outside requests and has no AI features."
+msgstr ""
+
+#: includes/class-welcome.php:123
+msgid "If the animation does not stay pinned"
+msgstr ""
+
+#: includes/class-welcome.php:123
+msgid "Some themes or page builders hide overflow on a parent container, which stops the page from pinning a section while it plays. Editors who view the page see a short notice naming the container; set its overflow to \"visible\"."
+msgstr ""
+
+#: includes/class-welcome.php:124
+msgid "Visitors who prefer less motion"
+msgstr ""
+
+#: includes/class-welcome.php:124
+msgid "Visitors whose device asks for reduced motion see the finished layout with no movement, and every section offers a \"Pause animations\" button."
+msgstr ""
+
+#: includes/class-welcome.php:136
+msgid "OK"
+msgstr ""
+
+#: includes/class-welcome.php:137
+#: includes/class-welcome.php:167
+msgid "Good to know"
+msgstr ""
+
+#: includes/class-welcome.php:138
+msgid "Needs attention"
+msgstr ""
+
+#: includes/class-welcome.php:140
+msgid "Scroll Craft: start here"
+msgstr ""
+
+#: includes/class-welcome.php:142
+msgid "The demo page could not be created. Nothing was changed."
+msgstr ""
+
+#: includes/class-welcome.php:144
+msgid "A Scroll Craft section is a full-screen part of a page whose text and background move as the visitor scrolls. You build it with plain controls. No code is needed."
+msgstr ""
+
+#: includes/class-welcome.php:146
+msgid "Your first section in four steps"
+msgstr ""
+
+#. translators: %s: link to the page list
+#: includes/class-welcome.php:147
+#, php-format
+msgid "Open a page (or %s) and add the block <strong>Scroll Craft Section</strong>. In Elementor, search the widgets for <strong>Scroll Craft</strong>."
+msgstr ""
+
+#. translators: %s: link to the page list
+#: includes/class-welcome.php:147
+msgid "start a new one"
+msgstr ""
+
+#: includes/class-welcome.php:148
+msgid "Pick a <strong>preset</strong> (a ready-made animation), then change the words. Add a picture or video from your Media Library if you like."
+msgstr ""
+
+#: includes/class-welcome.php:149
+msgid "Open the <strong>timeline</strong> to decide when each piece appears. You can drag the bars, or use the number boxes and arrow keys."
+msgstr ""
+
+#: includes/class-welcome.php:150
+msgid "Check <strong>Desktop, Tablet and Mobile</strong> in the preview, then publish. Save a section you like as a <strong>scene</strong> to reuse it with a shortcode."
+msgstr ""
+
+#: includes/class-welcome.php:152
+msgid "Try it now"
+msgstr ""
+
+#: includes/class-welcome.php:153
+msgid "Create a draft page that shows six of the built-in animations one after another. It is saved as a draft, so nothing goes live. You can delete it afterwards."
+msgstr ""
+
+#: includes/class-welcome.php:157
+msgid "Create a demo page (draft)"
+msgstr ""
+
+#: includes/class-welcome.php:158
+msgid "Browse all presets"
+msgstr ""
+
+#: includes/class-welcome.php:160
+msgid "Self-check"
+msgstr ""
+
+#: includes/class-welcome.php:161
+msgid "This checks your site for the things that most often get in the way. It sends nothing anywhere."
+msgstr ""
+
+#: includes/class-welcome.php:162
+msgid "Check"
+msgstr ""
+
+#: includes/class-welcome.php:162
+msgid "Result"
+msgstr ""
+
+#: includes/class-welcome.php:162
+msgid "What it means"
+msgstr ""
+
+#: includes/class-welcome.php:168
+msgid "Your text stays real, selectable text. If scripts are off, visitors simply read the page."
+msgstr ""
+
+#: includes/class-welcome.php:169
+msgid "Deactivating Scroll Craft never deletes your pages or saved scenes."
+msgstr ""
+
+#: includes/class-welcome.php:170
+msgid "Large background videos make pages slow on phones. Keep them short and compressed, and always add a poster picture."
+msgstr ""
+
+#: includes/class-welcome.php:201
+msgid "Scroll Craft demo (draft)"
+msgstr ""
+
+#. translators: 1: required PHP version, 2: current PHP version.
+#: scroll-craft-wp.php:38
+#, php-format
+msgid "Scroll Craft needs PHP %1$s or newer. This site runs PHP %2$s."
+msgstr ""
+
+#. translators: 1: required WordPress version, 2: current WordPress version.
+#: scroll-craft-wp.php:42
+#, php-format
+msgid "Scroll Craft needs WordPress %1$s or newer. This site runs WordPress %2$s."
+msgstr ""
+
+#: scroll-craft-wp.php:56
+msgid "Plugin could not be activated"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "smoothly"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "at a steady pace"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "starting slowly"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "slowing to a stop"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "slow at both ends"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "in a quick burst"
+msgstr ""
+
+#: blocks/section/index.js:86
+msgid "with a small overshoot"
+msgstr ""
+
+#: blocks/section/index.js:87
+msgid "rises from below"
+msgstr ""
+
+#: blocks/section/index.js:87
+msgid "fades in"
+msgstr ""
+
+#: blocks/section/index.js:87
+msgid "grows in"
+msgstr ""
+
+#: blocks/section/index.js:87
+msgid "zooms in"
+msgstr ""
+
+#: blocks/section/index.js:87
+msgid "slides in from the right"
+msgstr ""
+
+#: blocks/section/index.js:87
+msgid "slides in from the left"
+msgstr ""
+
+#: blocks/section/index.js:88
+msgid "The heading"
+msgstr ""
+
+#: blocks/section/index.js:88
+msgid "The paragraph"
+msgstr ""
+
+#: blocks/section/index.js:88
+msgid "The button"
+msgstr ""
+
+#: blocks/section/index.js:88
+msgid "The picture"
+msgstr ""
+
+#: blocks/section/index.js:88
+msgid "The number"
+msgstr ""
+
+#: blocks/section/index.js:93
+msgid "is wiped in"
+msgstr ""
+
+#: blocks/section/index.js:93
+msgid "appears word by word"
+msgstr ""
+
+#: blocks/section/index.js:93
+msgid "counts up"
+msgstr ""
+
+#. translators: %d: percent of the way through the scroll
+#: blocks/section/index.js:95
+#, js-format
+msgid "starting %d%% of the way through"
+msgstr ""
+
+#. translators: %d: percent
+#: blocks/section/index.js:96
+#, js-format
+msgid " and leaving at %d%%."
+msgstr ""
+
+#: blocks/section/index.js:96
+msgid " and staying until the end."
+msgstr ""
+
+#: blocks/section/index.js:97
+msgid "It is hidden from the published page."
+msgstr ""
+
+#: blocks/section/index.js:137
+msgid "No text pieces yet. Add one to see it here."
+msgstr ""
+
+#: blocks/section/index.js:206
+msgid "The preset list could not be loaded. Reload the editor to try again."
+msgstr ""
+
+#: blocks/section/index.js:220
+msgid "You will add: "
+msgstr ""
+
+#: blocks/section/index.js:223
+msgid "Duplicated. It is under \"Your presets\"."
+msgstr ""
+
+#: blocks/section/index.js:225
+msgid "New name for this preset"
+msgstr ""
+
+#: blocks/section/index.js:226
+msgid "Renamed."
+msgstr ""
+
+#: blocks/section/index.js:229
+msgid "Deleted."
+msgstr ""
+
+#: blocks/section/index.js:243
+msgid "Saved to \"Your presets\". Pictures and videos are not saved in presets: choose your own each time."
+msgstr ""
+
+#: blocks/section/index.js:271
+msgid "Use a saved scene"
+msgstr ""
+
+#: blocks/section/index.js:273
+msgid "Replace this section with a saved scene"
+msgstr ""
+
+#: blocks/section/index.js:275
+msgid "Choose…"
+msgstr ""
+
+#: blocks/section/index.js:275
+msgid "Loading…"
+msgstr ""
+
+#: blocks/section/index.js:280
+msgid "Loaded. Undo brings your previous version back."
+msgstr ""
+
+#. translators: %s: shortcode
+#: blocks/section/index.js:286
+#, js-format
+msgid "Saved. Use %s anywhere, or pick it in Elementor."
+msgstr ""
+
+#: blocks/section/index.js:288
+msgid "Save as a reusable scene"
+msgstr ""
+
+#: blocks/section/index.js:289
+msgid "Export"
+msgstr ""
+
+#: blocks/section/index.js:292
+msgid "Downloaded."
+msgstr ""
+
+#: blocks/section/index.js:301
+msgid "Paste the contents of a scene file"
+msgstr ""
+
+#: blocks/section/index.js:301
+msgid "It becomes a new draft scene in your Scroll Craft list. This section is not changed."
+msgstr ""
+
+#. translators: %s: shortcode
+#: blocks/section/index.js:305
+#, js-format
+msgid "Imported as a draft scene (%s). Choose it above to use it here."
+msgstr ""
+
+#. translators: %d: attachment ID
+#: blocks/section/index.js:359
+#, js-format
+msgid "File #%d"
+msgstr ""
+
+#: blocks/section/index.js:360
+msgid "Nothing chosen"
+msgstr ""
+
+#: blocks/section/index.js:379
+msgid "Replace"
+msgstr ""
+
+#: blocks/section/index.js:379
+msgid "Choose from Media Library"
+msgstr ""
+
+#: blocks/section/index.js:385
+msgid "Remove"
+msgstr ""
+
+#: blocks/section/index.js:402
+msgid "The live preview could not load. Use \"Edit text\" instead."
+msgstr ""
+
+#: blocks/section/index.js:405
+msgid "Live preview of this section"
+msgstr ""
+
+#: blocks/section/index.js:406
+msgid "The animation engine reported a problem, so this is how the section looks without it."
+msgstr ""
+
+#: blocks/section/index.js:417
+msgid "This section has settings that cannot be shown yet: "
+msgstr ""
+
+#: blocks/section/index.js:420
+msgid "Nothing to show yet: every piece is hidden or empty."
+msgstr ""
+
+#: blocks/section/index.js:427
+msgid "The preview could not be loaded. Check your connection and try again."
+msgstr ""
+
+#: blocks/section/index.js:439
+msgid "Loading the preview…"
+msgstr ""
+
+#. translators: %d: layer number
+#: blocks/section/index.js:467
+#, js-format
+msgid "Text of layer %d. Type to change it."
+msgstr ""
+
+#. translators: %s: the picture's description
+#: blocks/section/index.js:473
+#, js-format
+msgid "Picture: %s"
+msgstr ""
+
+#: blocks/section/index.js:473
+msgid "(decoration)"
+msgstr ""
+
+#: blocks/section/index.js:473
+msgid "Picture: not finished yet. Choose a file and describe it in the settings."
+msgstr ""
+
+#: blocks/section/index.js:488
+msgid "Static preview: click any text to edit it. The animation plays on the published page."
+msgstr ""
+
+#: blocks/section/index.js:490
+msgid "This section has no text yet. Open the settings and choose \"Add a layer\", or pick a preset."
+msgstr ""
+
+#: blocks/section/index.js:497
+msgid "not finished"
+msgstr ""
+
+#: blocks/section/index.js:498
+msgid "empty"
+msgstr ""
+
+#. translators: 1: layer number, 2: the layer's name
+#. translators: 1: layer number, 2: start of the layer text
+#: blocks/section/index.js:530
+#, js-format
+msgid "Layer %1$d: %2$s"
+msgstr ""
+
+#: blocks/section/index.js:534
+msgid "Move up"
+msgstr ""
+
+#: blocks/section/index.js:535
+msgid "Move down"
+msgstr ""
+
+#: blocks/section/index.js:536
+msgid "Duplicate layer"
+msgstr ""
+
+#: blocks/section/index.js:537
+msgid "Remove layer"
+msgstr ""
+
+#: blocks/section/index.js:540
+msgid "Shown in the timeline. Visitors never see it."
+msgstr ""
+
+#: blocks/section/index.js:541
+msgid "Show on the published page"
+msgstr ""
+
+#: blocks/section/index.js:541
+msgid "Hidden: kept here, but visitors do not see it."
+msgstr ""
+
+#: blocks/section/index.js:557
+#: blocks/section/index.js:864
+msgid "What it counts"
+msgstr ""
+
+#: blocks/section/index.js:565
+msgid "Turn on only when the picture adds no information, for example a pattern."
+msgstr ""
+
+#: blocks/section/index.js:566
+msgid "Describe the picture (alternative text)"
+msgstr ""
+
+#: blocks/section/index.js:567
+msgid "Caption (optional)"
+msgstr ""
+
+#: blocks/section/index.js:568
+msgid "This picture is not finished: choose a file and describe it. Until then it stays hidden from your page and the rest of the section still works."
+msgstr ""
+
+#: blocks/section/index.js:576
+msgid "Format the selected words"
+msgstr ""
+
+#: blocks/section/index.js:577
+msgid "Bold: select words first"
+msgstr ""
+
+#: blocks/section/index.js:578
+msgid "Italic: select words first"
+msgstr ""
+
+#: blocks/section/index.js:580
+#: blocks/section/index.js:581
+#: blocks/section/index.js:583
+#: blocks/section/index.js:584
+msgid "Text"
+msgstr ""
+
+#: blocks/section/index.js:580
+msgid "Select words, then press B or I. They are stored as **bold** and *italic*."
+msgstr ""
+
+#: blocks/section/index.js:581
+msgid "Select words, then press B or I."
+msgstr ""
+
+#: blocks/section/index.js:583
+msgid "Type the words visitors will read"
+msgstr ""
+
+#: blocks/section/index.js:584
+msgid "Button label, for example Learn more"
+msgstr ""
+
+#: blocks/section/index.js:584
+msgid "Type your headline"
+msgstr ""
+
+#: blocks/section/index.js:585
+msgid "This layer is empty. The section will not appear on your page until you type some text here or remove the layer."
+msgstr ""
+
+#: blocks/section/index.js:586
+msgid "HTML is not allowed here. This text will not be shown until the tags are removed."
+msgstr ""
+
+#: blocks/section/index.js:588
+msgid "https://…, /page, #section, mailto: or tel:"
+msgstr ""
+
+#: blocks/section/index.js:592
+msgid "Heading level"
+msgstr ""
+
+#: blocks/section/index.js:601
+msgid "Fade and rise"
+msgstr ""
+
+#: blocks/section/index.js:606
+msgid "Reset how it appears"
+msgstr ""
+
+#: blocks/section/index.js:608
+msgid "Appears at (how far through the section)"
+msgstr ""
+
+#: blocks/section/index.js:622
+msgid "More animation options"
+msgstr ""
+
+#: blocks/section/index.js:623
+msgid "Changes how the movement feels, never when it happens."
+msgstr ""
+
+#: blocks/section/index.js:627
+msgid "From below (default)"
+msgstr ""
+
+#: blocks/section/index.js:633
+msgid "Depth (parallax)"
+msgstr ""
+
+#: blocks/section/index.js:634
+msgid "Grow or shrink to (% size)"
+msgstr ""
+
+#: blocks/section/index.js:635
+msgid "Turn by (degrees)"
+msgstr ""
+
+#. translators: 1: preset name, 2: what to add
+#: blocks/section/index.js:784
+#, js-format
+msgid "\"%1$s\" applied. Next: %2$s (Background panel)."
+msgstr ""
+
+#. translators: %s: preset name
+#: blocks/section/index.js:785
+#, js-format
+msgid "\"%s\" applied. Change the words and publish."
+msgstr ""
+
+#: blocks/section/index.js:827
+msgid "Text and animation"
+msgstr ""
+
+#: blocks/section/index.js:828
+msgid "Section name (read by screen readers)"
+msgstr ""
+
+#: blocks/section/index.js:829
+msgid "No text yet. Choose \"Add a layer\" below, or start from a preset above."
+msgstr ""
+
+#. translators: %d: number of hidden layers
+#: blocks/section/index.js:830
+#, js-format
+msgid "%d layer is hidden from the published page."
+msgid_plural "%d layers are hidden from the published page."
+msgstr[0] ""
+msgstr[1] ""
+
+#: blocks/section/index.js:861
+msgid "Add a layer"
+msgstr ""
+
+#: blocks/section/index.js:862
+msgid "New text"
+msgstr ""
+
+#: blocks/section/index.js:862
+msgid "Add text"
+msgstr ""
+
+#: blocks/section/index.js:863
+msgid "Add picture"
+msgstr ""
+
+#: blocks/section/index.js:864
+msgid "Add number"
+msgstr ""
+
+#: blocks/section/index.js:865
+msgid "Maximum of 12 layers reached."
+msgstr ""
+
+#: blocks/section/index.js:871
+msgid "Type"
+msgstr ""
+
+#: blocks/section/index.js:875
+#: blocks/section/index.js:881
+msgid "Image"
+msgstr ""
+
+#: blocks/section/index.js:887
+msgid "Video (MP4 or WebM)"
+msgstr ""
+
+#: blocks/section/index.js:888
+msgid "Poster image (shown first, and when motion is reduced)"
+msgstr ""
+
+#: blocks/section/index.js:892
+msgid "Darken the media (helps text stand out)"
+msgstr ""
+
+#: blocks/section/index.js:897
+msgid "Layout and colours"
+msgstr ""
+
+#: blocks/section/index.js:898
+msgid "Changes how the pieces are arranged. Timing always comes from each layer. If something looks off, pick \"Text over the background\"."
+msgstr ""
+
+#: blocks/section/index.js:899
+msgid "Adds a small \"Pause animations\" button. Reduced-motion settings are always respected."
+msgstr ""
+
+#: blocks/section/index.js:900
+msgid "Allow bold and italic in text"
+msgstr ""
+
+#: blocks/section/index.js:900
+msgid "Adds B and I buttons to headings and paragraphs. Nothing else is allowed, and no HTML is stored."
+msgstr ""
+
+#. translators: %s: device name
+#: blocks/section/index.js:901
+#, js-format
+msgid "Scroll length (screens), %s"
+msgstr ""
+
+#: blocks/section/index.js:901
+msgid "How much scrolling the animation takes. Tablet and mobile use the desktop number unless you set their own (use the device buttons in the timeline)."
+msgstr ""
+
+#: blocks/section/index.js:903
+msgid "Use the desktop length again"
+msgstr ""
+
+#: blocks/section/index.js:906
+msgid "Text position"
+msgstr ""
+
+#: blocks/section/index.js:911
+msgid "Accent colour (buttons)"
+msgstr ""
+
+#: blocks/section/index.js:922
+msgid "Reuse, export and import"
+msgstr ""
+
+#: blocks/section/index.js:929
+msgid "Preview mode"
+msgstr ""
+
+#: blocks/section/index.js:930
+msgid "Edit text"
+msgstr ""
+
+#: blocks/section/index.js:931
+msgid "Live preview"
+msgstr ""
+
+#: blocks/section/index.js:932
+msgid "Pause"
+msgstr ""
+
+#: blocks/section/index.js:932
+msgid "Play through"
+msgstr ""
+
+#: blocks/section/index.js:943
+msgid "This is the real animation. Drag the Preview position slider below or the playhead in the Timeline to scrub through it. "
+msgstr ""
+
+#: blocks/section/index.js:943
+msgid "Click text above to edit it. Use the Timeline in the block settings to change when each piece appears. "
+msgstr ""
+
+#: blocks/section/index.js:944
+msgid "Open block settings"
+msgstr ""
+
+#: blocks/section/index.js:947
+msgid "A layer has no text. The section will not appear on your page until every layer has text."
+msgstr ""
+
+#: blocks/section/index.js:950
+msgid "Every layer is hidden, so visitors will see nothing. Show at least one."
+msgstr ""
+
+#: blocks/section/index.js:952
+msgid "Preview position"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block title"
+msgid "Scroll Craft Section"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block description"
+msgid "A full-screen section whose text fades, rises or reveals as the visitor scrolls. Optional image or scroll-controlled video background."
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "scroll"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "animation"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "parallax"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "hero"
+msgstr ""
+
+#: blocks/section/block.json
+msgctxt "block keyword"
+msgid "video"
+msgstr ""

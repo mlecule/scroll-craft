@@ -74,3 +74,14 @@
 	.sct__h { border-color: CanvasText; }
 	.sct__playhead { border-left-color: Highlight; }
 }
+
+/* Narrow containers (the block editor's 280px sidebar, a narrow Elementor panel): a fixed name column would leave a track a few
+   pixels wide. Stack each row instead: the name and tools on top, the full-width track below. The playhead then starts at 0. */
+.sct__root { container-type: inline-size; }
+@container (max-width: 430px) {
+	.sct__head, .sct__row { grid-template-columns: 1fr; }
+	.sct__names-gap { display: none; }
+	.sct__left { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: 4px 0 0; }
+	.sct__left .sct__name { flex: 1 1 8em; }
+	.sct__playhead { --sct-name-w: 0px; }
+}
