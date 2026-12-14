@@ -1,8 +1,8 @@
-# Scroll Craft AI: the optional add-on (0.4.0)
+# Scroll Craft AI: the optional add-on (0.5.0-rc.1)
 
 `wordpress/scroll-craft-ai/` is a **separate WordPress plugin** (slug `scroll-craft-ai`, namespace `ScrollCraftAI`, text domain `scroll-craft-ai`, PHP 8.2+, WordPress 6.6+). It implements ROADMAP 5.5. The core plugin (`scroll-craft-wp`) does not contain, load or mention it, works fully without it, and makes no outbound requests with or without it. The add-on needs Scroll Craft 0.3.0 or newer; if the core is missing or too old the add-on registers nothing except an admin notice.
 
-Status: implemented; unit tested against stubs (492 PHP checks, plus ZIP checks) and run on real WordPress in disposable wp-env: `tests/wp/seed/test-ai-addon.php` 51 checks on WordPress 6.6.2 (1 skipped: no Abilities API before 6.9) and 52/52 on WordPress 7.2 including the Abilities API. The MCP Adapter exposure, the wp-admin settings page in a browser and a live provider call have **not** been exercised (see "What is NOT done").
+Status (0.5.0-rc.1): implemented. 537 simulated PHP checks (`php wordpress/scroll-craft-ai/tests/php/run.php`), real-WordPress tests on disposable wp-env in CI (`test-ai-addon.php` 52 checks, `test-ai-ledger.php` 15 checks with parallel PHP processes against the real database, `test-ai-transport.php` 11 checks against a local TLS server), and the add-on's own lint, static analysis and Plugin Check. **No real provider has ever been called and no billable request has ever been made**: external-provider support is therefore **experimental**; only the offline sample provider, a fake transport and a local TLS fixture were exercised.
 
 ## What it does
 
@@ -34,13 +34,14 @@ Gates, in order: kill switch, enabled option, core present, signed in, capabilit
 | `includes/class-service.php` | the single entry point every route/ability/screen calls |
 | `includes/class-settings.php`, `class-secrets.php`, `class-capabilities.php`, `class-clock.php` | settings (one option), key lookup, capabilities, time |
 | `includes/interface-provider.php`, `class-mock-provider.php`, `class-http-provider.php`, `class-provider-registry.php` | provider contract, offline deterministic provider, generic HTTPS provider skeleton, registry + `scroll_craft_ai_providers` filter |
-| `includes/interface-transport.php`, `class-wp-transport.php` | the HTTP seam; `Wp_Transport` holds the only `wp_remote_request()` call in the plugin |
+| `includes/interface-transport.php`, `class-wp-transport.php` | the HTTP seam; `Wp_Transport` holds the only `wp_remote_request()` call in the plugin. It resolves the host once, requires every address to be public, and pins the connection to those addresses with cURL (`CURLOPT_RESOLVE`) so DNS cannot change between the check and the connection |
 | `includes/class-url-guard.php` | https only, host allowlist, public-address check (SSRF) |
-| `includes/class-authorisation.php`, `class-limits.php` | single-use token; per-user/site caps and monthly budget |
+| `includes/interface-ledger.php`, `class-db-ledger.php`, `class-ledger.php` | durable, atomic store (two tables, created with `dbDelta` on first use, per site on multisite): single-use tokens, rate counters, monthly spend, audit rows |
+| `includes/class-authorisation.php`, `class-limits.php` | single-use token (only its SHA-256 is stored; redeemed with one atomic delete); per-user/site caps and monthly budget reserved **before** any request and settled after it |
 | `includes/class-prompt.php`, `class-patch.php`, `class-content-guard.php`, `class-redactor.php`, `class-logger.php` | prompt building, patch operations, output guard, secret redaction, redacted logging |
 | `includes/interface-scene-store.php`, `class-core-store.php` | storage seam and its implementation on the core's public API (`Library`, `Presets`, `Scenes`) |
 | `includes/class-abilities.php`, `class-rest.php`, `class-admin.php` | Abilities API, REST, Settings > Scroll Craft AI |
-| `uninstall.php` | removes only the add-on's option, transients and two capabilities |
+| `uninstall.php` | removes the add-on's options, transients, two capabilities and its own two tables; never touches scenes, presets, pages or the core plugin |
 
 ## Threat model
 
@@ -57,7 +58,10 @@ Gates, in order: kill switch, enabled option, core present, signed in, capabilit
 | Model plants a phishing link | provider and direct scenes may only link to `#anchor` or `/path`, or keep an existing link | `test-05` |
 | Privilege escalation | `scroll_craft_ai_use` (administrators only by default) on every route/ability, `edit_post` per scene, `edit_posts` to create; "missing" and "not yours" look the same | `test-07` |
 | Automated client authorises itself | the preview route needs a valid REST nonce (a browser session); application-password clients cannot mint tokens | `test-07` |
-| Runaway cost or loops | per-user and site caps per hour/day, per-user save cap, prompt/scene/output limits, optional monthly budget that fails closed (and refuses to run if a cap is set with no cost estimate), kill switch | `test-03` |
+| Runaway cost or loops | per-user and site caps per hour/day, per-user save cap, prompt/scene/output limits, optional monthly budget that fails closed (and refuses to run if a cap is set with no cost estimate), kill switch. Counters live in the database, so flushing the object cache or deleting transients does not reset them | `test-03`, `test-12`, `test-ai-ledger.php` |
+| Token used twice (parallel requests) | one `DELETE` decides the winner; only the caller whose delete affected a row proceeds | `test-12`, `test-ai-ledger.php` (60 tokens, parallel processes, each redeemed exactly once) |
+| Spend cap overshoot under concurrency | budget is reserved with a single conditional `UPDATE ... WHERE v+n <= cap` before the request; if the ledger cannot be written the request is refused | `test-12`, `test-ai-ledger.php` (50 workers, exactly the capped number admitted) |
+| DNS rebinding between check and connect | single resolution, public-address check on every address, cURL pinned to those addresses; refuses if cURL is missing, an HTTP proxy would be used, or the pin was not applied | `test-12`, `test-ai-transport.php` (changing resolver, private address, TLS name mismatch, size cap, timeout) |
 | Data destruction | create makes drafts only and never overwrites; update never changes status; uninstall never touches scenes | `test-05/06/10` |
 
 ## Privacy statement (also shown on the settings screen)
@@ -106,28 +110,33 @@ Registered on `wp_abilities_api_init` (category `scroll-craft` on `wp_abilities_
 
 ## Limits and behaviour worth knowing
 
-- Counters are fixed-window transients, advanced before the request; heavy concurrency can overshoot by a request or two, never undershoot.
-- The monthly budget counts `cost_per_request x requests` in a unit you choose; it does not read real invoices.
+- **Durable safeguards.** Single-use authorisations, rate counters, the monthly spend and the audit trail live in two database tables, not in transients. If those tables cannot be read or written, every provider request is **refused** (fail closed). The tables are created on first use; the add-on's activation creates nothing.
+- **Spending is an estimate unless the provider says otherwise.** Before a request the add-on reserves your "estimated cost of one request" against the monthly cap. After the answer it settles: if the provider reports a cost it is used (`reported`); else if it reports token counts and you set per-million-token prices, tokens times prices is used (`usage_priced`); else the estimate stays (`estimate`). A request that never left the server is refunded; one that was sent but failed keeps its estimate. Real invoices can differ (prices change, rounding, retries by the provider, requests the provider bills but never answers). The add-on does not read invoices. Treat the cap as a safety net, and also set a spending limit with your provider.
+- **Default is off,** with no monthly cap (0 = no money limit) and the request-count limits on. The settings page shows this month's counted spend and the 20 most recent counted requests (who, what, provider, estimated and counted amounts, basis, outcome; never prompts, answers, keys or tokens).
 - The "update" operation replaces the whole content of a `scroll_craft_scene` post (a scene post is exactly one Scroll Craft block). Pages and posts that embed the block are not edited.
 - A scene returned for update that contains an external link is refused unless the scene already had that link; external links are added by a person in the editor.
+- Audit rows older than 90 days and expired token rows are purged opportunistically.
+- Multisite: each site has its own tables, settings and caps.
 
 ## What is NOT done
 
-- **Partly run on real WordPress.** Real-site coverage is the in-process suite above (REST routes, capability checks, Abilities registration on 7.2, activation and settings, rate limits against the real transient store, no external request). Not covered: the MCP Adapter exposure, a human using the settings page in a browser, uninstall, and any real provider. No live or billable request was ever made.
-- **No real provider has ever been called**; `Http_Provider` is tested with a fake transport only. Response shapes are the common OpenAI-compatible and Anthropic message formats and may need adjusting for a given vendor.
-- DNS is resolved by the guard and again by the HTTP library, so a DNS-rebinding race is narrowed (WordPress `reject_unsafe_urls`, TLS verification) but not eliminated. Use a provider host you trust.
-- No browser JavaScript, no streaming, no image or video generation (ROADMAP 5.6 is separate and not started), no per-provider pricing tables, no usage dashboard, no multisite network settings.
+- **External providers are experimental and unverified live.** Nothing in this project has called a real provider. `Http_Provider` is tested with a fake transport, and `Wp_Transport` is tested against a local TLS server on this machine and in CI, not against any vendor. Response shapes are the common OpenAI-compatible and Anthropic message formats and may need adjusting for a given vendor. Do not rely on it for anything important without trying it with a throw-away key and a low provider-side spending limit.
+- **Not covered:** the MCP Adapter exposure with a real MCP client (the Abilities API registration is tested on WordPress 6.9+), a person using every settings screen in a browser beyond the screenshots in `docs/screenshots`, and any billable request.
+- If an HTTP proxy is configured for WordPress (`WP_PROXY_HOST`), the pinned transport refuses to run (it cannot guarantee where the proxy connects). This is deliberate.
+- No browser JavaScript, no streaming, no image or video generation (ROADMAP 5.6 is separate and not started), no per-provider pricing tables (you type your own prices), no multisite network settings.
 - No image/media suggestions: models cannot attach media or choose attachments by design.
-- The authorisation token store and rate counters are transients; with a persistent object cache and extreme concurrency a token could in theory be redeemed twice before the delete is seen. The rate limits and budget still apply.
-- Third-party providers added through the filter are outside the add-on's egress controls.
+- Third-party providers added through the filter are outside the add-on's egress controls (they do their own I/O).
+- **Residual:** the redirect handling in `Http_Provider` follows at most two 307/308 hops to allowlisted hosts and re-checks each hop; every hop is a separate pinned request.
 
 ## Tests and packaging
 
 ```
-php wordpress/scroll-craft-ai/tests/php/run.php          # dependency free, 492 checks, includes 4 child-process suites
+php wordpress/scroll-craft-ai/tests/php/run.php          # dependency free, 537 checks, includes child-process suites
 node --test tests/ai-addon.test.mjs tests/ai-zip.test.mjs
-node tools/build-ai-zip.mjs                               # dist/scroll-craft-ai-0.4.0.zip (reproducible; dist/ is git-ignored)
-wp eval-file tests/wp/seed/test-ai-addon.php              # real WordPress; run on disposable wp-env 6.6.2 and 7.2; use a disposable site
+node tools/build-ai-zip.mjs                               # dist/scroll-craft-ai-0.5.0-rc.1.zip (reproducible; dist/ is git-ignored)
+wp eval-file tests/wp/seed/test-ai-addon.php              # real WordPress; run on disposable wp-env only
+SC_ALLOW_DESTRUCTIVE=1 wp eval-file tests/wp/seed/test-ai-ledger.php   # parallel processes, real database; drops and re-creates the add-on's tables: disposable site only
+wp eval-file tests/wp/seed/test-ai-transport.php          # local TLS fixture, no external request
 cd wordpress && vendor/bin/phpcs --standard=phpcs-ai.xml.dist && vendor/bin/phpstan analyse -c phpstan-ai.neon
 ```
 

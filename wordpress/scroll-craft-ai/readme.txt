@@ -25,5 +25,14 @@ Nothing leaves your server unless you configure your own provider, allow its hos
 
 == Changelog ==
 
+= 0.5.0-rc.1 =
+* Release candidate; the add-on is still off by default and external providers are experimental (nothing has been tested against a real provider).
+* New: single-use authorisations, rate limits and the monthly spending cap are kept in the database and survive cache flushes; if they cannot be saved, the request is refused.
+* New: the budget is reserved before a request is sent; amounts are labelled estimate, usage-priced or provider-reported.
+* New: connections to your provider are pinned to the addresses that passed the public-address check (protection against DNS rebinding); the add-on refuses to send if that cannot be guaranteed.
+* New: "Usage and spending safeguards" section on the settings screen with this month's counted amount and the last requests (no prompts, keys or tokens).
+* Fix: no "translation loaded too early" notice when the core plugin is missing or too old.
+* Uninstall now also removes the add-on's two tables.
+
 = 0.4.0 =
 * First release.

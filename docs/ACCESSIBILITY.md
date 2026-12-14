@@ -1,4 +1,4 @@
-# Accessibility findings (Scroll Craft 0.4.0)
+# Accessibility findings (Scroll Craft 0.4.0, closeout for 1.0.0-rc.1 below)
 
 Target: WCAG 2.2 level AA for what Scroll Craft itself outputs and for its editing controls.
 
@@ -73,3 +73,35 @@ axe flagged an H3 callout that had no H2 before it in a test scene. The plugin l
 - The number that counts up changes quickly on screen; the final value is in the markup. Whether a screen reader reads the start value, the end value or each step must be checked by hand (3.1).
 - Alt text quality cannot be checked by a machine. The editor says what to write; the validator only checks that something is there.
 - The sandboxed live preview inside the block editor is a separate frame. Its content is the real section, but the frame has no landmarks of its own; it carries a title, "Live preview of this section".
+
+## 5. Phase 6 closeout (1.0.0-rc.1): target WCAG 2.2 AA, no conformance claim
+
+**Target:** WCAG 2.2 level AA for the markup the plugin prints on the front end. **Claim:** none. Conformance needs a human evaluation of real pages in a real theme with assistive technology, and that has not been done. What follows is evidence, not a statement of conformance.
+
+### 5.1 Criteria with automated or scripted evidence (Chromium; `tests/a11y.test.mjs`, run in the Quality gates workflow on every push)
+
+| Criterion | How it was checked | Result |
+|---|---|---|
+| 1.1.1 Non-text content | axe `image-alt`; the validator refuses a picture without a description | no violation in tested states |
+| 1.3.1 Info and relationships, 2.4.6 headings | axe heading and landmark rules (page-level rules off in the simulated host), real text in the HTML | no violation; heading level is the author's choice |
+| 1.4.3 / 1.4.11 Contrast | axe colour-contrast at the end of each timeline; preset palettes checked by a test | no violation in tested states |
+| 1.4.4 / 1.4.10 Resize, reflow | 320 px width, no horizontal scrolling at any scroll position, four layouts | pass |
+| 1.4.12 Text spacing | not scripted | **not tested** |
+| 2.1.1 Keyboard, 2.1.2 No keyboard trap | Tab order, PageDown to the end of a pinned section | pass |
+| 2.2.2 Pause, stop, hide | optional Pause button: names, `aria-pressed`, Enter and Space, nothing moves while paused | pass |
+| 2.3.1 Three flashes | no content flashes (design rule; not measured) | by design |
+| 2.3.3 Animation from interactions (AAA, informative) | reduced motion honoured live in both directions | pass |
+| 2.4.7 Focus visible, 2.4.11 Focus not obscured (2.2) | visible indicator; focused control stays in view while a section is pinned | pass for the plugin's own controls |
+| 2.5.8 Target size (2.2) | not scripted; the pause control and buttons use theme or plugin padding, never measured | **not tested** |
+| 4.1.2 Name, role, value | axe `button-name`, `aria-*` rules | no violation |
+| Forced colours | scripted run, contrast rule off | renders, no clipped text observed |
+| No-JavaScript content | engine blocked, three layouts | text and links present |
+
+### 5.2 Workflows exercised in the real editors (WordPress Plugin Lab, Chromium)
+Block editor: add the block, open the sidebar timeline, edit a piece, change the length, preview. Elementor editor: add the widget, edit pieces, the timeline panel, undo and redo, presets. These scripts (`block-editor.mjs`, `editor-visual.mjs`, `editor-lifecycle.mjs`) check behaviour and layout, **not** accessibility rules; the editors' controls were not run through axe.
+
+### 5.3 Found and fixed in this pass
+- In the block editor's 280 px sidebar the timeline's fixed 190 px name column left the bars a few pixels wide. Rows now stack (name above the bar) in narrow containers; release screenshots from the lab show the result (`docs/screenshots/block-editor-timeline.png`).
+
+### 5.4 Not done (these block any conformance claim)
+Screen readers (NVDA, JAWS, VoiceOver, TalkBack), voice control, switch access, real-device zoom, text spacing (1.4.12), cognitive and plain-language review, human review of the editors, and Firefox and WebKit axe runs (the engine behaviour suite runs on all three; the axe suite is Chromium only). The list in section 3 still stands.

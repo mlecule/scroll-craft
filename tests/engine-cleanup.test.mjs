@@ -123,13 +123,44 @@ test("destroy() revokes the blob URL of a loaded clip", { skip: SKIP }, async ()
 
 test("a clip fetch that is still in flight when destroy() runs never attaches or leaks a blob URL", { skip: SKIP }, async () => {
   const t = await open(section("v1", { withVideo: true }), { route: async (route) => { await new Promise((r) => setTimeout(r, 600)); await route.continue(); } });
-  await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); window.__api.destroy(); });
+  // Engine 1.1.0 holds clip fetches until the first scroll (or 3 s after load), so open the gate first: the fetch must really be
+  // in flight (the route delays it 600 ms) when destroy() runs, otherwise this test would pass without testing anything.
+  await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); window.dispatchEvent(new Event("scroll")); });
+  await t.p.waitForTimeout(200);
+  await t.p.evaluate(() => window.__api.destroy());
   await t.p.waitForTimeout(1200);
   const s = await snapshot(t.p);
   assert.equal(s.created, 0, "a blob URL was created after destroy()");
   assert.equal(await t.p.evaluate(() => document.querySelector("#v1 video").hasAttribute("src")), false);
   assert.deepEqual(t.errors, []);
   await t.close();
+});
+
+// Engine 1.1.0 clip gate: the hero video must not compete with the poster, which is the largest paint, for bandwidth at load.
+async function gated(fn) {
+  let hits = 0;
+  const t = await open(section("v1", { withVideo: true }), { route: async (route) => { hits++; await route.continue(); } });
+  await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); });
+  try { await fn(t, () => hits); } finally { await t.close(); }
+}
+
+test("clip gate: nothing is fetched at load; the first scroll releases the clip", { skip: SKIP }, async () => {
+  await gated(async (t, hits) => {
+    await t.p.waitForTimeout(900);
+    assert.equal(hits(), 0, "the clip was requested before any scroll, while the page was still loading");
+    await t.p.evaluate(() => window.dispatchEvent(new Event("scroll")));
+    await t.p.waitForFunction(() => window.__probe.created.length > 0, null, { timeout: 1500 }).catch(() => {});
+    assert.equal(hits(), 1, "a scroll did not release the clip");
+  });
+});
+
+test("clip gate: with no scroll at all the clip is released a few seconds after load (the page is idle)", { skip: SKIP }, async () => {
+  await gated(async (t, hits) => {
+    await t.p.waitForTimeout(900);
+    assert.equal(hits(), 0);
+    await t.p.waitForFunction(() => window.__probe.created.length > 0, null, { timeout: 6000 }).catch(() => {});
+    assert.equal(hits(), 1, "an idle page never released the clip");
+  });
 });
 
 test("prefers-reduced-motion: no clip is fetched, and the engine reports it", { skip: SKIP }, async () => {

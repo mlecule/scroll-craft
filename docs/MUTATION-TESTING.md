@@ -2,7 +2,11 @@
 
 `tools/mutation/run.mjs` is a dependency-free, declarative mutation runner (`npm run mutation`; list with `--list`, one mutant with `--only <id>`, `--md`/`--json` for reports). It copies the tree to a temporary directory, applies ONE textual mutation (declared in `tools/mutation/mutations.mjs`, CRLF-normalised), pre-checks syntax (`php -l` / `node --check`; a mutant that does not parse is "errored", never "killed"), then runs the tests that should catch it. A mutant is **killed** only if a test command actually ran and failed. The working tree is never modified. Needs PHP on PATH and a Chromium for the engine mutants (about 15 to 20 minutes in full, because an engine mutant that hangs is cut off by a timeout, which still counts as a failing test).
 
-## Result (74 mutations)
+## Release candidate 1.0.0-rc.1 (96 mutations: core, AI add-on, scripts, engine)
+
+Full table: `docs/MUTATION-RESULTS-rc1.md`. 93 killed, 0 survived, 2 equivalent, 0 errored. The run found one regression: engine 1.1.0's clip gate left `engine-destroy-inflight-fetch` without a test that exercised it (the fetch never started before `destroy()`). The test was fixed and three clip-gate mutants were added. Run time of the full set is about 25 minutes on the development machine, which is why CI runs the security subset on every push and the full set weekly.
+
+## Result (74 mutations, 0.4.0)
 
 Full run on the merged 0.4.0 tree: 69 killed, 3 survived, 2 equivalent, 0 errored. The three survivors were: `engine-destroy-raf` (no test noticed a destroyed instance staying in the scheduler), and two `prune-detached-*` mutants that targeted a fallback path the new engine no longer uses (retargeted at `ScrollCraft.prune()`). A new test in `tests/engine-cleanup.test.mjs` covers both; each of the three mutants was re-run alone afterwards and was killed. **Final: 72 killed, 0 survived, 2 equivalent, 0 errored.** The full set was not re-run after those last additions, and the table below lists the original 66 mutants plus the 8 added for Phase 5 (v3 keys in v2 documents, picture alt required, inline-mark escaping and opt-in, export strips picture IDs, preview-frame source check, preview-frame sandbox, pause choice remembered).
 

@@ -107,7 +107,11 @@ final class Limits {
 			array( 'site_hour', 'site', 3600, (int) $s['site_hour'], __( 'This site has reached its hourly limit for AI requests. Try again later.', 'scroll-craft-ai' ) ),
 			array( 'site_day', 'site', 86400, (int) $s['site_day'], __( 'This site has reached its daily limit for AI requests. Try again tomorrow.', 'scroll-craft-ai' ) ),
 		);
-		/** @var array<int,string> $taken Counter keys incremented so far (rolled back by $undo). */
+		/**
+		 * Counter keys incremented so far (rolled back by $undo).
+		 *
+		 * @var array<int,string> $taken
+		 */
 		$taken = array();
 		$undo  = static function () use ( $ledger, &$taken ): void {
 			foreach ( $taken as $k ) {

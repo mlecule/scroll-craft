@@ -27,7 +27,12 @@ async function login() {
   await p.goto(`${BASE}/wp-login.php`);
   await p.fill("#user_login", process.env.SC_WP_USER || "admin");
   await p.fill("#user_pass", process.env.SC_WP_PASS || "password");
-  await Promise.all([p.waitForNavigation(), p.click("#wp-submit")]);
+  // The redirect target (the dashboard) can be slow on a busy CI runner (update checks, news widgets), and what matters here is only
+  // that the login succeeded: wait for the redirect to start and for the auth cookie, not for the whole dashboard to load.
+  await p.click("#wp-submit");
+  await p.waitForURL(/\/wp-admin\//, { waitUntil: "commit", timeout: 120000 });
+  const authed = (await ctx.cookies()).some((c) => /^wordpress_logged_in_/.test(c.name));
+  if (!authed) throw new Error("login failed: no auth cookie after the redirect");
   await p.close();
 }
 await login();

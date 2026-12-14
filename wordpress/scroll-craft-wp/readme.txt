@@ -47,6 +47,15 @@ Deleting the plugin removes only its own option. Your pages and saved scenes are
 
 == Changelog ==
 
+= 1.0.0-rc.1 =
+* Release candidate: not for production sites. See docs/RELEASE-NOTES-1.0.0-rc.1.md.
+* New: "Scroll Craft, Start here" screen with a plain-language self-check and a button that creates a draft demo page from original presets (no media needed, no add-on needed).
+* New: animation engine 1.1.0. A section's background video is no longer fetched while the page is loading; it is released by the first scroll or a few seconds after load, so the poster image paints first. Reduced-motion, Save-Data and slow-connection behaviour unchanged.
+* New: preset limits (40 saved presets per person, 200 per site) so one person cannot fill the library.
+* New: translation template (languages/scroll-craft-wp.pot) and Domain Path header.
+* Fix: the visual timeline stacks each row (name above bar) in narrow panels such as the block editor sidebar, so the bars are usable.
+* Tested: upgrade from 0.1.0, 0.1.1, 0.2.0, 0.3.0 and 0.4.0, deactivate and reactivate, rollback to the older version, uninstall with and without the delete-data option (see docs/UPGRADE-AND-ROLLBACK.md).
+
 = 0.4.0 =
 * New: animation engine 1.0.0: one shared scheduler, sections mount only when near the screen, off-screen sections sleep, removed sections clean up, and a live reduced-motion change takes effect without a reload. Old scenes and classic HTML builds behave as before.
 * New: scene format version 3 with 11 layouts (gallery, split screen, product showcase, animated typography, layered parallax, sequential story, horizontal scroll, image reveal, hero, call to action), picture and number layers, per-layer easing and effects, and optional **bold**/*italic* marks. Older plugin versions can still open scenes that do not use the new features.
