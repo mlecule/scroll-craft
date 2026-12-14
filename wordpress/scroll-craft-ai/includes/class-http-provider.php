@@ -175,38 +175,43 @@ final class Http_Provider implements Provider {
 
 		$res    = array();
 		$status = 0;
+		$sent   = false;
 		for ( $hop = 0; $hop <= self::MAX_HOPS; $hop++ ) {
 			$g = Url_Guard::check( $url, $allowed, $this->resolver );
 			if ( ! $g['ok'] ) {
-				return $this->fail( $g['code'], $g['message'] );
+				return $this->fail( $g['code'], $g['message'], $sent );
 			}
 			$res = $this->transport->request( 'POST', $url, $headers, $json, $timeout, $max );
+			if ( ! empty( $res['sent'] ) || ! isset( $res['error'] ) ) {
+				$sent = true;
+			}
 			if ( isset( $res['error'] ) ) {
-				return $this->fail( 'transport_error', 'The provider could not be reached.' );
+				$why = is_string( $res['error'] ) && in_array( $res['error'], array( 'pinning_unavailable', 'private_ip', 'dns_failed', 'bad_url' ), true ) ? $res['error'] : 'transport_error';
+				return $this->fail( $why, 'The provider could not be reached.', $sent );
 			}
 			$status = (int) ( $res['status'] ?? 0 );
 			if ( in_array( $status, array( 307, 308 ), true ) ) {
 				$loc = (string) ( $res['headers']['location'] ?? '' );
 				if ( 1 !== preg_match( '#^https://#i', $loc ) ) {
-					return $this->fail( 'redirect_refused', 'The provider redirected somewhere that is not allowed.' );
+					return $this->fail( 'redirect_refused', 'The provider redirected somewhere that is not allowed.', $sent );
 				}
 				$url = $loc; // Re-checked at the top of the loop: allowlist, https, public addresses.
 				continue;
 			}
 			if ( $status >= 300 && $status < 400 ) {
-				return $this->fail( 'redirect_refused', 'The provider redirected and the request was not repeated.' );
+				return $this->fail( 'redirect_refused', 'The provider redirected and the request was not repeated.', $sent );
 			}
 			break;
 		}
 		if ( in_array( $status, array( 307, 308 ), true ) ) {
-			return $this->fail( 'redirect_refused', 'Too many redirects.' );
+			return $this->fail( 'redirect_refused', 'Too many redirects.', $sent );
 		}
 		if ( $status < 200 || $status > 299 ) {
-			return $this->fail( 'http_error', 'The provider answered with HTTP status ' . $status . '.' );
+			return $this->fail( 'http_error', 'The provider answered with HTTP status ' . $status . '.', $sent );
 		}
 		$text = (string) ( $res['body'] ?? '' );
 		if ( strlen( $text ) > $max ) {
-			return $this->fail( 'response_too_large', 'The provider\'s answer was larger than the limit.' );
+			return $this->fail( 'response_too_large', 'The provider\'s answer was larger than the limit.', $sent );
 		}
 		return $this->parse( $text, $style );
 	}
@@ -221,11 +226,11 @@ final class Http_Provider implements Provider {
 	private function parse( string $text, string $style ): array {
 		$outer = json_decode( $text, true, 16 );
 		if ( ! is_array( $outer ) ) {
-			return $this->fail( 'bad_response', 'The provider\'s answer was not JSON.' );
+			return $this->fail( 'bad_response', 'The provider\'s answer was not JSON.', true );
 		}
 		$content = 'anthropic' === $style ? ( $outer['content'][0]['text'] ?? null ) : ( $outer['choices'][0]['message']['content'] ?? null );
 		if ( ! is_string( $content ) ) {
-			return $this->fail( 'bad_response', 'The provider\'s answer had an unexpected shape.' );
+			return $this->fail( 'bad_response', 'The provider\'s answer had an unexpected shape.', true );
 		}
 		$content = trim( $content );
 		if ( 1 === preg_match( '/^```(?:json)?\s*(.*?)\s*```$/s', $content, $m ) ) {
@@ -233,12 +238,34 @@ final class Http_Provider implements Provider {
 		}
 		$data = json_decode( $content, true, 16 );
 		if ( ! is_array( $data ) ) {
-			return $this->fail( 'bad_response', 'The provider did not return a JSON object.' );
+			return $this->fail( 'bad_response', 'The provider did not return a JSON object.', true );
 		}
 		return array(
-			'ok'   => true,
-			'data' => $data,
-			'raw'  => $content,
+			'ok'    => true,
+			'data'  => $data,
+			'raw'   => $content,
+			'sent'  => true,
+			'usage' => self::usage( $outer ),
+		);
+	}
+
+	/**
+	 * Usage the provider REPORTED (numbers only; the response text is not kept). A provider that does not report usage
+	 * yields nulls, and the request stays priced at the administrator's per-request estimate.
+	 *
+	 * @param array<string,mixed> $outer Decoded response.
+	 * @return array{input_tokens:int|null,output_tokens:int|null,cost:float|null}
+	 */
+	private static function usage( array $outer ): array {
+		$u    = isset( $outer['usage'] ) && is_array( $outer['usage'] ) ? $outer['usage'] : array();
+		$num  = static fn( $v ): ?int => ( is_int( $v ) || ( is_string( $v ) && ctype_digit( $v ) ) ) && (int) $v >= 0 && (int) $v <= 100000000 ? (int) $v : null;
+		$in   = $num( $u['prompt_tokens'] ?? $u['input_tokens'] ?? null );
+		$out  = $num( $u['completion_tokens'] ?? $u['output_tokens'] ?? null );
+		$cost = isset( $u['cost'] ) && is_numeric( $u['cost'] ) && (float) $u['cost'] >= 0 && (float) $u['cost'] <= 1000 ? (float) $u['cost'] : null;
+		return array(
+			'input_tokens'  => $in,
+			'output_tokens' => $out,
+			'cost'          => $cost,
 		);
 	}
 
@@ -247,13 +274,15 @@ final class Http_Provider implements Provider {
 	 *
 	 * @param string $code    Code.
 	 * @param string $message Message.
+	 * @param bool   $sent    Did a request leave this server before the failure?
 	 * @return array<string,mixed>
 	 */
-	private function fail( string $code, string $message ): array {
+	private function fail( string $code, string $message, bool $sent = false ): array {
 		return array(
 			'ok'      => false,
 			'code'    => $code,
 			'message' => $message,
+			'sent'    => $sent,
 		);
 	}
 }

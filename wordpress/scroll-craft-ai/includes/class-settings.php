@@ -41,6 +41,8 @@ final class Settings {
 			'write_hour'         => 60,
 			'monthly_cost_cap'   => 0.0,
 			'cost_per_request'   => 0.0,
+			'price_in_per_mtok'  => 0.0,
+			'price_out_per_mtok' => 0.0,
 			'timeout'            => 20,
 			'max_response_bytes' => 200000,
 		);
@@ -63,6 +65,8 @@ final class Settings {
 			'write_hour'         => array( 1, 1000 ),
 			'monthly_cost_cap'   => array( 0, 100000 ),
 			'cost_per_request'   => array( 0, 100 ),
+			'price_in_per_mtok'  => array( 0, 1000 ),
+			'price_out_per_mtok' => array( 0, 1000 ),
 			'timeout'            => array( 3, 60 ),
 			'max_response_bytes' => array( 10000, 1000000 ),
 		);

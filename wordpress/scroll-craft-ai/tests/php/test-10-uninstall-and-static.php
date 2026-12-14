@@ -8,6 +8,7 @@ use ScrollCraftAI\Settings;
 // ---- uninstall -------------------------------------------------------------------------------------------------------
 class Fake_Wpdb {
 	public string $options = 'wp_options';
+	public string $prefix  = 'wp_';
 	public array $queries  = array();
 	public function esc_like( $s ) {
 		return addcslashes( $s, '_%\\' );
@@ -39,11 +40,13 @@ define( 'WP_UNINSTALL_PLUGIN', 'scroll-craft-ai/scroll-craft-ai.php' );
 require dirname( __DIR__, 2 ) . '/uninstall.php';
 ok( false === get_option( Settings::OPTION ), 'uninstall deletes the add-on option' );
 ok( '0.3.0' === get_option( 'scroll_craft_wp_version' ) && 'My site' === get_option( 'blogname' ), 'uninstall leaves the core plugin\'s and every other option alone' );
-ok( 1 === count( $GLOBALS['wpdb']->queries ) && str_contains( str_replace( '\\', '', $GLOBALS['wpdb']->queries[0] ), '_transient_scroll_craft_ai_' ) && str_contains( str_replace( '\\', '', $GLOBALS['wpdb']->queries[0] ), '_transient_timeout_scroll_craft_ai_' ) && str_starts_with( $GLOBALS['wpdb']->queries[0], 'DELETE FROM wp_options' ), 'uninstall deletes only this add-on\'s transients, from the options table', $GLOBALS['wpdb']->queries[0] ?? '' );
+ok( 3 === count( $GLOBALS['wpdb']->queries ) && str_contains( str_replace( '\\', '', $GLOBALS['wpdb']->queries[0] ), '_transient_scroll_craft_ai_' ) && str_contains( str_replace( '\\', '', $GLOBALS['wpdb']->queries[0] ), '_transient_timeout_scroll_craft_ai_' ) && str_starts_with( $GLOBALS['wpdb']->queries[0], 'DELETE FROM wp_options' ), 'uninstall deletes only this add-on\'s transients, from the options table', $GLOBALS['wpdb']->queries[0] ?? '' );
 ok( ! isset( $GLOBALS['sc_roles']['administrator']->caps['scroll_craft_ai_use'] ) && ! isset( $GLOBALS['sc_roles']['editor']->caps['scroll_craft_ai_manage'] ) && isset( $GLOBALS['sc_roles']['editor']->caps['edit_posts'] ), 'uninstall removes the two capabilities and nothing else' );
 ok( 1 === count( $store->scenes ), 'uninstall never touches scenes' );
 $src = (string) file_get_contents( dirname( __DIR__, 2 ) . '/uninstall.php' );
-ok( ! preg_match( '/wp_delete_post|wp_trash_post|scroll_craft_scene|scroll_craft_preset|get_posts|DROP |TRUNCATE/i', $src ), 'uninstall.php contains no code that deletes posts or tables' );
+$drops = $GLOBALS['wpdb']->queries;
+ok( 2 === count( array_filter( $drops, static fn( $q ) => 1 === preg_match( '/^DROP TABLE IF EXISTS `wp_scroll_craft_ai_(ledger|audit)`$/', $q ) ) ), 'uninstall drops exactly the add-on\'s two own tables', json_encode( $drops ) );
+ok( ! preg_match( '/wp_delete_post|wp_trash_post|scroll_craft_scene|scroll_craft_preset|get_posts|TRUNCATE/i', $src ), 'uninstall.php contains no code that deletes posts' );
 
 // ---- static scans ---------------------------------------------------------------------------------------------------------
 $root  = dirname( __DIR__, 2 );

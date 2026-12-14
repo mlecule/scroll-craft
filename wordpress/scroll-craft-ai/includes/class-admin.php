@@ -164,6 +164,8 @@ final class Admin {
 			'write_hour'        => __( 'Saves per user per hour', 'scroll-craft-ai' ),
 			'monthly_cost_cap'  => __( 'Monthly budget cap (0 = none; same unit as the cost below)', 'scroll-craft-ai' ),
 			'cost_per_request'  => __( 'Estimated cost of one request', 'scroll-craft-ai' ),
+			'price_in_per_mtok'  => __( 'Price per million input tokens (optional; used only to price usage the provider reports)', 'scroll-craft-ai' ),
+			'price_out_per_mtok' => __( 'Price per million output tokens (optional)', 'scroll-craft-ai' ),
 			'timeout'           => __( 'Timeout (seconds)', 'scroll-craft-ai' ),
 		) as $k => $label ) {
 			$h .= self::row( $label, '<input type="number" step="any" min="0" name="' . esc_attr( $k ) . '" value="' . esc_attr( (string) $s[ $k ] ) . '">' );

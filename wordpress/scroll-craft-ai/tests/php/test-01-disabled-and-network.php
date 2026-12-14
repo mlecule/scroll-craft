@@ -13,7 +13,7 @@ use ScrollCraftAI\Service;
 use ScrollCraftAI\Settings;
 use ScrollCraftAI\Wp_Transport;
 
-$real = static fn( ?Memory_Store $st = null ) => new Service( $st ?? new Memory_Store(), new Provider_Registry( new Wp_Transport(), static fn( $h ) => array( '93.184.216.34' ) ) );
+$real = static fn( ?Memory_Store $st = null ) => new Service( $st ?? new Memory_Store(), new Provider_Registry( new Wp_Transport( static fn( $h ) => array( '93.184.216.34' ) ), static fn( $h ) => array( '93.184.216.34' ) ) );
 $http = array(
 	'provider'         => 'http',
 	'endpoint'         => 'https://api.provider-example.com/v1/chat/completions',

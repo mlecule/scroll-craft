@@ -9,7 +9,7 @@
  *
  * Needs: Scroll Craft 0.3.0+ and Scroll Craft AI active. It runs in-process (rest_do_request) as synthetic users it creates
  * (logins prefixed "sc_ai_t_"), creates scenes whose titles start with "sc_ai_test", and removes all of it at the end. It
- * stores and restores the add-on's settings option, and removes only the add-on's own transients. It makes NO external
+ * stores and restores the add-on's settings option, and removes only the add-on's own ledger rows. It makes NO external
  * request: only the built-in mock provider is used, and a pre_http_request filter records (and blocks) any HTTP call so the
  * test can assert there were none. It does not use the lab-fixture tags (_sc_widget_demo / _sc_lab_demo).
  *
@@ -270,7 +270,7 @@ try {
 	// ---- limits against the real transient store -----------------------------------------------------------------------------------
 	// The calls above already counted against this user's hourly quota: start the limit test from empty counters (the add-on's own transients only).
 	global $wpdb;
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_scroll_craft_ai_' ) . '%', $wpdb->esc_like( '_transient_timeout_scroll_craft_ai_' ) . '%' ) ); // phpcs:ignore
+	$wpdb->query( 'DELETE FROM ' . ScrollCraftAI\Db_Ledger::table() . " WHERE k LIKE 'r\\_%' OR k LIKE 'm\\_%' OR k LIKE 'a\\_%'" ); // phpcs:ignore -- the add-on's own durable counters (0.5.0 ledger), synthetic data only.
 	wp_cache_flush(); // the direct DELETE bypasses the in-request options cache
 	update_option( 'scroll_craft_ai_settings', array( 'enabled' => true, 'provider' => 'mock', 'user_hour' => 1, 'user_day' => 500, 'site_hour' => 500, 'site_day' => 5000, 'write_hour' => 500 ), false );
 	$codes = array();
@@ -311,7 +311,7 @@ try {
 	} else {
 		update_option( 'scroll_craft_ai_settings', $original_settings, false );
 	}
-	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_scroll_craft_ai_' ) . '%', $wpdb->esc_like( '_transient_timeout_scroll_craft_ai_' ) . '%' ) ); // phpcs:ignore
+	$wpdb->query( 'DELETE FROM ' . ScrollCraftAI\Db_Ledger::table() . " WHERE k LIKE 'r\\_%' OR k LIKE 'm\\_%' OR k LIKE 'a\\_%'" ); // phpcs:ignore -- the add-on's own durable counters (0.5.0 ledger), synthetic data only.
 	wp_cache_flush(); // the direct DELETE bypasses the in-request options cache
 	foreach ( $users as $u ) {
 		wp_delete_user( $u );

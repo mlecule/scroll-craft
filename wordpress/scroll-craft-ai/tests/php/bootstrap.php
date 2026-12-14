@@ -19,6 +19,7 @@ if ( empty( $sc_no_core ) ) {
 }
 require_once dirname( __DIR__, 2 ) . '/includes/load.php';
 require_once __DIR__ . '/fakes.php';
+ScrollCraftAI\Ledger::use( new Memory_Ledger() );
 
 $GLOBALS['sc_pass'] = 0;
 $GLOBALS['sc_fail'] = array();
@@ -48,6 +49,7 @@ function sc_reset(): void {
 		'caps' => array(),
 	);
 	ScrollCraftAI\Clock::$offset = 0;
+	ScrollCraftAI\Ledger::use( new Memory_Ledger() );
 	ScrollCraftAI\Logger::$sink  = null;
 	putenv( 'SCROLL_CRAFT_AI_API_KEY' );
 	putenv( 'SCROLL_CRAFT_AI_DISABLED' );

@@ -109,6 +109,23 @@ $check( 'a built-in preset cannot be deleted', 200 !== $r->get_status() );
 $r = $call( 'POST', '/presets/hero-banner', array( 'name' => 'x' ) );
 $check( 'a built-in preset cannot be renamed', 200 !== $r->get_status() );
 
+// 3b. Resource limits (finding L1 of the 0.4.0 review): one account cannot fill the shared library and lock others out.
+$existing = (int) wp_count_posts( 'scroll_craft_preset' )->publish;
+wp_set_current_user( $users['contributor'] );
+$codes = array();
+for ( $i = 0; $i < \ScrollCraftWP\Presets::MAX_PER_USER + 3; $i++ ) {
+	$rr      = $call( 'POST', '/presets', array( 'name' => 'sc_sec limit ' . $i, 'scene' => $scene ) );
+	$codes[] = 201 === $rr->get_status() ? 'ok' : ( $rr->get_data()['code'] ?? $rr->get_status() );
+}
+$okn = count( array_filter( $codes, static fn( $c ) => 'ok' === $c ) );
+$check( 'a contributor is limited to ' . \ScrollCraftWP\Presets::MAX_PER_USER . ' presets of their own', $okn === min( \ScrollCraftWP\Presets::MAX_PER_USER, \ScrollCraftWP\Presets::MAX_SITE - $existing ), json_encode( array( $okn, array_count_values( array_map( 'strval', $codes ) ) ) ) );
+wp_set_current_user( $users['editor'] );
+$rr = $call( 'POST', '/presets', array( 'name' => 'sc_sec editor still can', 'scene' => $scene ) );
+$check( 'an editor can still save a preset after the contributor hit their limit', 201 === $rr->get_status(), (string) $rr->get_status() );
+foreach ( get_posts( array( 'post_type' => 'scroll_craft_preset', 'post_status' => 'any', 'numberposts' => -1, 'fields' => 'ids', 's' => 'sc_sec ' ) ) as $pid ) {
+	wp_delete_post( (int) $pid, true );
+}
+
 // 4. Hostile or broken imports: every one is refused with a clear error and creates nothing (a failed import keeps scenes as they were).
 wp_set_current_user( $users['editor'] );
 $good = $call( 'POST', '/scenes/export', array( 'scene' => $scene, 'name' => 'Roundtrip' ) )->get_data();

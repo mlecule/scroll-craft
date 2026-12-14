@@ -92,6 +92,9 @@ function is_wp_error( $v ) {
 function wp_json_encode( $data, int $flags = 0, int $depth = 512 ) {
 	return json_encode( $data, $flags, $depth );
 }
+function esc_sql( $s ) {
+	return addslashes( (string) $s );
+}
 function esc_html( $s ): string {
 	return htmlspecialchars( (string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 }
@@ -129,6 +132,14 @@ function wp_die( $m = '' ) {
 // ---- hooks -------------------------------------------------------------------------------------------------------
 function add_action( $hook, $cb, $prio = 10, $args = 1 ) {
 	$GLOBALS['sc_hooks'][ $hook ][] = $cb;
+	return true;
+}
+function remove_action( $hook, $cb, $prio = 10 ) {
+	foreach ( $GLOBALS['sc_hooks'][ $hook ] ?? array() as $i => $c ) {
+		if ( $c === $cb ) {
+			unset( $GLOBALS['sc_hooks'][ $hook ][ $i ] );
+		}
+	}
 	return true;
 }
 function add_filter( $hook, $cb, $prio = 10, $args = 1 ) {

@@ -105,7 +105,7 @@ final class Scripted_Provider implements Provider {
 }
 
 /** Fake HTTP transport: returns queued responses, records requests. NEVER touches a network. */
-final class Fake_Transport implements Transport {
+class Fake_Transport implements Transport {
 	public array $requests = array();
 	public array $queue    = array();
 	public function request( string $method, string $url, array $headers, string $body, int $timeout, int $max_bytes ): array {
@@ -121,4 +121,98 @@ function sc_openai_response( array $model_json ): array {
 		'headers' => array(),
 		'body'    => json_encode( array( 'choices' => array( array( 'message' => array( 'content' => json_encode( $model_json ) ) ) ) ) ),
 	);
+}
+
+/** In-memory Ledger_Backend with the same contract as Db_Ledger (conditional add, take returns the value once). */
+class Memory_Ledger implements ScrollCraftAI\Ledger_Backend {
+	public array $rows   = array(); // key => array( v, d, exp ).
+	public array $audit  = array();
+	public bool $up      = true;
+	public int $fail_in  = -1;      // fail the Nth mutating call from now on (-1 = never).
+	private int $next_id = 1;
+	private function boom(): bool {
+		if ( $this->fail_in < 0 ) {
+			return false;
+		}
+		if ( 0 === $this->fail_in ) {
+			$this->fail_in = -1; // One-shot: a rollback after the failure must be able to succeed.
+			return true;
+		}
+		--$this->fail_in;
+		return false;
+	}
+	public function ready(): bool {
+		return $this->up;
+	}
+	public function put_once( string $key, string $value, int $expires ): bool {
+		if ( ! $this->up || $this->boom() || isset( $this->rows[ $key ] ) ) {
+			return false;
+		}
+		$this->rows[ $key ] = array( 0, $value, $expires );
+		return true;
+	}
+	public function take( string $key ): ?string {
+		if ( ! $this->up || ! isset( $this->rows[ $key ] ) ) {
+			return null;
+		}
+		$d = $this->rows[ $key ][1];
+		unset( $this->rows[ $key ] );
+		return $d;
+	}
+	public function add_below( string $key, int $delta, int $cap, int $expires ): ?bool {
+		if ( ! $this->up || $this->boom() ) {
+			return null;
+		}
+		$this->rows[ $key ] = $this->rows[ $key ] ?? array( 0, '', $expires );
+		if ( $this->rows[ $key ][0] + $delta > $cap ) {
+			return false;
+		}
+		$this->rows[ $key ][0] += $delta;
+		return true;
+	}
+	public function add( string $key, int $delta, int $expires ): bool {
+		if ( ! $this->up || $this->boom() ) {
+			return false;
+		}
+		$this->rows[ $key ]    = $this->rows[ $key ] ?? array( 0, '', $expires );
+		$this->rows[ $key ][0] = max( 0, $this->rows[ $key ][0] + $delta );
+		return true;
+	}
+	public function get( string $key ): ?int {
+		return $this->up ? (int) ( $this->rows[ $key ][0] ?? 0 ) : null;
+	}
+	public function audit_add( array $row ): int {
+		if ( ! $this->up || $this->boom() ) {
+			return 0;
+		}
+		$id                = $this->next_id++;
+		$this->audit[ $id ] = $row + array( 'id' => $id, 'actual_micro' => null );
+		return $id;
+	}
+	public function audit_update( int $id, array $fields ): bool {
+		if ( ! isset( $this->audit[ $id ] ) ) {
+			return false;
+		}
+		$this->audit[ $id ] = array_merge( $this->audit[ $id ], $fields );
+		return true;
+	}
+	public function audit_list( int $limit ): array {
+		return array_slice( array_reverse( array_values( $this->audit ) ), 0, $limit );
+	}
+	public function purge( int $now, int $audit_before ): int {
+		$n = 0;
+		foreach ( $this->rows as $k => $r ) {
+			if ( $r[2] > 0 && $r[2] < $now ) {
+				unset( $this->rows[ $k ] );
+				++$n;
+			}
+		}
+		foreach ( $this->audit as $id => $a ) {
+			if ( (int) $a['ts'] < $audit_before ) {
+				unset( $this->audit[ $id ] );
+				++$n;
+			}
+		}
+		return $n;
+	}
 }

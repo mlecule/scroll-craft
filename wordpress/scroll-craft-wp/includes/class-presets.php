@@ -24,7 +24,14 @@ defined( 'ABSPATH' ) || exit;
 final class Presets {
 
 	public const POST_TYPE = 'scroll_craft_preset';
-	public const MAX_USER  = 100;
+	/**
+	 * Presets one person may keep, and presets the whole site may hold. Two limits so that one account (a Contributor can
+	 * create presets) cannot fill the shared library and lock everyone else out (finding L1 of the 0.4.0 security review).
+	 * Counting is not atomic across simultaneous requests, so the limits can be exceeded by a handful in a race; they bound
+	 * resource use, they are not a security boundary against that.
+	 */
+	public const MAX_PER_USER = 40;
+	public const MAX_SITE     = 200;
 
 	/**
 	 * Register the storage post type for user presets.
@@ -976,7 +983,7 @@ final class Presets {
 			array(
 				'post_type'   => self::POST_TYPE,
 				'post_status' => 'publish',
-				'numberposts' => self::MAX_USER,
+				'numberposts' => self::MAX_SITE,
 				'orderby'     => 'title',
 				'order'       => 'ASC',
 			)
@@ -1113,18 +1120,36 @@ final class Presets {
 				'preset' => null,
 			);
 		}
-		if ( 0 === $post_id && count(
-			get_posts(
-				array(
-					'post_type'   => self::POST_TYPE,
-					'post_status' => 'publish',
-					'numberposts' => self::MAX_USER + 1,
-					'fields'      => 'ids',
+		if ( 0 === $post_id ) {
+			$mine = count(
+				get_posts(
+					array(
+						'post_type'   => self::POST_TYPE,
+						'post_status' => 'publish',
+						'author'      => get_current_user_id(),
+						'numberposts' => self::MAX_PER_USER + 1,
+						'fields'      => 'ids',
+					)
 				)
-			)
-		) >= self::MAX_USER ) {
-			/* translators: %d: maximum number of presets. */
-			return self::fail( 'too_many', sprintf( __( 'You can keep up to %d presets. Delete one first.', 'scroll-craft-wp' ), self::MAX_USER ) );
+			);
+			if ( $mine >= self::MAX_PER_USER ) {
+				/* translators: %d: maximum number of presets one person may keep. */
+				return self::fail( 'too_many', sprintf( __( 'You can keep up to %d presets of your own. Delete one first.', 'scroll-craft-wp' ), self::MAX_PER_USER ) );
+			}
+			$all = count(
+				get_posts(
+					array(
+						'post_type'   => self::POST_TYPE,
+						'post_status' => 'publish',
+						'numberposts' => self::MAX_SITE + 1,
+						'fields'      => 'ids',
+					)
+				)
+			);
+			if ( $all >= self::MAX_SITE ) {
+				/* translators: %d: maximum number of presets on the site. */
+				return self::fail( 'site_full', sprintf( __( 'This site\'s preset library is full (%d presets). Ask an administrator to delete some.', 'scroll-craft-wp' ), self::MAX_SITE ) );
+			}
 		}
 		// A preset never carries the attachment IDs of the site it was made on: they would point at the
 		// wrong files elsewhere. The media it needs are recorded by role instead.

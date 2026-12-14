@@ -325,6 +325,9 @@ final class Service {
 			return self::fail( 'rate_limited', __( 'Too many previews this hour. Try again later.', 'scroll-craft-ai' ) );
 		}
 		$token = Authorisation::issue( get_current_user_id(), $ctx['hash'] );
+		if ( '' === $token ) {
+			return self::fail( 'ledger_unavailable', __( 'The add-on\'s database tables are not available, so no authorisation can be issued and nothing can be sent.', 'scroll-craft-ai' ) );
+		}
 		$will  = array(
 			'create_scene'      => __( 'The answer will be checked and shown to you. It is saved as a DRAFT scene only if you ticked the save box.', 'scroll-craft-ai' ),
 			'generate_preset'   => __( 'The answer will be checked and shown to you. It is saved as a preset only if you ticked the save box.', 'scroll-craft-ai' ),
@@ -376,11 +379,13 @@ final class Service {
 			Logger::log( 'blocked', array( 'why' => $auth['code'] ) );
 			return self::fail( $auth['code'], $auth['message'] );
 		}
-		$lim = Limits::reserve( $uid, $provider->estimated_cost(), $s );
-		if ( ! $lim['ok'] ) {
+		// Reserve BEFORE any network request. When the ledger cannot persist, this refuses and nothing is sent.
+		$lim = Limits::reserve( $uid, $provider->estimated_cost(), $s, $op, $provider->id() );
+		if ( ! $lim['ok'] || ! isset( $lim['reservation'] ) ) {
 			Logger::log( 'blocked', array( 'why' => $lim['code'] ) );
 			return self::fail( $lim['code'], $lim['message'] );
 		}
+		$reservation = $lim['reservation'];
 
 		Logger::log(
 			'request',
@@ -392,6 +397,7 @@ final class Service {
 		);
 		// The one and only place a provider (and therefore any network request) is reached.
 		$res = $provider->generate( $ctx['request'] );
+		self::settle_reservation( $reservation, $res, $s );
 		if ( empty( $res['ok'] ) || ! is_array( $res['data'] ?? null ) ) {
 			$code = isset( $res['code'] ) && is_string( $res['code'] ) ? $res['code'] : 'provider_error';
 			Logger::log( 'provider_failed', array( 'code' => $code ) );
@@ -433,6 +439,28 @@ final class Service {
 			'scene'     => $out['input'],
 			'saved'     => $saved,
 		);
+	}
+
+	/**
+	 * Close the budget reservation with what the provider reported.
+	 *
+	 * @param array<string,mixed> $reservation Reservation from Limits::reserve().
+	 * @param array<string,mixed> $res         Provider result.
+	 * @param array<string,mixed> $s           Settings.
+	 */
+	private static function settle_reservation( array $reservation, array $res, array $s ): void {
+		$sent   = ! array_key_exists( 'sent', $res ) || ! empty( $res['sent'] );
+		$actual = null;
+		$source = 'estimate';
+		$usage  = isset( $res['usage'] ) && is_array( $res['usage'] ) ? $res['usage'] : array();
+		if ( isset( $usage['cost'] ) && is_float( $usage['cost'] ) ) {
+			$actual = Limits::micro( $usage['cost'] );
+			$source = 'reported';
+		} elseif ( isset( $usage['input_tokens'], $usage['output_tokens'] ) && ( (float) $s['price_in_per_mtok'] > 0 || (float) $s['price_out_per_mtok'] > 0 ) ) {
+			$actual = Limits::micro( ( (int) $usage['input_tokens'] * (float) $s['price_in_per_mtok'] + (int) $usage['output_tokens'] * (float) $s['price_out_per_mtok'] ) / 1000000 );
+			$source = 'usage_priced';
+		}
+		Limits::settle( $reservation, $sent, $actual, $source, ! empty( $res['ok'] ) );
 	}
 
 	/**
