@@ -15,7 +15,15 @@
     "engine:build": "node packages/engine/engine.mjs build",
     "engine:check": "node packages/engine/engine.mjs check",
     "verify:install": "node tools/verify-plugin-install.mjs",
-    "wp:zip": "node tools/build-wp-zip.mjs"
+    "wp:zip": "node tools/build-wp-zip.mjs",
+    "package:ai": "node tools/build-ai-zip.mjs",
+    "engine:dist": "node tools/engine-dist.mjs",
+    "engine:verify": "node tools/engine-dist.mjs --verify",
+    "mutation": "node tools/mutation/run.mjs",
+    "perf:bench": "node tests/perf/bench.mjs",
+    "perf:check": "node tools/perf-check.mjs",
+    "perf:lhci": "node tools/perf-lhci.mjs",
+    "perf:profile": "node tests/perf/profile.mjs"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

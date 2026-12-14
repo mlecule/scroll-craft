@@ -1,0 +1,33 @@
+{
+  "manifestSchema": 1,
+  "name": "@scroll-craft/engine",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "edition": "wordpress",
+  "sceneSchema": {
+    "min": 1,
+    "max": 2
+  },
+  "files": [
+    {
+      "path": "GENERATED.txt",
+      "bytes": 478,
+      "sha256": "66be80cb19803f1109c06bdf2d82f6ecacdc1d1ffa411d5d9b72f486f7be5f88"
+    },
+    {
+      "path": "LICENSE-ENGINE-MIT.txt",
+      "bytes": 1066,
+      "sha256": "dd471a27eca72488a53e6ea6fbe9392d81aa3f01e950e63fe328affb2ddfa6e3"
+    },
+    {
+      "path": "scrollcraft.js",
+      "bytes": 92655,
+      "sha256": "362f8297cdf11f08290ef6c07ef693594b4cb321ba76e29d9a48934005ba097a"
+    },
+    {
+      "path": "scrollcraft.scoped.css",
+      "bytes": 15097,
+      "sha256": "47b38ad26a7385ec29d84e650f8db2ebe638749be53b890ee93254e437559794"
+    }
+  ]
+}

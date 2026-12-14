@@ -3,6 +3,7 @@ GENERATED FILES. DO NOT EDIT.
 These files are copies produced from the canonical engine in packages/engine/src
 by `npm run engine:build`. Edit the source there, rebuild, and commit the result.
 CI fails if a copy differs from what the build would produce.
+engine-manifest.json lists the engine version and the sha256 of every file here.
 
 Consumer: WordPress edition (assets/engine)
 Licence: MIT, Copyright (c) 2026 Nate Herk (upstream scroll-craft). See the repository LICENSE.

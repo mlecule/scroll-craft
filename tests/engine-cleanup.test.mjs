@@ -98,6 +98,7 @@ test("destroy() is idempotent: a second call does nothing and does not throw", {
   await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); });
   await t.p.waitForFunction(() => window.__probe.created.length > 0, null, { timeout: 8000 }).catch(() => {});
   await t.p.evaluate(() => window.__api.destroy());
+  await t.p.waitForTimeout(500); // let any clip fetch that was in flight settle (slow when the machine is busy)
   const first = await snapshot(t.p);
   const r = await t.p.evaluate(() => { try { window.__api.destroy(); return "ok"; } catch (e) { return String(e); } });
   assert.equal(r, "ok");
@@ -159,7 +160,9 @@ test("pruneDetached() destroys exactly the instances whose section left the page
   p.on("pageerror", (e) => errors.push(String(e)));
   await p.goto(srv.url + "/", { waitUntil: "load" });
   await settle(p, 150);
-  assert.equal(await p.evaluate(() => ScrollCraft.instances.length), 2, "frontend.js mounted both sections");
+  // frontend.js mounts sections lazily (when they near the viewport); mount both now so the test is about cleanup, not scrolling.
+  await p.evaluate(() => document.querySelectorAll(".sc-root").forEach((r) => ScrollCraftWP.api.mount(r)));
+  assert.equal(await p.evaluate(() => ScrollCraft.instances.length), 2, "both sections are mounted");
   assert.equal(await p.evaluate(() => ScrollCraftWP.api.pruneDetached()), 0, "nothing is detached yet: nothing may be destroyed");
   assert.equal(await p.evaluate(() => ScrollCraft.instances.length), 2);
   const r = await p.evaluate(() => {

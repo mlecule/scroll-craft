@@ -1,0 +1,28 @@
+{
+  "manifestSchema": 1,
+  "name": "@scroll-craft/engine",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "edition": "html",
+  "sceneSchema": {
+    "min": 1,
+    "max": 2
+  },
+  "files": [
+    {
+      "path": "GENERATED.txt",
+      "bytes": 484,
+      "sha256": "c6bd6c33531d76dc6e135d9c3bbb3e7d91babb7e93c31d49c9d306773d21ff4f"
+    },
+    {
+      "path": "scrollcraft.css",
+      "bytes": 19769,
+      "sha256": "e19eb3aa73b0944626ca56e6e427c76f44753481e04d60f4bac20e8cf1d7758a"
+    },
+    {
+      "path": "scrollcraft.js",
+      "bytes": 92655,
+      "sha256": "362f8297cdf11f08290ef6c07ef693594b4cb321ba76e29d9a48934005ba097a"
+    }
+  ]
+}
