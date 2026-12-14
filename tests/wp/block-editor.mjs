@@ -50,16 +50,21 @@ const open = async (post, list) => {
 const attrs = (page) => page.evaluate(() => { const b = wp.data.select("core/block-editor").getBlocks().find((x) => x.name === "scroll-craft/section"); return b ? { id: b.clientId, scene: b.attributes.scene } : null; });
 const settle = (p, ms = 900) => p.waitForTimeout(ms);
 // Select the block and make sure its settings sidebar is open, then wait for the timeline. On failure say what the editor looked like.
-async function reselect(page, id) {
-  await page.evaluate((i) => {
-    wp.data.dispatch("core/block-editor").selectBlock(i);
-    try { wp.data.dispatch("core/edit-post").openGeneralSidebar("edit-post/block"); } catch (e) { /* older or newer API */ }
-  }, id);
-  try { await page.waitForSelector(".sct__row", { timeout: 20000 }); }
-  catch (e) {
-    const info = await page.evaluate(() => ({ blocks: wp.data.select("core/block-editor").getBlocks().map((b) => b.name), selected: wp.data.select("core/block-editor").getSelectedBlockClientId(), sidebar: (wp.data.select("core/edit-post").getActiveGeneralSidebarName && wp.data.select("core/edit-post").getActiveGeneralSidebarName()) || null, sct: document.querySelectorAll(".sct").length, panels: [...document.querySelectorAll(".components-panel__body-toggle")].map((x) => x.textContent.trim()).slice(0, 8) }));
-    throw new Error("timeline not visible after reselecting: " + JSON.stringify(info));
+async function reselect(page) {
+  // Undo can give the block a new client id (seen on WordPress 6.6), so always look the block up again.
+  const id = (await attrs(page)).id;
+  // A person whose settings panel went blank would click away, click the block again and reopen the sidebar: try that, in steps.
+  const steps = [
+    (i) => { wp.data.dispatch("core/block-editor").selectBlock(i); },
+    (i) => { wp.data.dispatch("core/block-editor").clearSelectedBlock(); wp.data.dispatch("core/block-editor").selectBlock(i); try { wp.data.dispatch("core/edit-post").openGeneralSidebar("edit-post/block"); } catch (e) { /* ignore */ } },
+    (i) => { try { wp.data.dispatch("core/edit-post").closeGeneralSidebar(); wp.data.dispatch("core/edit-post").openGeneralSidebar("edit-post/document"); wp.data.dispatch("core/edit-post").openGeneralSidebar("edit-post/block"); } catch (e) { /* ignore */ } wp.data.dispatch("core/block-editor").selectBlock(i); },
+  ];
+  for (const step of steps) {
+    await page.evaluate(step, id);
+    try { await page.waitForSelector(".sct__row", { timeout: 8000 }); return; } catch (e) { /* next step */ }
   }
+  const info = await page.evaluate(() => ({ blocks: wp.data.select("core/block-editor").getBlocks().map((b) => b.name), selected: wp.data.select("core/block-editor").getSelectedBlockClientId(), sidebar: (wp.data.select("core/edit-post").getActiveGeneralSidebarName && wp.data.select("core/edit-post").getActiveGeneralSidebarName()) || null, sct: document.querySelectorAll(".sct").length, sidebarText: (document.querySelector(".interface-complementary-area") || {}).innerText?.slice(0, 300) || null, tabs: [...document.querySelectorAll("[role=tab]")].map((x) => x.textContent.trim()).slice(0, 6) }));
+  throw new Error("timeline not visible after reselecting: " + JSON.stringify(info));
 }
 try {
   // Baseline: the same editor with no Scroll Craft block, to tell WordPress's own errors from ours.
@@ -86,7 +91,7 @@ try {
   await settle(page, 1200);
   const a2 = await attrs(page);
   // Undo may move the selection (WordPress 6.6 restores the selection saved with that history step); a person would click the block again.
-  await reselect(page, a0.id);
+  await reselect(page);
   check("undo restores the earlier timing", a2.scene.layers[1].from === a0.scene.layers[1].from, `${a2.scene.layers[1].from} vs ${a0.scene.layers[1].from}`);
 
   // Number fields are a complete non-drag alternative.
