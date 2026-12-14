@@ -159,21 +159,174 @@
    gated by a deadband and skipped while the decoder is still seeking. Without
    the smoothing a trackpad flick reads as a stutter, because wheel events do
    not arrive at a constant rate and a 1:1 write reproduces every gap in them.
+
+   ---------------------------------------------------------------------------
+   ENGINE 1.0 (additive: every attribute above behaves exactly as before)
+   ---------------------------------------------------------------------------
+     One runtime for the whole document. Every instance shares ONE listener per
+     event type and ONE requestAnimationFrame loop, which sleeps whenever no
+     instance has work (no scrolling, every playhead arrived, no pointer motion).
+     A scoped instance more than three viewports from the screen is suspended: it
+     ignores scroll and costs nothing until it comes back. An instance whose root
+     leaves the document destroys itself.
+
+     ScrollCraft.mountLazy(el) / mountAll(scope, { lazy: true })
+                              reserve the pinned height now (no layout shift),
+                              mount two viewports before the section is visible.
+     api.seek(p)              render every act at p (0..1) with no scrolling:
+                              the engine-driven editor preview. seek(null) returns
+                              control to the scroll position.
+     api.refresh()            re-read data-sc-span after a breakpoint change.
+     ScrollCraft.prune()      destroy instances / cancel lazy mounts whose root is
+                              gone, now.
+     ScrollCraft.setMotion('off' | 'auto')
+                              the page-level "pause animations" switch; 'off' is
+                              identical to prefers-reduced-motion. The system
+                              setting is followed live (no reload).
+     ScrollCraft.version, .apiVersion, .stats()
+
+     data-sc-ease="smooth|linear|in|out|in-out|expo|back"
+                              per-element easing for a cue (its fade in/out), a
+                              reveal, a counter or a motion. Default smooth, which
+                              is the pre-1.0 curve. back overshoots (translation).
+     data-sc-fx="rise|fade|scale|zoom|slide-left|slide-right"
+                              the entrance a cue uses. Default rise (as before).
+     data-sc-scale="1 1.15"   scale across the act, with data-sc-motion-at="0 1"
+     data-sc-rotate="-6 6"    and data-sc-ease. Keep it off elements that also
+                              carry data-sc-parallax (both write transform).
+     Clips are not fetched under Save-Data / 2G / prefers-reduced-data unless
+     the <video> has data-sc-load="always".
    ========================================================================== */
 
 (function (global) {
   'use strict';
 
-  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+  // `reduce` is the EFFECTIVE preference: the system setting, or a page-level
+  // "motion off" override (ScrollCraft.setMotion). It is live: the change
+  // listener near the bottom of this file updates it, so toggling the operating
+  // system setting while a page is open takes effect without a reload.
+  var motionOverride = null;
+  var reduce = reduceMQ.matches;
   var fineMQ = matchMedia('(hover: hover) and (pointer: fine)');
   var smallMQ = matchMedia('(max-width: 860px)');
   var coarse = matchMedia('(hover: none) and (pointer: coarse)').matches;
   var isMobile = function () { return coarse || smallMQ.matches; };
+  // Reduced data: the visitor asked the browser to save data (Save-Data header /
+  // navigator.connection.saveData), is on a 2G-class link, or sets the
+  // prefers-reduced-data media feature. A scrub clip is megabytes, so it is
+  // not fetched; the poster and the copy carry the section. A clip can opt out
+  // with data-sc-load="always".
+  var lowData = function () {
+    try {
+      var c = navigator.connection;
+      if (c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ''))) return true;
+      return matchMedia('(prefers-reduced-data: reduce)').matches;
+    } catch (e) { return false; }
+  };
 
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var clamp01 = function (x) { return clamp(x, 0, 1); };
   var smooth = function (x) { x = clamp01(x); return x * x * (3 - 2 * x); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+  // Per-layer easing (data-sc-ease). `smooth` is the default and is the curve
+  // every pre-1.0 page was built with, so an element with no data-sc-ease is
+  // computed by exactly the same arithmetic as before. `back` overshoots 1 by
+  // design: opacity is clamped, the translation is not.
+  var EASES = {
+    smooth: smooth,
+    linear: clamp01,
+    'in': function (x) { x = clamp01(x); return x * x * x; },
+    out: function (x) { x = clamp01(x); var u = 1 - x; return 1 - u * u * u; },
+    'in-out': function (x) { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; },
+    expo: function (x) { x = clamp01(x); return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x); },
+    back: function (x) { x = clamp01(x); var c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); }
+  };
+  var easeFn = function (name) {
+    return name && Object.prototype.hasOwnProperty.call(EASES, name) ? EASES[name] : smooth;
+  };
+  var FX = { rise: 1, fade: 1, scale: 1, zoom: 1, 'slide-left': 1, 'slide-right': 1 };
+
+  // ---- shared runtime -------------------------------------------------------
+  // Before 1.0 every mount() registered its own window listeners (nine of them)
+  // and started two self-rescheduling rAF loops that ran for the life of the
+  // page. N sections cost 9N listeners and 2N rAF callbacks per frame even when
+  // nobody was scrolling. Now there is ONE listener per event type for the whole
+  // document and ONE rAF loop that runs only while some instance has work.
+  var Hub = (function () {
+    var subs = {}, disp = {};
+    function dispatcher(type) {
+      return function (e) {
+        var list = (subs[type] || []).slice();
+        // One instance throwing must not stop the others (separate listeners
+        // used to guarantee that).
+        for (var i = 0; i < list.length; i++) {
+          try { list[i](e); } catch (err) { if (global.console && console.error) console.error('ScrollCraft:', err); }
+        }
+      };
+    }
+    return {
+      on: function (type, fn) {
+        var l = subs[type] || (subs[type] = []);
+        if (!l.length) {
+          disp[type] = disp[type] || dispatcher(type);
+          addEventListener(type, disp[type], { passive: true });
+        }
+        l.push(fn);
+      },
+      off: function (type, fn) {
+        var l = subs[type];
+        if (!l) return;
+        var i = l.indexOf(fn);
+        if (i !== -1) l.splice(i, 1);
+        if (!l.length && disp[type]) removeEventListener(type, disp[type], { passive: true });
+      },
+      // How many real window listeners this runtime currently holds.
+      active: function () {
+        var n = 0;
+        for (var t in subs) if (subs[t] && subs[t].length) n++;
+        return n;
+      }
+    };
+  })();
+
+  // The frame loop. A job is { awake, needLayout, layoutWrite(), layoutRead(), step(now) }.
+  // step() returns true when the job needs another frame. Layout is batched
+  // across jobs (all writes, then all reads) so N instances cost one forced
+  // layout, not N.
+  var Sched = (function () {
+    var jobs = [], raf = 0, frames = 0;
+    function frame(now) {
+      raf = 0;
+      frames++;
+      var run = [], i, j;
+      for (i = 0; i < jobs.length; i++) if (jobs[i].awake) run.push(jobs[i]);
+      for (i = 0; i < run.length; i++) { j = run[i]; if (j.needLayout) { try { j.layoutWrite(); } catch (e) { fail(e); } } }
+      for (i = 0; i < run.length; i++) { j = run[i]; if (j.needLayout) { j.needLayout = false; try { j.layoutRead(); } catch (e) { fail(e); } } }
+      var again = false;
+      for (i = 0; i < run.length; i++) {
+        j = run[i];
+        var keep = false;
+        try { keep = !!j.step(now); } catch (e) { fail(e); }
+        j.awake = keep;
+        if (keep) again = true;
+      }
+      if (again && !raf) raf = requestAnimationFrame(frame);
+    }
+    function fail(e) { if (global.console && console.error) console.error('ScrollCraft:', e); }
+    return {
+      add: function (job) { jobs.push(job); },
+      remove: function (job) { var i = jobs.indexOf(job); if (i !== -1) jobs.splice(i, 1); },
+      wake: function (job) {
+        if (job) job.awake = true;
+        if (!raf) raf = requestAnimationFrame(frame);
+      },
+      get frames() { return frames; },
+      get scheduled() { return !!raf; },
+      get jobs() { return jobs.length; }
+    };
+  })();
 
   // Monotone dwell remap. Settles the camera mid-act (where the copy peaks) and
   // moves quicker at the edges. f(0)=0 and f(1)=1 always, so seam frames between
@@ -385,17 +538,25 @@
     // that never calls destroy() behaves exactly as before.
     var scListeners = [];
     var scDead = false;
-    var scTickFrame = 0, scPointerFrame = 0;
+    // The instance's one scheduler job (see Sched). step() is defined below.
+    var job = { awake: false, needLayout: false, dirty: false, inRange: true, layoutWrite: null, layoutRead: null, step: null };
     failSafeAbort = function () {
       scDead = true;
-      for (var fi = 0; fi < scListeners.length; fi++) removeEventListener(scListeners[fi][0], scListeners[fi][1], scListeners[fi][2]);
+      for (var fi = 0; fi < scListeners.length; fi++) Hub.off(scListeners[fi][0], scListeners[fi][1]);
       scListeners.length = 0;
-      if (scTickFrame) cancelAnimationFrame(scTickFrame);
-      if (scPointerFrame) cancelAnimationFrame(scPointerFrame);
+      Sched.remove(job);
     };
-    function on(type, fn, o) {
-      addEventListener(type, fn, o);
-      scListeners.push([type, fn, o]);
+    // Window events go through the shared Hub: one real listener per type for
+    // the whole document, however many instances are mounted.
+    function on(type, fn) {
+      Hub.on(type, fn);
+      scListeners.push([type, fn]);
+    }
+    function off(type, fn) {
+      Hub.off(type, fn);
+      for (var oi = scListeners.length - 1; oi >= 0; oi--) {
+        if (scListeners[oi][0] === type && scListeners[oi][1] === fn) scListeners.splice(oi, 1);
+      }
     }
 
     var acts = [];
@@ -442,7 +603,8 @@
         dwell: parseFloat(el.getAttribute('data-sc-dwell')) || 0,
         clipTravel: pinned && el.getAttribute('data-sc-clip-map') === 'travel',
         p: 0, raw: 0, top: 0, height: 0, live: false,
-        cues: [], parallax: [], reveals: [], counts: [],
+        forced: null,
+        cues: [], parallax: [], reveals: [], counts: [], motions: [],
         video: null, seq: null, rail: null
       };
 
@@ -488,6 +650,8 @@
           rOut: nums.length > 3 && !isNaN(nums[3]) ? clamp01(nums[3]) : null,
           rise: parseFloat(c.getAttribute('data-sc-rise')),
           kinetic: c.getAttribute('data-sc-kinetic'),
+          ease: easeFn(c.getAttribute('data-sc-ease')),
+          fx: FX[c.getAttribute('data-sc-fx')] ? c.getAttribute('data-sc-fx') : 'rise',
           units: null, state: -1
         };
         if (cue.rOut === null) cue.rOut = (nums.length > 2 && !isNaN(nums[2])) ? 0.3 : 0.3;
@@ -503,7 +667,25 @@
       // reveals
       Array.prototype.forEach.call(el.querySelectorAll('[data-sc-reveal]'), function (c) {
         var nums = (c.getAttribute('data-sc-reveal-at') || '0 0.5').trim().split(/\s+/).map(parseFloat);
-        act.reveals.push({ el: c, dir: c.getAttribute('data-sc-reveal') || 'up', from: nums[0] || 0, to: nums[1] || 0.5 });
+        act.reveals.push({ el: c, dir: c.getAttribute('data-sc-reveal') || 'up', from: nums[0] || 0, to: nums[1] || 0.5,
+          ease: easeFn(c.getAttribute('data-sc-ease')) });
+      });
+
+      // scale / rotate motions (1.0): data-sc-scale="from to", data-sc-rotate="from deg to deg",
+      // over data-sc-motion-at="from to" (default the whole act), eased by data-sc-ease.
+      // Use a different element from data-sc-parallax: both write `transform`.
+      Array.prototype.forEach.call(el.querySelectorAll('[data-sc-scale],[data-sc-rotate]'), function (c) {
+        var pair = function (name, d0, d1) {
+          var n = (c.getAttribute(name) || '').trim().split(/\s+/).map(parseFloat);
+          return [isNaN(n[0]) ? d0 : n[0], isNaN(n[1]) ? (isNaN(n[0]) ? d1 : n[0]) : n[1]];
+        };
+        var sc = pair('data-sc-scale', 1, 1), ro = pair('data-sc-rotate', 0, 0);
+        var at = (c.getAttribute('data-sc-motion-at') || '0 1').trim().split(/\s+/).map(parseFloat);
+        act.motions.push({
+          el: c, s0: clamp(sc[0], 0.05, 6), s1: clamp(sc[1], 0.05, 6), r0: clamp(ro[0], -180, 180), r1: clamp(ro[1], -180, 180),
+          from: isNaN(at[0]) ? 0 : clamp01(at[0]), to: isNaN(at[1]) ? 1 : clamp01(at[1]),
+          ease: easeFn(c.getAttribute('data-sc-ease'))
+        });
       });
 
       // counters
@@ -519,7 +701,8 @@
         var num = function (s) { return parseFloat(String(s).replace(/,/g, '')) || 0; };
         act.counts.push({
           el: c, a: num(nums[0]), b: num(nums[1]),
-          tpl: nums[1] || '0', from: at[0], to: at[1], last: null
+          tpl: nums[1] || '0', from: at[0], to: at[1], last: null,
+          ease: easeFn(c.getAttribute('data-sc-ease'))
         });
       });
 
@@ -676,9 +859,17 @@
     })();
 
     // ---- layout -----------------------------------------------------------
+    // layout() is split in two so the shared scheduler can batch many instances:
+    // every instance writes its heights first, then every instance measures, so
+    // N sections cost one forced layout instead of N.
     function layout() {
       // layout() and read() are both on the returned api, so a framework's
       // updated() arriving after destroyed() enters them directly.
+      if (scDead) return;
+      layoutWrite();
+      layoutRead();
+    }
+    function layoutWrite() {
       if (scDead) return;
       vh = innerHeight; vw = innerWidth;
       acts.forEach(function (a) {
@@ -693,6 +884,9 @@
       worlds.forEach(function (W) {
         if (W.spacer) W.spacer.style.height = Math.round((W.total + 1) * vh) + 'px';
       });
+    }
+    function layoutRead() {
+      if (scDead) return;
       acts.forEach(function (a) {
         var r = a.el.getBoundingClientRect();
         a.top = r.top + scrollY;
@@ -754,6 +948,7 @@
       // Under reduced motion the clip is never fetched. The poster holds the
       // frame and the copy still cues, so the page reads without the decode.
       if (reduce || !V || V.loading) return;
+      if (lowData() && V.el.getAttribute('data-sc-load') !== 'always') return;
       var src = V.el.getAttribute('data-sc-src') ||
                 (isMobile() && V.el.getAttribute('data-sc-src-mobile')) ||
                 V.el.currentSrc || V.el.src;
@@ -957,7 +1152,10 @@
       for (var i = 0; i < acts.length; i++) {
         var a = acts[i];
         var raw;
-        if (a.pinned) {
+        if (a.forced !== null) {
+          // api.seek(): an editor or a test positions the act directly.
+          raw = a.forced;
+        } else if (a.pinned) {
           var travel = Math.max(a.height - vh, 1);
           raw = clamp01((y - a.top) / travel);
         } else {
@@ -979,19 +1177,20 @@
         // an act near the bottom must still reach its last frame while the page
         // can still scroll.
         a.vp = a.p;
-        if (a.pinned && !a.clipTravel) {
+        if (a.pinned && !a.clipTravel && a.forced === null) {
           var startY = a.top - Math.min(vh, a.top);
           var endY = Math.min(a.top + a.height, maxY);
           var vraw = clamp01((y - startY) / Math.max(endY - startY, 1));
           a.vp = a.dwell ? dwell(vraw, a.dwell) : vraw;
         }
-        a.live = (y > a.top - vh * 1.25) && (y < a.top + a.height + vh * 1.25);
-        a.el.style.setProperty('--sc-p', a.p.toFixed(4));
+        a.live = a.forced !== null || ((y > a.top - vh * 1.25) && (y < a.top + a.height + vh * 1.25));
+        var pStr = a.p.toFixed(4);
+        if (pStr !== a.pStr) { a.el.style.setProperty('--sc-p', pStr); a.pStr = pStr; }
 
         // Fetch earlier than we drive. A 1080p clip is megabytes, and a reader
         // who scrolls briskly will otherwise arrive at a stage that is still
         // downloading and see a poster where the camera move should be.
-        var warm = (y > a.top - vh * 3) && (y < a.top + a.height + vh * 1.5);
+        var warm = a.forced !== null || ((y > a.top - vh * 3) && (y < a.top + a.height + vh * 1.5));
         if (warm) {
           if (a.video) loadVideo(a);
           if (a.seq) loadSeq(a);
@@ -1020,6 +1219,7 @@
               pq.el.style.opacity = '0';
               pq.el.style.pointerEvents = 'none';
               pq.state = 0;
+              pq.lastO = null; pq.lastT = null;
               if (pq.units) for (var zu = 0; zu < pq.units.length; zu++) pq.units[zu].style.opacity = '0';
             }
             a.parked = true;
@@ -1031,17 +1231,20 @@
         // cues
         for (var c = 0; c < a.cues.length; c++) {
           var q = a.cues[c];
-          var vis;
+          var vis, E = q.ease;
           if (q.to === null) {
-            vis = smooth((a.p - q.from) / 0.18);
+            vis = E((a.p - q.from) / 0.18);
           } else {
             var win = Math.max(q.to - q.from, 0.001);
             var inEnd = q.from + win * q.rIn;        // full opacity from here
             var outStart = q.to - win * q.rOut;      // starts leaving here
-            if (a.p < inEnd) vis = smooth((a.p - q.from) / Math.max(inEnd - q.from, 0.001));
+            if (a.p < inEnd) vis = E((a.p - q.from) / Math.max(inEnd - q.from, 0.001));
             else if (a.p <= outStart) vis = 1;       // the plateau
-            else vis = smooth(1 - (a.p - outStart) / Math.max(q.to - outStart, 0.001));
+            else vis = Math.min(E(1 - (a.p - outStart) / Math.max(q.to - outStart, 0.001)), 1);
           }
+          // `back` easing overshoots 1: the translation keeps the overshoot,
+          // opacity does not.
+          var visT = vis;
           vis = clamp01(vis);
 
           if (q.kinetic) {
@@ -1059,10 +1262,21 @@
                 : 'translate3d(0,' + ((1 - uv) * 100).toFixed(2) + '%,0)';
             }
             q.el.style.opacity = '1';
+            q.lastO = null; q.lastT = null;
           } else {
-            q.el.style.opacity = vis.toFixed(3);
-            q.el.style.transform = reduce ? 'none'
-              : 'translate3d(0,' + ((1 - vis) * 2.4 * q.rise).toFixed(2) + 'vh,0)';
+            // Only write what changed: an unchanged opacity or transform costs a
+            // style invalidation for nothing, and a plateau is most of a cue.
+            var oStr = vis.toFixed(3);
+            if (oStr !== q.lastO) { q.el.style.opacity = oStr; q.lastO = oStr; }
+            var tStr;
+            if (reduce) tStr = 'none';
+            else if (q.fx === 'fade') tStr = 'none';
+            else if (q.fx === 'scale') tStr = 'scale(' + (0.92 + 0.08 * visT).toFixed(4) + ')';
+            else if (q.fx === 'zoom') tStr = 'scale(' + (1 + (1 - visT) * 0.12).toFixed(4) + ')';
+            else if (q.fx === 'slide-left') tStr = 'translate3d(' + (-(1 - visT) * 8 * q.rise).toFixed(2) + 'vw,0,0)';
+            else if (q.fx === 'slide-right') tStr = 'translate3d(' + ((1 - visT) * 8 * q.rise).toFixed(2) + 'vw,0,0)';
+            else tStr = 'translate3d(0,' + ((1 - visT) * 2.4 * q.rise).toFixed(2) + 'vh,0)';
+            if (tStr !== q.lastT) { q.el.style.transform = tStr; q.lastT = tStr; }
           }
           var on = vis > 0.5;
           if (on !== (q.state === 1)) { q.state = on ? 1 : 0; q.el.style.pointerEvents = on ? 'auto' : 'none'; }
@@ -1076,10 +1290,19 @@
           }
         }
 
+        // scale / rotate motions
+        for (var mo = 0; mo < a.motions.length; mo++) {
+          var M2 = a.motions[mo];
+          var mt = M2.ease((a.p - M2.from) / Math.max(M2.to - M2.from, 0.001));
+          var mStr = reduce ? 'none'
+            : 'translate3d(0,0,0) scale(' + lerp(M2.s0, M2.s1, mt).toFixed(4) + ') rotate(' + lerp(M2.r0, M2.r1, mt).toFixed(3) + 'deg)';
+          if (mStr !== M2.last) { M2.el.style.transform = mStr; M2.last = mStr; }
+        }
+
         // reveals
         for (var rv = 0; rv < a.reveals.length; rv++) {
           var R = a.reveals[rv];
-          var t = smooth((a.p - R.from) / Math.max(R.to - R.from, 0.001));
+          var t = R.ease((a.p - R.from) / Math.max(R.to - R.from, 0.001));
           var pct = ((1 - t) * 100).toFixed(2);
           R.el.style.clipPath =
             R.dir === 'down' ? 'inset(' + pct + '% 0 0 0)' :
@@ -1092,7 +1315,7 @@
         // counters
         for (var ct = 0; ct < a.counts.length; ct++) {
           var K = a.counts[ct];
-          var kt = smooth((a.p - K.from) / Math.max(K.to - K.from, 0.001));
+          var kt = K.ease((a.p - K.from) / Math.max(K.to - K.from, 0.001));
           var val = lerp(K.a, K.b, kt);
           var out = formatNum(val, K.tpl);
           if (out !== K.last) { K.el.textContent = out; K.last = out; }
@@ -1119,6 +1342,8 @@
         var max = Math.max(document.body.scrollHeight - vh, 1);
         progressBar.style.transform = 'scaleX(' + clamp01(y / max).toFixed(4) + ')';
       }
+      // A new target was just written: let the (otherwise sleeping) clip loop walk to it.
+      if (playheads.length) Sched.wake(job);
     }
 
     // ---- video seek loop --------------------------------------------------
@@ -1126,7 +1351,8 @@
     // the decoder, while read() must stay cheap enough to run on every scroll
     // event. The lerp here is also what turns a jittery wheel into a glide.
     function tick() {
-      if (scDead) return;
+      if (scDead) return false;
+      var busy = false;
       // Deadband. A phone decoder cannot service a seek every frame, so asking
       // for one costs more than it shows; 20ms of clip is under a frame of
       // footage anyway.
@@ -1146,6 +1372,7 @@
             V.stuckAt = nw;
             try { V.el.currentTime = V.el.currentTime + 0.001; } catch (e) {}
           }
+          busy = true;      // keep the loop alive until the decoder lands
           continue;
         }
         V.stuckAt = 0;
@@ -1154,9 +1381,13 @@
         V.cur += (V.target - V.cur) * (reduce ? 1 : V.lerp);
         var dur = V.el.duration || 1;
         var t = clamp(V.cur, 0, 0.999) * dur;
-        if (Math.abs(V.el.currentTime - t) > eps) { try { V.el.currentTime = t; } catch (e) {} }
+        if (Math.abs(V.el.currentTime - t) > eps) { try { V.el.currentTime = t; busy = true; } catch (e) {} }
+        // Still walking toward the target? Then the loop must run again. Once the
+        // playhead has arrived the loop goes to sleep and costs nothing until the
+        // next scroll writes a new target (read() wakes it).
+        if (Math.abs(V.cur - V.target) >= 0.0005) busy = true;
       }
-      scTickFrame = requestAnimationFrame(tick);
+      return busy;
     }
 
     // iOS will not paint a muted video that has never been handed a user
@@ -1209,25 +1440,30 @@
     function prime() {
       for (var i = 0; i < playheads.length; i++) primeClip(playheads[i]);
       if (playheads.length && primedCount >= playheads.length) {
-        removeEventListener('touchstart', prime);
-        removeEventListener('touchend', prime);
-        removeEventListener('pointerdown', prime);
-        removeEventListener('click', prime);
-        removeEventListener('scroll', prime);
+        off('touchstart', prime);
+        off('touchend', prime);
+        off('pointerdown', prime);
+        off('click', prime);
+        off('scroll', prime);
       }
     }
     // touchend and click are here because the HTML spec's list of activation-
     // triggering events includes touchend but NOT touchstart. A restricted
     // device (Low Power Mode) that rejects the touchstart prime for lacking
     // activation gets a second, valid chance the moment the finger lifts.
-    on('touchstart', prime, { passive: true });
-    on('touchend', prime, { passive: true });
-    on('pointerdown', prime, { passive: true });
-    on('click', prime, { passive: true });
-    on('scroll', prime, { passive: true });
+    // An instance with no scrub clip has nothing to prime, so it registers none
+    // of these (before 1.0 every instance held all five for its whole life).
+    if (playheads.length) {
+      on('touchstart', prime);
+      on('touchend', prime);
+      on('pointerdown', prime);
+      on('click', prime);
+      on('scroll', prime);
+    }
 
     // ---- pointer devices --------------------------------------------------
     var tilts = [], magnets = [], spots = [];
+    var pointerTick = null;
     function initPointer() {
       if (reduce || !fineMQ.matches) return;
       Array.prototype.forEach.call(root.querySelectorAll('[data-sc-tilt]'), function (el) {
@@ -1265,10 +1501,12 @@
           spots[s].style.setProperty('--sc-mx', clamp01((e.clientX - sr.left) / sr.width).toFixed(3));
           spots[s].style.setProperty('--sc-my', clamp01((e.clientY - sr.top) / sr.height).toFixed(3));
         }
+        wakeJob();
       }, { passive: true });
 
-      (function pointerTick() {
-        if (scDead) return;
+      pointerTick = function () {
+        if (scDead) return false;
+        var moving = false;
         // Interpolate toward the target rather than tracking the pointer
         // directly. Direct tracking reads as artificial because it carries no
         // momentum; the lerp gives it weight.
@@ -1278,22 +1516,44 @@
           if (Math.abs(T.x) > 0.001 || Math.abs(T.y) > 0.001) {
             T.el.style.transform = 'perspective(1100px) rotateX(' + T.x.toFixed(3) + 'deg) rotateY(' + T.y.toFixed(3) + 'deg)';
           }
+          if (Math.abs(T.x - T.tx) > 0.0005 || Math.abs(T.y - T.ty) > 0.0005) moving = true;
         }
         for (var m = 0; m < magnets.length; m++) {
           var M = magnets[m];
           M.x += (M.tx - M.x) * 0.12; M.y += (M.ty - M.y) * 0.12;
           M.el.style.transform = 'translate3d(' + M.x.toFixed(2) + 'px,' + M.y.toFixed(2) + 'px,0)';
+          if (Math.abs(M.x - M.tx) > 0.0005 || Math.abs(M.y - M.ty) > 0.0005) moving = true;
         }
-        scPointerFrame = requestAnimationFrame(pointerTick);
-      })();
+        return moving;
+      };
+      wakeJob();
     }
 
     // ---- wiring -----------------------------------------------------------
-    var ticking = false;
+    // One scroll listener for the whole document (the Hub); this instance only
+    // marks itself dirty, and the shared frame loop reads it. An instance that is
+    // far outside the viewport (job.inRange === false) ignores scroll entirely.
+    var wasConnected = !!root.isConnected;
+    function wakeJob() { Sched.wake(job); }
     on('scroll', function () {
-      if (scDead) return;
-      if (!ticking) { ticking = true; requestAnimationFrame(function () { if (!scDead) read(); ticking = false; }); }
-    }, { passive: true });
+      if (scDead || !job.inRange) return;
+      job.dirty = true;
+      Sched.wake(job);
+    });
+    job.layoutWrite = layoutWrite;
+    job.layoutRead = layoutRead;
+    job.step = function () {
+      if (scDead) return false;
+      // Reliable cleanup: a section removed from the document (a router, a page
+      // builder re-render, a deleted widget) destroys itself instead of waiting
+      // for someone to call destroy().
+      if (wasConnected && !root.isConnected) { api.destroy(); return false; }
+      if (job.dirty) { job.dirty = false; read(); }
+      var busy = tick();
+      if (pointerTick && pointerTick()) busy = true;
+      if (job.suspendPending) { job.suspendPending = false; job.inRange = false; }
+      return busy;
+    };
 
     // Keyboard focus on a pinned or panning act. The browser's own
     // scroll-into-view parks the focused element barely on screen, which is
@@ -1338,23 +1598,29 @@
       if (scDead) return;
       if (innerWidth === lastW && isMobile()) { vh = innerHeight; return; }
       lastW = innerWidth;
-      layout();
+      // Batched with every other instance in the next frame (all writes, then
+      // all reads). A suspended instance re-measures when it comes back.
+      if (!job.inRange) { job.relayoutOnEnter = true; return; }
+      job.needLayout = true;
+      job.dirty = true;
+      Sched.wake(job);
       settle();
-    }, { passive: true });
+    });
 
     if (document.fonts && document.fonts.ready) {
       // Line splitting measures line boxes, so it has to wait for the real face.
       document.fonts.ready.then(function () {
         if (scDead) return;
         acts.forEach(function (a) { a.cues.forEach(function (q) { if (q.kinetic && q.units) { q.el.__scSplit = null; q.units = null; } }); });
-        layout();
+        job.needLayout = true; job.dirty = true; Sched.wake(job);
         settle();
       });
     }
 
     layout();
     initPointer();
-    scTickFrame = requestAnimationFrame(tick);
+    Sched.add(job);
+    Sched.wake(job);
     // Scoped mode hides cues only once .sc-ready is present (see scope-css.mjs),
     // so write the first frame of inline styles BEFORE adding it. Otherwise a
     // visitor sees the content flash in and vanish for one frame. Classic mode
@@ -1363,7 +1629,63 @@
     scopeEl.classList.add('sc-ready');
 
     var api = { layout: layout, read: read, acts: acts, worlds: worlds, clips: playheads, lerp: LERP,
-                scoped: scoped, dead: false, diagnose: function () { return diagnose(root); } };
+                scoped: scoped, dead: false, diagnose: function () { return diagnose(root); },
+                root: root, job: job };
+    // Position every act of this instance directly, with no scrolling: the
+    // engine-driven preview an editor needs. seek(0.4) renders p = 0.4 (clamped);
+    // seek(null) hands the acts back to the scroll position. Returns the p used.
+    api.seek = function (p) {
+      var v = (p === null || p === undefined || isNaN(+p)) ? null : clamp01(+p);
+      for (var si = 0; si < acts.length; si++) acts[si].forced = v;
+      job.inRange = true;
+      job.dirty = true;
+      Sched.wake(job);
+      return v;
+    };
+    // Re-read data-sc-span (a responsive breakpoint changed it) and re-measure.
+    // Cheaper than destroy + mount: nothing is torn down, no clip is re-fetched.
+    api.refresh = function () {
+      if (scDead) return;
+      for (var ri = 0; ri < acts.length; ri++) {
+        var ra = acts[ri];
+        if (ra.pinned) ra.span = parseFloat(ra.el.getAttribute('data-sc-span')) || 1.5;
+      }
+      job.needLayout = true; job.dirty = true; Sched.wake(job);
+    };
+    // The effective motion preference changed (system setting or setMotion).
+    // Forget every cached write so the next read repaints in the new mode.
+    api.motionChanged = function () {
+      if (scDead) return;
+      for (var mi = 0; mi < acts.length; mi++) {
+        var ma = acts[mi];
+        for (var mc = 0; mc < ma.cues.length; mc++) { ma.cues[mc].lastO = null; ma.cues[mc].lastT = null; }
+        for (var mm = 0; mm < ma.motions.length; mm++) ma.motions[mm].last = null;
+        if (reduce) for (var mp = 0; mp < ma.parallax.length; mp++) ma.parallax[mp].el.style.transform = '';
+      }
+      job.dirty = true; job.inRange = true; Sched.wake(job);
+    };
+    // Far outside the viewport an instance is asleep: no scroll reads, no frames.
+    // One observer per scoped instance; classic whole-page mounts never suspend.
+    var rangeIO = null;
+    if (scoped && opts.suspend !== false && 'IntersectionObserver' in window) {
+      rangeIO = new IntersectionObserver(function (entries) {
+        if (scDead) return;
+        var e = entries[entries.length - 1];
+        if (wasConnected && !root.isConnected) { api.destroy(); return; }
+        if (e.isIntersecting) {
+          if (!job.inRange) {
+            job.inRange = true; job.dirty = true;
+            if (job.relayoutOnEnter) { job.relayoutOnEnter = false; job.needLayout = true; }
+            Sched.wake(job);
+          }
+        } else if (job.inRange && !job.suspendPending) {
+          job.dirty = true; job.suspendPending = true;   // one last read parks the cues
+          Sched.wake(job);
+        }
+      }, { rootMargin: '300% 0px 300% 0px', threshold: 0 });
+      rangeIO.observe(root);
+    }
+    api.isSuspended = function () { return !job.inRange; };
     // Idempotent: a second call is a no-op, because a framework's teardown hook
     // can run after the element is already gone.
     api.destroy = function () {
@@ -1371,11 +1693,12 @@
       scDead = true;
       api.dead = true;
       for (var i = 0; i < scListeners.length; i++) {
-        removeEventListener(scListeners[i][0], scListeners[i][1], scListeners[i][2]);
+        Hub.off(scListeners[i][0], scListeners[i][1]);
       }
       scListeners.length = 0;
-      if (scTickFrame) { cancelAnimationFrame(scTickFrame); scTickFrame = 0; }
-      if (scPointerFrame) { cancelAnimationFrame(scPointerFrame); scPointerFrame = 0; }
+      Sched.remove(job);
+      job.awake = false;
+      if (rangeIO) { rangeIO.disconnect(); rangeIO = null; }
       // Both observers, or every element they still watch stays reachable.
       if (io) { io.disconnect(); io = null; }
       if (cio) { cio.disconnect(); cio = null; }
@@ -1417,7 +1740,8 @@
 
   // Several instances share one document, so one instance's layout can move
   // another's acts. A single frame after any layout-changing event, every live
-  // instance re-measures. Cheap, idempotent, and a no-op for a lone instance.
+  // instance re-measures, batched (all writes, then all reads) by the shared
+  // scheduler. Cheap, idempotent, and a no-op for a lone instance.
   var settling = false;
   function settle() {
     if (settling || global.ScrollCraft.instances.length < 2) return;
@@ -1425,26 +1749,140 @@
     requestAnimationFrame(function () {
       settling = false;
       var list = global.ScrollCraft.instances.slice();
-      for (var i = 0; i < list.length; i++) if (!list[i].dead) list[i].layout();
+      for (var i = 0; i < list.length; i++) {
+        var j = list[i].job;
+        if (list[i].dead || !j) continue;
+        if (!j.inRange) { j.relayoutOnEnter = true; continue; }
+        j.needLayout = true; j.dirty = true; Sched.wake(j);
+      }
     });
   }
 
+  // ---- lazy mounting --------------------------------------------------------
+  // mountLazy() does the cheap thing now and the expensive thing later. Now: it
+  // reserves the height the pinned act will have (one style write, no layout
+  // read), so the page below does not move when the section really mounts: no
+  // layout shift. Later: one shared IntersectionObserver mounts the section a
+  // couple of viewports before it can be seen. Sections far down a long page
+  // therefore cost nothing at load.
+  var pending = [];
+  var lazyIO = null;
+  function reserve(root) {
+    var els = root.querySelectorAll('[data-sc-act="pin"],[data-sc-act="scrub"],[data-sc-act="pan"]');
+    for (var i = 0; i < els.length; i++) {
+      var span = parseFloat(els[i].getAttribute('data-sc-span')) || 1.5;
+      els[i].style.height = (span * 100) + 'vh';
+    }
+  }
+  function lazyObserver() {
+    if (lazyIO) return lazyIO;
+    lazyIO = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (!entries[i].isIntersecting) continue;
+        var h = entries[i].target.__scLazy;
+        if (h) h.mountNow();
+      }
+    }, { rootMargin: '200% 0px 200% 0px', threshold: 0 });
+    return lazyIO;
+  }
+  function mountLazy(root, opts) {
+    root = typeof root === 'string' ? document.querySelector(root) : root;
+    if (!root || root.nodeType !== 1) throw new Error('ScrollCraft.mountLazy: needs an element');
+    if (root.__scApi && !root.__scApi.dead) return root.__scApi;
+    if (root.__scLazy) return root.__scLazy;
+    if (!('IntersectionObserver' in window)) return mount(root, opts);
+    reserve(root);
+    var h = {
+      lazy: true, mounted: false, dead: false, api: null, root: root,
+      mountNow: function () {
+        if (h.dead || h.mounted) return h.api;
+        h.mounted = true;
+        release();
+        try { h.api = mount(root, opts); }
+        catch (e) { if (global.console && console.error) console.error('ScrollCraft: a section failed to mount and was left as plain content.', e); }
+        return h.api;
+      },
+      destroy: function () {
+        if (h.dead) return;
+        h.dead = true;
+        release();
+        if (h.api && !h.api.dead) h.api.destroy();
+      }
+    };
+    function release() {
+      if (lazyIO) lazyIO.unobserve(root);
+      var at = pending.indexOf(h);
+      if (at !== -1) pending.splice(at, 1);
+      if (root.__scLazy === h) root.__scLazy = null;
+    }
+    root.__scLazy = h;
+    pending.push(h);
+    lazyObserver().observe(root);
+    return h;
+  }
+
   // Mount every scoped root on the page (or under `scope`). Already-mounted
-  // roots return their existing instance.
+  // roots return their existing instance. { lazy: true } defers each mount until
+  // the section is near the viewport (see mountLazy).
   function mountAll(scope, opts) {
     var nodes = (scope && scope.querySelectorAll ? scope : document).querySelectorAll('.sc-root');
     var out = [];
     // One broken section must not stop the others from mounting.
     for (var i = 0; i < nodes.length; i++) {
-      try { out.push(mount(nodes[i], opts)); }
+      try { out.push(opts && opts.lazy ? mountLazy(nodes[i], opts) : mount(nodes[i], opts)); }
       catch (e) { if (global.console && console.error) console.error('ScrollCraft: a section failed to mount and was left as plain content.', e); }
     }
     return out;
   }
 
+  // Destroy every instance whose section has left the document and cancel every
+  // lazy mount whose section has too. Instances also do this themselves on their
+  // next frame; this is for a caller that wants it done now. Returns the count.
+  function prune() {
+    var n = 0;
+    global.ScrollCraft.instances.slice().forEach(function (api) {
+      if (api.root && api.root.nodeType === 1 && !api.root.isConnected && api.root !== document.documentElement) {
+        try { api.destroy(); n++; } catch (e) { /* already gone */ }
+      }
+    });
+    pending.slice().forEach(function (h) {
+      if (!h.root.isConnected) { h.destroy(); n++; }
+    });
+    return n;
+  }
+
+  // Page-level motion override: 'off' behaves exactly like the system's
+  // prefers-reduced-motion for this page (the accessible "pause animations"
+  // switch); 'auto' (or null) returns control to the system setting.
+  function applyMotion() {
+    var next = reduceMQ.matches || motionOverride === 'off';
+    if (next === reduce) return;
+    reduce = next;
+    global.ScrollCraft.reduce = reduce;
+    global.ScrollCraft.instances.slice().forEach(function (api) { if (api.motionChanged) api.motionChanged(); });
+    try { document.documentElement.classList.toggle('sc-motion-off', motionOverride === 'off'); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent('sc:motion', { detail: { reduce: reduce } })); } catch (e) {}
+  }
+  function setMotion(mode) {
+    motionOverride = mode === 'off' ? 'off' : null;
+    applyMotion();
+    try { document.documentElement.classList.toggle('sc-motion-off', motionOverride === 'off'); } catch (e) {}
+    return motionOverride === null ? 'auto' : 'off';
+  }
+  // Live: a change to the system setting while the page is open.
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', applyMotion);
+  else if (reduceMQ.addListener) reduceMQ.addListener(applyMotion);
+
   // The instance list is not an API for the page. It is how the verification
   // harness reads the real playhead records: a screenshot taken mid-lerp is a
   // frame the page never actually holds, so the harness has to be able to ask
   // whether the playhead has arrived rather than guess with a timeout.
-  global.ScrollCraft = { mount: mount, mountAll: mountAll, diagnose: diagnose, reduce: reduce, instances: [] };
+  global.ScrollCraft = {
+    version: '1.0.0', apiVersion: 1,
+    mount: mount, mountAll: mountAll, mountLazy: mountLazy, prune: prune, setMotion: setMotion,
+    diagnose: diagnose, reduce: reduce, instances: [], pending: pending,
+    // Runtime counters, for tests and benchmarks: real window listeners held by
+    // the whole runtime, frames run by the shared loop, and live jobs.
+    stats: function () { return { listenerTypes: Hub.active(), frames: Sched.frames, scheduled: Sched.scheduled, jobs: Sched.jobs, pending: pending.length }; }
+  };
 })(window);

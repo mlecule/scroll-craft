@@ -256,9 +256,9 @@ test("script fails to LOAD (blocked / 404): content stays visible", { skip: SKIP
 });
 
 test("script fails during INITIALISATION: content stays visible", { skip: SKIP }, async () => {
-  const marker = "initPointer();\n    scTickFrame";
+  const marker = "initPointer();\n    Sched.add(job);";
   assert.ok(ENGINE.scoped.js.includes(marker), "engine layout changed: update this test's injection point");
-  const broken = ENGINE.scoped.js.replace(marker, "throw new Error('simulated init failure');\n    scTickFrame");
+  const broken = ENGINE.scoped.js.replace(marker, "throw new Error('simulated init failure');\n    Sched.add(job);");
   const srv = await serve({ "/scrollcraft.css": ENGINE.scoped.css, "/scrollcraft.js": broken, "/index.html": page("block-theme", section("s1"), { engine: "scoped" }) });
   const ctx = await browser.newContext(DEVICES.desktop); const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text() + " " + m.args().length));
