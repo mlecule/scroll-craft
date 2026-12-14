@@ -326,3 +326,15 @@
 	color: var(--sc-ink);
 }
 .scroll-craft .scroll-craft__stat-number { color: var(--sc-accent); }
+
+/* Focus: always visible on the section's own canvas (WCAG 2.4.7, 2.4.11, 1.4.11). */
+.scroll-craft a:focus-visible,
+.scroll-craft button:focus-visible {
+	outline: 3px solid var(--sc-accent);
+	outline-offset: 3px;
+	box-shadow: 0 0 0 6px var(--sc-canvas);
+}
+@media (forced-colors: active) {
+	.scroll-craft a:focus-visible,
+	.scroll-craft button:focus-visible { outline-color: Highlight; box-shadow: none; }
+}
