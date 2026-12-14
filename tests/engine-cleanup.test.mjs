@@ -201,8 +201,9 @@ test("destroy() removes the instance's scheduler job and prune() touches only de
   assert.equal(await t.p.evaluate(() => ScrollCraft.instances.length), 2);
   await t.p.evaluate(() => window.__a.destroy());
   assert.equal(await t.p.evaluate(() => ScrollCraft.stats().jobs), 1, "destroy() must remove its scheduler job");
-  await t.p.evaluate(() => document.getElementById("b").remove());
-  assert.equal(await t.p.evaluate(() => ScrollCraft.prune()), 1, "prune() destroys a section that left the page");
+  // Remove and prune in one synchronous step: the engine also destroys detached sections by itself on its next frame, and a
+  // slow machine can let that frame run between two separate calls, leaving prune() nothing to do.
+  assert.equal(await t.p.evaluate(() => { document.getElementById("b").remove(); return ScrollCraft.prune(); }), 1, "prune() destroys a section that left the page");
   assert.equal(await t.p.evaluate(() => ScrollCraft.stats().jobs), 0);
   assert.deepEqual(t.errors, []);
   await t.close();

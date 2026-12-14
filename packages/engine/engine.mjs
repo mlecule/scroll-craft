@@ -162,7 +162,13 @@ export function build(repo = REPO) {
   return written;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Compare real paths: when the script is reached through a symlink (macOS /var -> /private/var, for one) a plain
+// comparison is false, the CLI would do nothing and "check" would exit 0 without checking anything.
+const isMain = (() => {
+  try { return !!process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url)); }
+  catch { return false; }
+})();
+if (isMain) {
   const cmd = process.argv[2];
   if (cmd === "build") {
     try {

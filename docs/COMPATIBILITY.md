@@ -71,3 +71,9 @@ Explicit skips (reason printed in the test output):
 - **Scene documents:** versions 1 and 2 are read; the newest is written. Imports from a newer exchange version are refused with an update message rather than guessed.
 - **Plugin:** a downgrade leaves scenes stored as ordinary blocks and posts; they are re-validated on render.
 - **Not promised:** pixel-identical output across browsers, behaviour inside themes or builders that clip scrolling (the plugin diagnoses it), or any version outside the "Tested in CI" column.
+
+## Phase 5 closeout notes (0.4.0)
+
+- **Elementor 3.28.4 on PHP 8.4.** Elementor Free 3.28.4 (the version the CI matrix installs) predates PHP 8.4 and prints "Implicitly marking parameter ... as nullable" deprecations from its own prefixed vendor code. On the first request of a brand-new PHP 8.4 site those notices replaced the whole page (an empty body whose text was only the notices); later requests were fine. This is Elementor's, not Scroll Craft's: the plugin's own PHP suite (783 checks) passes on PHP 8.4. The real-WordPress suite now makes one throw-away request per page before measuring and ignores diagnostics that come from Elementor's own files (anything from Scroll Craft's files still fails the test). Result on a fresh WordPress 6.8.13 + PHP 8.4 site: 38/38. Treat Elementor 3.28.x with PHP 8.4 as "works after the first request, with notices from Elementor"; newer Elementor releases were not tested in that cell.
+- **What ran where (local, 2026-12-13/14):** WordPress 6.6.2 + PHP 8.2: 38/38; 6.8.13 + PHP 8.4: 38/38; WordPress 7.2 + PHP 8.3: 37/37 (before the uninstall test was added); the shared lab on five themes: 0 failures. GitHub Actions results are recorded in ROADMAP.md.
+- **Symlinked checkouts.** `engine.mjs check` used to do nothing, and exit 0, when the script was reached through a symlink (macOS temp directories). It compares real paths now.

@@ -369,6 +369,10 @@ test(`Elementor Free: real container behaviour around a Scroll Craft shortcode (
   const seed = wp(["eval-file", "wp-content/sc/seed/seed-elementor.php", "--user=admin"]);
   const eids = seedJson(seed.out);
   const report = {};
+  // Warm-up: Elementor 3.28.4 on PHP 8.4 prints its own "Implicitly marking parameter ... as nullable" deprecations and renders
+  // nothing on the first request of a brand-new site (seen as an empty page whose text is only those notices); later requests are
+  // fine. That is Elementor's, not Scroll Craft's, so the first request is made and thrown away before anything is measured.
+  for (const pid of Object.values(eids)) await http("/?page_id=" + pid).catch(() => {});
   for (const [name, pid] of Object.entries(eids)) {
     const h = await newPage();
     await h.p.goto(`${URL_BASE}/?page_id=${pid}`, { waitUntil: "load" });
@@ -383,13 +387,15 @@ test(`Elementor Free: real container behaviour around a Scroll Craft shortcode (
       pinned = Math.abs(await h.p.evaluate(() => Math.round(document.querySelector(".sc-stage").getBoundingClientRect().top))) <= 2;
     }
     const notice = await h.p.$(".scroll-craft__notice");
-    report[name] = { found, mounted, pinned, notice: !!notice, chain, overflowX: await h.p.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
+    // When nothing rendered, keep enough to tell why (it was once seen only on PHP 8.4 with an older Elementor).
+    const diag = found ? undefined : await h.p.evaluate(() => ({ bodyClass: document.body.className.slice(0, 160), text: document.body.innerText.replace(/\s+/g, " ").slice(0, 240), url: location.href }));
+    report[name] = { diag, found, mounted, pinned, notice: !!notice, chain, overflowX: await h.p.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
     await h.close();
   }
   FINDINGS["elementor_" + theme] = { version: versions.elementor, layouts: report };
   console.log("# elementor " + JSON.stringify(report));
   for (const name of ["container_full", "container_boxed", "canvas"]) {
-    assert.equal(report[name].found, 1, `${name}: section rendered inside Elementor`);
+    assert.equal(report[name].found, 1, `${name}: section rendered inside Elementor ${JSON.stringify(report[name].diag)}`);
     assert.equal(report[name].mounted, 1, `${name}: engine mounted`);
     assert.equal(report[name].pinned, true, `${name}: must pin; ancestors ${JSON.stringify(report[name].chain)}`);
     // 0.1.1: the full-bleed sizing must not push the page sideways inside an Elementor container.
@@ -452,7 +458,10 @@ function seedWidgetPages() {
   assert.equal(wp(["plugin", "activate", "elementor"], { allowFail: true }).status, 0, "Elementor Free must activate");
   wp(["elementor", "flush-css"], { allowFail: true });
   const seed = wp(["eval-file", "wp-content/sc/seed/seed-elementor-widget.php", "--user=admin"]);
-  assert.doesNotMatch(seed.out.replace(/SEED_JSON:.*/, "") + seed.err, BAD_PHP, "PHP diagnostics while seeding");
+  // Diagnostics that come from another plugin's own files (Elementor 3.28 on PHP 8.4 prints "Implicitly marking parameter ... as
+  // nullable" deprecations from its prefixed vendor code) are not Scroll Craft's; anything else still fails the test.
+  const own = (seed.out.replace(/SEED_JSON:.*/, "") + seed.err).split("\n").filter((l) => !/\/wp-content\/plugins\/elementor\//.test(l)).join("\n");
+  assert.doesNotMatch(own, BAD_PHP, "PHP diagnostics while seeding");
   widgetIds = seedJson(seed.out);
   return widgetIds;
 }
