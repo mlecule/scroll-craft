@@ -15,6 +15,8 @@ export const COMMANDS = {
   "safe-download": { name: "node --test tests/safe-download.test.mjs", bin: "node", args: ["--test", "tests/safe-download.test.mjs"] },
   "guard": { name: "node --test tests/guard.test.mjs", bin: "node", args: ["--test", "tests/guard.test.mjs"], env: BROWSER },
   "engine-browser": { name: "node --test tests/engine-browser.test.mjs", bin: "node", args: ["--test", "--test-timeout=60000", "tests/engine-browser.test.mjs"], env: BROWSER, timeout: 150000 },
+  "preview-frame": { name: "node --test tests/wp-preview-frame.test.mjs", bin: "node", args: ["--test", "--test-timeout=60000", "tests/wp-preview-frame.test.mjs"], env: { ...PHP, ...BROWSER }, timeout: 180000 },
+  "layouts": { name: "node --test tests/wp-layouts.test.mjs", bin: "node", args: ["--test", "--test-timeout=60000", "tests/wp-layouts.test.mjs"], env: { ...PHP, ...BROWSER }, timeout: 300000 },
   "wp-renderer": { name: "node --test tests/wp-renderer.test.mjs", bin: "node", args: ["--test", "tests/wp-renderer.test.mjs"], env: { ...PHP, ...BROWSER } },
 };
 
@@ -62,11 +64,11 @@ export const MUTATIONS = [
   M("library-scene-edit-cap", "library authorization", LIB, "|| ! current_user_can( 'edit_post', $post_id ) ) {\n\t\t\treturn self::fail( 'not_found'", ") {\n\t\t\treturn self::fail( 'not_found'", "a scene can be read without edit rights", { existing: ["php-suite"], added: ["guards"] }),
   M("library-import-cap", "library authorization", LIB, "if ( ! current_user_can( 'edit_posts' ) ) {\n\t\t\treturn self::fail( 'forbidden'", "if ( false ) {\n\t\t\treturn self::fail( 'forbidden'", "import runs for users without edit_posts", { existing: ["php-suite"], added: ["guards"] }),
   // ---- HTML escaping in the renderer
-  M("render-escape-heading", "renderer escaping", REND, "esc_html( $l['text'] ) . '</' . $tag", "$l['text'] . '</' . $tag", "heading text is not escaped"),
-  M("render-escape-body", "renderer escaping", REND, "array_map( 'esc_html', explode(", "array_map( 'strval', explode(", "paragraph text is not escaped"),
+  M("render-escape-heading", "renderer escaping", REND, "$html = 'kinetic' === $l['effect'] ? esc_html( $l['text'] ) : self::inline( $l['text'] );", "$html = $l['text'];", "heading text is not escaped"),
+  M("render-escape-body", "renderer escaping", REND, "$lines = array_map( array( self::class, 'inline' ), explode(", "$lines = array_map( 'strval', explode(", "paragraph text is not escaped"),
   M("render-escape-attr", "renderer escaping", REND, "esc_attr( $value ) . '\"'", "$value . '\"'", "attribute values are not escaped"),
   M("render-escape-url", "renderer escaping", REND, "href=\"' . esc_url( $l['url'] )", "href=\"' . $l['url']", "button link is not escaped or scheme-filtered"),
-  M("render-escape-cue", "renderer escaping", REND, "esc_attr( $cue ) . '\"'", "$cue . '\"'", "cue attribute is not escaped", { equivalent: "$cue is built from number_format() output (digits, '.', '-', a space), so esc_attr() never changes it: defence in depth, no observable difference" }),
+  M("render-escape-cue", "renderer escaping", REND, "$attrs = ' data-sc-cue=\"' . esc_attr( $cue ) . '\"' . self::motion_attrs( $l );\n\t\t\tif ( 'reveal'", "$attrs = ' data-sc-cue=\"' . $cue . '\"' . self::motion_attrs( $l );\n\t\t\tif ( 'reveal'", "cue attribute is not escaped", { equivalent: "$cue is built from number_format() output (digits, '.', '-', a space), so esc_attr() never changes it: defence in depth, no observable difference" }),
   // ---- Claude plugin scripts: safe-url, safe-download, request-guard
   M("safe-url-https", "claude scripts", LIBDIR + "safe-url.mjs", "if (u.protocol !== \"https:\") throw", "if (false) throw", "plain http download URLs accepted", { existing: ["safe-url", "safe-download"] }),
   M("safe-url-credentials", "claude scripts", LIBDIR + "safe-url.mjs", "if (u.username || u.password) throw", "if (false) throw", "URLs with credentials accepted", { existing: ["safe-url", "safe-download"] }),
@@ -88,8 +90,8 @@ export const MUTATIONS = [
   M("guard-service-workers", "claude scripts", LIBDIR + "request-guard.mjs", "serviceWorkers: \"block\"", "serviceWorkers: \"allow\"", "service workers can bypass interception", { existing: ["guard"], added: ["guards"] }),
   M("guard-non-http", "claude scripts", LIBDIR + "request-guard.mjs", "if (u.protocol !== \"http:\" && u.protocol !== \"https:\") return false;", "", "file:, ftp: and other schemes are allowed", { existing: ["guard"], equivalent: "a non-http(s) URL has the opaque origin \"null\", and parseAllowOrigins() can only ever add http(s) origins, so allowed.has(origin) is false anyway: the line is redundant defence in depth" }),
   // ---- Engine: cleanup and reduced motion (both generated copies, the ones the browser tests load)
-  M("engine-destroy-listeners", "engine cleanup", ENGINES, "removeEventListener(scListeners[i][0], scListeners[i][1], scListeners[i][2]);", ";", "destroy() leaves event listeners attached", { existing: ["engine-browser"], added: ["cleanup"] }),
-  M("engine-destroy-raf", "engine cleanup", ENGINES, "if (scTickFrame) { cancelAnimationFrame(scTickFrame); scTickFrame = 0; }", "", "destroy() leaves the frame loop running", { existing: ["engine-browser"], added: ["cleanup"] }),
+  M("engine-destroy-listeners", "engine cleanup", ENGINES, "Hub.off(scListeners[i][0], scListeners[i][1]);", ";", "destroy() leaves event listeners attached", { existing: ["engine-browser"], added: ["cleanup"] }),
+  M("engine-destroy-raf", "engine cleanup", ENGINES, "Sched.remove(job);\n      job.awake = false;", "job.awake = false;", "destroy() leaves the frame loop running", { existing: ["engine-browser"], added: ["cleanup"] }),
   M("engine-destroy-io", "engine cleanup", ENGINES, "if (io) { io.disconnect(); io = null; }", "", "destroy() leaves the IntersectionObserver connected", { existing: ["engine-browser"], added: ["cleanup"] }),
   M("engine-destroy-blob", "engine cleanup", ENGINES, "URL.revokeObjectURL(V.objectURL);", "", "destroy() leaks blob URLs", { existing: ["engine-browser"], added: ["cleanup"] }),
   M("engine-destroy-instances", "engine cleanup", ENGINES, "if (at !== -1) global.ScrollCraft.instances.splice(at, 1);", "", "destroyed instances stay in ScrollCraft.instances", { existing: ["engine-browser"], added: ["cleanup"] }),
@@ -98,5 +100,14 @@ export const MUTATIONS = [
   M("engine-destroy-inflight-fetch", "engine cleanup", ENGINES, "if (scDead) return;   // the Blob is unreferenced from here and is collected", "", "a clip fetch that resolves after destroy() still attaches a blob URL", { existing: ["engine-browser"], added: ["cleanup"] }),
   M("prune-detached-connected", "engine cleanup", "wordpress/scroll-craft-wp/assets/frontend.js", "if ( el && ! el.isConnected ) {", "if ( false ) {", "pruneDetached() destroys nothing (editor re-renders leak instances)", { existing: ["wp-renderer"], added: ["cleanup"] }),
   M("prune-detached-too-much", "engine cleanup", "wordpress/scroll-craft-wp/assets/frontend.js", "if ( el && ! el.isConnected ) {", "if ( el ) {", "pruneDetached() destroys live instances too", { existing: ["wp-renderer"], added: ["cleanup"] }),
-  M("engine-reduced-motion", "engine reduced motion", ENGINES, "var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;", "var reduce = false;", "prefers-reduced-motion is ignored", { existing: ["engine-browser"], added: ["cleanup"] }),
+  M("engine-reduced-motion", "engine reduced motion", ENGINES, "var reduce = reduceMQ.matches;", "var reduce = false;", "prefers-reduced-motion is ignored", { existing: ["engine-browser"], added: ["cleanup"] }),
+  // ---- Phase 5 protections
+  M("v3-keys-in-v2", "scene validator", SCENE, "if ( ! $this->v3 ) {\n\t\t\tforeach ( self::V3_ROOT as $k ) {", "if ( false ) {\n\t\t\tforeach ( self::V3_ROOT as $k ) {", "version 3 keys are accepted in version 2 documents"),
+  M("v3-alt-required", "scene validator", SCENE, "if ( ! $waiting ) {\n\t\t\t\t\t$this->err( $path . '.alt', 'required',", "if ( true ) {\n\t\t\t\t\t$this->err( $path . '.alt', 'required',\n", "picture without a description is accepted"),
+  M("inline-escape-first", "renderer escaping", REND, "$html = esc_html( $text );\n\t\tif ( ! self::$inline", "$html = $text;\n\t\tif ( ! self::$inline", "inline marks: text is no longer escaped before the tags are added"),
+  M("inline-opt-in", "renderer escaping", REND, "if ( ! self::$inline || false === strpos( $html, '*' ) ) {", "if ( false === strpos( $html, '*' ) ) {", "inline marks apply even when the scene did not opt in"),
+  M("export-strips-picture-ids", "scene exchange", SCENE, "unset( $input['layers'][ $i ]['image'] );", "", "an export or preset keeps picture attachment IDs"),
+  M("preview-frame-source", "preview frame", "wordpress/scroll-craft-wp/assets/preview-inner.js", "if ( e.source !== parent ) { return; }", "", "the preview frame obeys messages from any window", { existing: [], added: ["preview-frame"] }),
+  M("preview-frame-sandbox", "preview frame", "wordpress/scroll-craft-wp/assets/preview.js", "frame.setAttribute( 'sandbox', 'allow-scripts' );", "frame.setAttribute( 'sandbox', 'allow-scripts allow-same-origin' );", "the preview frame gets same-origin access to the editor", { existing: [], added: ["preview-frame"] }),
+  M("motion-pause-stops", "accessibility", "wordpress/scroll-craft-wp/assets/frontend.js", "window.sessionStorage.setItem( MOTION_KEY", "window.sessionStorage.setItem( MOTION_KEYX", "the Pause animations choice is no longer remembered", { existing: [], added: ["layouts"] }),
 ];

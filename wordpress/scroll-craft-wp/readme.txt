@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,15 @@ The plugin makes no outbound requests and stores no visitor data.
 Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 == Changelog ==
+
+= 0.4.0 =
+* New: animation engine 1.0.0: one shared scheduler, sections mount only when near the screen, off-screen sections sleep, removed sections clean up, and a live reduced-motion change takes effect without a reload. Old scenes and classic HTML builds behave as before.
+* New: scene format version 3 with 11 layouts (gallery, split screen, product showcase, animated typography, layered parallax, sequential story, horizontal scroll, image reveal, hero, call to action), picture and number layers, per-layer easing and effects, and optional **bold**/*italic* marks. Older plugin versions can still open scenes that do not use the new features.
+* New: live preview in the block editor that runs the real engine in a sandboxed frame; plain-language descriptions of each animation.
+* New: optional Pause animations button; accessibility tests with axe, keyboard and forced-colours checks (see docs/ACCESSIBILITY.md; this is not a compliance claim).
+* New: 10 more original presets; exports and presets never contain attachment IDs.
+* Fix: a theme heading colour can no longer make section text unreadable.
+* Separate optional AI add-on (Scroll Craft AI) ships as its own plugin; core makes no AI requests.
 
 = 0.3.0 =
 * New: visual timeline in the block editor and in Elementor. Drag bars and ends, or use the keyboard and number boxes. Rename, hide, reorder, duplicate and delete pieces, see overlaps, preview Desktop / Tablet / Mobile.

@@ -341,23 +341,25 @@ Source: `wordpress/scroll-craft-wp/` (version 0.3.0) and `packages/scene-schema/
 
 **Not done / limitations.** Easing curves and rich text (by design, see 4B.3). Elementor Pro and PRO Elements untested. Firefox, Safari and WebKit not run (playwright-core ships no browsers; only Chromium/Edge is installed), no real touch devices, no screen readers: accessibility is verified by keyboard, focus, live-region and forced-colours tests in Chromium only. The Gutenberg preview does not run the engine. Video scrubbing was exercised with the H.264/MP4 and WebM fixtures in Chromium only. Elementor versions tested: 4.4.3 (lab) and 3.28.4 (CI). Plugin Check ran in CI and on the local wp-env.
 
-### Phase 5: Quality, optional AI and expansion ⬜
+### Phase 5: Quality, optional AI and expansion ✅ implemented on `development` as Scroll Craft 0.4.0 (not merged to main, not released)
 
-| # | Item |
-|---|---|
-| 5.1 | Accessibility audit to WCAG 2.2 AA (axe in CI plus manual keyboard and screen reader passes), pause control for motion, focus management on pinned sections |
-| 5.2 | Performance budgets: no layout shift, video lazy-loaded with poster, `prefers-reduced-data`, mobile-specific clips, Lighthouse CI thresholds |
-| 5.3 | SEO: content always in server-rendered HTML, no text baked into media, structured heading order, works with major SEO plugins and caching/minification plugins |
-| 5.4 | Additional layouts for both editions (galleries, split stage, typographic poster, cutlist) driven by the scene schema |
-| 5.5 | **Optional AI add-on** (separate plugin): exposes scene operations as WordPress Abilities/MCP tools if available, so Claude or any MCP client can create and edit scenes; same validation as human input |
-| 5.6 | **Image provider abstraction** (kie.ai, others, or none): same safety rails as Phase 1 (host allowlist, content-safety on, size cap, kill switch); keys only via constants or environment, never stored in plain options |
-| 5.7 | Centralised engine distribution (npm and a versioned file shipped by the plugin), with a documented update path so fixes reach all sites |
+Detail: `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/ENGINE-DISTRIBUTION.md`, `docs/AI-ADDON.md`, `docs/SECURITY-REVIEW-0.4.0.md`, `docs/MUTATION-TESTING.md`, `docs/COMPATIBILITY.md`, `docs/SCENE-EXCHANGE.md`.
 
-Acceptance criteria
-- Zero axe violations on the reference pages; reduced-motion path covered by tests.
-- Lighthouse performance and accessibility thresholds met on a mid-range mobile profile.
-- Core plugin passes every test with the AI add-on absent, and makes zero outbound requests (network-blocked test).
-- Provider calls without a key, with generation disabled, or to a non-allowlisted host fail closed.
+| # | Item | State |
+|---|---|---|
+| 5.1 | Accessibility | Automated axe suite (axe-core 4.14.1), keyboard, focus, pause, live reduced-motion, forced colours, 320 px reflow. **Manual screen-reader, voice and real-device checks are NOT done**; no WCAG conformance is claimed. |
+| 5.2 | Performance | Baseline 0.3.0 taken before changes; engine 1.0.0 (shared scheduler, one listener per event type, lazy mounting, off-screen sleep). Budgets enforced by `npm run perf:check`; Lighthouse CI config in `lighthouserc.cjs`. Before/after numbers: `docs/PERFORMANCE.md`. |
+| 5.3 | SEO and compatibility | Server-rendered real text, heading structure and no-JS tests (`tests/wp-seo.test.mjs`). Caching/minifier/SEO-plugin and Elementor CSS-method checks on real WordPress are listed in `docs/COMPATIBILITY.md` with what was and was not run. |
+| 5.4 | Layouts | Scene schema v3: 11 layouts, picture and number layers, per-layer easing and effects, 10 new presets. |
+| 5.5 | Optional AI add-on | Separate plugin `wordpress/scroll-craft-ai/`: disabled by default, no automatic requests, mock provider tests only, **no live provider call was ever made**. Not yet run on real WordPress (Abilities API, MCP, settings page). |
+| 5.6 | Provider abstraction | Included in the add-on (bring your own provider; secrets via constants/environment). |
+| 5.7 | Engine distribution | One canonical source, deterministic tarball and SHA256SUMS, drift checks, manifests in both editions. Local artifacts only; nothing published. |
+
+Acceptance status
+- Axe: zero violations on the tested layouts in Chromium; manual passes still open.
+- Core works with the add-on absent and makes no outbound requests (tested).
+- Mutation testing: see `docs/MUTATION-TESTING.md` for the current count.
+- Open: real-WordPress suites (lab and wp-env), Firefox/WebKit in CI, Lighthouse on a mobile profile in CI, the low findings in `docs/SECURITY-REVIEW-0.4.0.md`.
 
 ### Phase 6: Distribution and commercial readiness ⬜
 
@@ -379,6 +381,9 @@ Acceptance criteria: a clean-room install from the released zip passes the full 
 | PHP 8.2+ and WordPress 6.6+ (decided; enforced by plugin headers, an activation check and CI on exactly those versions) | Phases 3 to 6 | Not changed without an ADR |
 | `@wordpress/env`, PHPCS, PHPStan, PHPUnit | Phase 3 CI | Pin exact versions when introduced |
 | Elementor Free, PRO Elements, Elementor Pro licence | Phase 4 | Pro cannot be redistributed in CI; manual licensed run |
+| `axe-core` 4.14.1 (exact, root devDependency) | Phase 5 accessibility tests | Test only, never shipped |
+| `@lhci/cli` 0.17.0 (exact, own lockfile in `tools/perf-lhci`) | Phase 5 Lighthouse CI | Test only; separate package so the root stays small |
+| `composer.lock` for `wordpress/` | Phase 5 | Tracked; `composer audit --locked` in CI |
 | kie.ai account | optional, HTML Edition and AI add-on | Never required |
 
 ## 5. Risks and open questions
