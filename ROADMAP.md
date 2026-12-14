@@ -324,7 +324,8 @@ Source: `wordpress/scroll-craft-wp/` (version 0.3.0) and `packages/scene-schema/
 | Suite | Result |
 |---|---|
 | PHP unit tests (`tests/php/run.php`) | 486 passed, 0 failed |
-| Scene schema parity, ZIP, renderer-in-browser, timeline component (12), HTML export in a browser (3), error comparison (7) | see the final report; all run in `npm test` and CI |
+| `npm test` locally (schema parity, ZIP, renderer in a browser, timeline component 12, HTML export in a browser 3, error comparison 10) | 257 tests: 218 pass, 0 fail, 39 skipped (37 are the real-WordPress suite, which needs wp-env and runs in CI and in the local wp-env run below; 2 environment skips) |
+| Full real-WordPress suite (`tests/wp/wp.test.mjs`) on a **fresh local wp-env, WordPress 6.6.2 + PHP 8.2** (Docker, Edge) | 37 of 37, plus Plugin Check with no findings |
 | Real-WordPress library security suite (`tests/wp/seed/test-library-security.php`, synthetic users) | 62 of 62; **mutation-checked**: 7 deliberate breaks (permission callback, per-item capability x3, importer extension rule, MIME rule, draft status), 6 killed at first and the survivor (MIME) led to new cases that kill it |
 | Real Elementor editor 4.4.3: lifecycle | 26 of 26 |
 | Real Elementor editor 4.4.3: visual editing | 21 of 21 |
@@ -332,9 +333,13 @@ Source: `wordpress/scroll-craft-wp/` (version 0.3.0) and `packages/scene-schema/
 | Front end across 5 themes x (1440, 820, 390) | 41 checks per theme, 0 failures |
 | PHPCS (WPCS 3.4.1) and PHPStan level 6 | clean (the CRLF end-of-line sniff is excluded locally because this Windows checkout uses autocrlf; CI runs on LF) |
 
+**CI on the final head `47ba545`** (read from the job logs): `CI` workflow green on all six matrix jobs (Ubuntu Node 18/20/22/24, Windows Node 22, macOS Node 22) and the ZIP-identity job; `WordPress edition` workflow green: PHPCS and PHPStan level 6 clean, and on both **WP 6.6.2 + PHP 8.2** and **WP latest + PHP 8.3** (Elementor Free 3.28.4): 486 PHP assertions and 37 of 37 real-WordPress tests (library security suite, Elementor lifecycle and visual-editing suites, block-editor suite, five-theme front-end checks, clean install, uninstall), and Plugin Check clean apart from the two documented ignores. Getting there took three CI iterations that each found something real: PHPCS alignment, Plugin Check refusing `suppress_filters`, and the block-editor test on WordPress 6.6.2 (undo gives the block a new client id and WordPress's own `wp-auth-check` script throws a `hasClass` error on the Elementor page). The last two were reproduced locally on a fresh wp-env before the fix.
+
+**Package.** `dist/scroll-craft-wp-0.3.0.zip`, 132,708 bytes, 40 files, SHA-256 `eafa06dd0289881fd77154c5d2fa3a371fecb2787410718c5124f5734a31e4ce` (built by `npm run wp:zip`; the `zip-identical` CI job proves Windows, Linux and macOS produce the same bytes). The archive holds only the plugin: no tests, no vendor, no dev files, no network calls (a test pins the one same-origin `fetch` in the Elementor editor panel).
+
 **Found and fixed on the way (each by a failing test).** The timeline re-rendered a row under a drag (handle detached mid-drag); a `.php` file name was accepted by the importer; an exported name without an extension would not re-import; Elementor drops registered script handles before printing the editor; UI control views never received `ready`; Elementor does not resolve global colours; Elementor merges quick successive edits into one history step (tests now wait it out, as a person would).
 
-**Not done / limitations.** Easing curves and rich text (by design, see 4B.3). Elementor Pro and PRO Elements untested. Firefox, Safari and WebKit not run (playwright-core ships no browsers; only Chromium/Edge is installed), no real touch devices, no screen readers: accessibility is verified by keyboard, focus, live-region and forced-colours tests in Chromium only. The Gutenberg preview does not run the engine. Video scrubbing was exercised with the H.264/MP4 and WebM fixtures in Chromium only. Elementor versions tested: 4.4.3 (lab) and 3.28.4 (CI). Plugin Check runs in CI only.
+**Not done / limitations.** Easing curves and rich text (by design, see 4B.3). Elementor Pro and PRO Elements untested. Firefox, Safari and WebKit not run (playwright-core ships no browsers; only Chromium/Edge is installed), no real touch devices, no screen readers: accessibility is verified by keyboard, focus, live-region and forced-colours tests in Chromium only. The Gutenberg preview does not run the engine. Video scrubbing was exercised with the H.264/MP4 and WebM fixtures in Chromium only. Elementor versions tested: 4.4.3 (lab) and 3.28.4 (CI). Plugin Check ran in CI and on the local wp-env.
 
 ### Phase 5: Quality, optional AI and expansion ⬜
 
