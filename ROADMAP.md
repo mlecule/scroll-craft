@@ -355,6 +355,9 @@ Detail: `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/ENGINE-DISTRIBUTIO
 | 5.6 | Provider abstraction | Included in the add-on (bring your own provider; secrets via constants/environment). |
 | 5.7 | Engine distribution | One canonical source, deterministic tarball and SHA256SUMS, drift checks, manifests in both editions. Local artifacts only; nothing published. |
 
+CI evidence (read from the GitHub job logs): commit `e7355fa` on `development`, workflow "CI" all 10 jobs green (Node 18/20/22/24 on Ubuntu, Node 22 on Windows and macOS, Firefox and WebKit on Ubuntu, WebKit on macOS, ZIP byte-identical across platforms) and workflow "WordPress edition" all 4 jobs green (PHPCS and PHPStan; WordPress 6.6.2 + PHP 8.2, 6.8.13 + PHP 8.4, latest + PHP 8.3 with the real-WordPress suite and Plugin Check). The first push (`710d61a`) failed three jobs; the causes (a symlink bug in `engine.mjs`, a racy test, Elementor 3.28.4 on PHP 8.4 on a fresh site) are described in `docs/COMPATIBILITY.md`.
+Local packages (0.4.0, `dist/`): `scroll-craft-wp-0.4.0.zip` sha256 `b6df9f5cd60b7fed5849cc33b33d120a7ec232cdb020ff4829c950f54fa6a538`; `scroll-craft-ai-0.4.0.zip` sha256 `84657cf5a5c6fee3485f0441d560ab13456bb1cf224a91a68b8914da982419aa`; `engine/scroll-craft-engine-1.0.0.tgz` sha256 `a33c3847123a2abd39cfc3c37ea2fcb35bc4787eedaa3999dc2526ba7eecae11`. Nothing was published.
+
 Acceptance status
 - Axe: zero violations on the tested layouts in Chromium; manual passes still open.
 - Core works with the add-on absent and makes no outbound requests (tested).
