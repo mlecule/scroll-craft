@@ -537,3 +537,21 @@ test("Existing Gutenberg block and shortcode still render alongside the widget c
   assert.equal(await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three blocks still mount (frontend.js mounts without Elementor)");
   assert.deepEqual(h.errors.filter((e) => !/favicon/.test(e)), []);
 });
+
+// Last on purpose: it deletes every saved scene and preset on this disposable site.
+test("uninstall WITH the explicit opt-in removes saved scenes and saved presets, and still keeps pages", { skip: SKIP }, () => {
+  const mk = wp(["eval", "echo wp_insert_post( array( 'post_type' => 'scroll_craft_preset', 'post_status' => 'publish', 'post_title' => 'uninstall probe preset', 'post_content' => '{}' ) );"]);
+  const presetId = mk.out.trim().split(/\s+/).pop();
+  assert.match(presetId, /^\d+$/, "a preset was created for the test");
+  assert.equal(wp(["post", "get", presetId, "--field=post_type"]).out.trim(), "scroll_craft_preset");
+  wp(["config", "set", "SCROLL_CRAFT_WP_DELETE_DATA", "true", "--raw"]);
+  try {
+    wp(["plugin", "deactivate", "scroll-craft-wp"]);
+    wp(["plugin", "uninstall", "scroll-craft-wp"]);
+    assert.equal(wp(["post", "get", String(ids.scene), "--field=post_status"], { allowFail: true }).status, 1, "saved scene removed");
+    assert.equal(wp(["post", "get", presetId, "--field=post_status"], { allowFail: true }).status, 1, "saved preset removed");
+    assert.equal(wp(["post", "get", String(ids.one), "--field=post_status"]).out.trim(), "publish", "pages are still kept");
+  } finally {
+    wp(["config", "delete", "SCROLL_CRAFT_WP_DELETE_DATA"], { allowFail: true });
+  }
+});

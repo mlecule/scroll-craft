@@ -157,6 +157,13 @@ $new          = (int) ( $r->get_data()['id'] ?? 0 );
 $check( 'a valid import creates one new scene', 201 === $r->get_status() && $count() === $before + 1 && $new > 0 && $new !== $private, (string) $r->get_status() );
 $check( 'an imported scene is a draft', 'draft' === get_post_status( $new ) );
 $check( 'an import never touches existing scenes', get_post( $private )->post_content === $before_scene );
+$too_many = array();
+for ( $i = 0; $i < 500; $i++ ) {
+	$too_many[ 'junk.' . $i ] = $i;
+}
+$before   = $count();
+$r        = $call( 'POST', '/scenes/import', array( 'json' => $good['json'], 'media_map' => $too_many ) );
+$check( 'an oversized media_map is refused before it is walked, and writes nothing', 400 === $r->get_status() && $count() === $before, (string) $r->get_status() );
 $bad_map = $call( 'POST', '/scenes/import', array( 'json' => $good['json'], 'media_map' => array( 'background.image' => 999999 ) ) );
 $check( 'a media_map pointing to a non-existent attachment does not make the import unsafe', in_array( $bad_map->get_status(), array( 201, 400 ), true ) );
 

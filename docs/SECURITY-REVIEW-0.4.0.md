@@ -55,8 +55,8 @@ Legend: OK = reviewed, no defect found. FINDING = a defect or residual risk, lis
 | ID | Severity | File | Issue |
 |---|---|---|---|
 | L1 | Low | `wordpress/scroll-craft-wp/includes/class-presets.php`, `write()` (the `MAX_USER` count) | The 100-preset limit is global to the site, not per user. Any user with `edit_posts` (Contributor) can fill all 100 slots and every other user then gets `too_many`. Repro: as a Contributor POST 100 `/scroll-craft/v1/presets`, then as an Editor POST one more. Suggest a per-author limit. |
-| L2 | Low | `class-library-rest.php`, `import()` | `media_map` is iterated without a count limit before `Library::import` applies its own limits; bounded only by the request size. Suggest `array_slice( $b['media_map'], 0, 3, true )` (there are 3 roles). |
-| L3 | Low (privacy residue) | `uninstall.php` | With `SCROLL_CRAFT_WP_DELETE_DATA` true, posts of type `scroll_craft_scene` are deleted but `scroll_craft_preset` posts are not, so user-authored preset text remains after an opted-in data deletion. |
+| L2 | **FIXED in 0.4.0 (lead).** Low | `class-library-rest.php`, `import()` | `media_map` is iterated without a count limit before `Library::import` applies its own limits; bounded only by the request size. Suggest `array_slice( $b['media_map'], 0, 3, true )` (there are 3 roles). |
+| L3 | **FIXED in 0.4.0 (lead).** Low (privacy residue) | `uninstall.php` | With `SCROLL_CRAFT_WP_DELETE_DATA` true, posts of type `scroll_craft_scene` are deleted but `scroll_craft_preset` posts are not, so user-authored preset text remains after an opted-in data deletion. |
 | L4 | Info | `class-presets.php`, `thumbnail_svg()` + `blocks/section/index.js` | Safe today; the editor's `dangerouslySetInnerHTML` makes that function a security boundary. A comment or test that forbids adding unvalidated text to it would keep it safe. |
 
 No high or medium defect was found in the core plugin.
@@ -77,6 +77,6 @@ PRO Elements: retained only as an optional compatibility target; nothing was ins
 
 ## 7. Open items needing an owner decision
 
-- Whether to fix L1 to L3 and A1 to A3 before 0.4.0 (none blocks a release in this reviewer's view).
+- **Status after the closeout:** L2 (the media map is refused above the number of valid roles before it is walked; checked by `tests/wp/seed/test-library-security.php`, 63/63 in the lab) and L3 (opt-in uninstall also deletes saved presets; checked by a new test in `tests/wp/wp.test.mjs`) are fixed. **L1, A1, A2 and A3 are open and accepted for 0.4.0**: none blocks a release in the reviewer's view and none is a remote, unauthenticated flaw. A1 (non-atomic single-use token) and A3 (counters in transients) matter most if the AI add-on is ever enabled on a high-traffic multi-user site; fix them before recommending the add-on there.
 - Sign the engine tarball and choose a release location (`docs/ENGINE-DISTRIBUTION.md`).
 - First CI run with the `@wordpress/env` overrides (section 2).

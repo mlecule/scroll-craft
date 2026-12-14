@@ -394,6 +394,18 @@ final class Library_REST {
 		$b   = self::body( $request );
 		$map = array();
 		if ( isset( $b['media_map'] ) && is_array( $b['media_map'] ) ) {
+			// Bounded before it is walked: a valid import never maps more pictures than there are roles.
+			if ( count( $b['media_map'] ) > count( Scene_Exchange::ROLES ) + Scene::MAX_LAYERS ) {
+				return self::errors(
+					array(
+						array(
+							'path'    => 'media_map',
+							'code'    => 'too_many',
+							'message' => 'Too many media entries.',
+						),
+					)
+				);
+			}
 			foreach ( $b['media_map'] as $role => $id ) {
 				if ( is_string( $role ) && null !== Scene_Exchange::role_kind( $role ) && is_int( $id ) ) {
 					$map[ $role ] = $id;

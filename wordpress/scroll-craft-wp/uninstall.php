@@ -34,4 +34,17 @@ if ( defined( 'SCROLL_CRAFT_WP_DELETE_DATA' ) && true === SCROLL_CRAFT_WP_DELETE
 	foreach ( $scroll_craft_wp_scene_ids as $scroll_craft_wp_scene_id ) {
 		wp_delete_post( (int) $scroll_craft_wp_scene_id, true );
 	}
+	// The owner's own saved presets are scenes in all but name: removed on the same opt-in.
+	$scroll_craft_wp_preset_ids = get_posts(
+		array(
+			'post_type'      => 'scroll_craft_preset',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		)
+	);
+	foreach ( $scroll_craft_wp_preset_ids as $scroll_craft_wp_preset_id ) {
+		wp_delete_post( (int) $scroll_craft_wp_preset_id, true );
+	}
 }

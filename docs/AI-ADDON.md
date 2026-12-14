@@ -2,7 +2,7 @@
 
 `wordpress/scroll-craft-ai/` is a **separate WordPress plugin** (slug `scroll-craft-ai`, namespace `ScrollCraftAI`, text domain `scroll-craft-ai`, PHP 8.2+, WordPress 6.6+). It implements ROADMAP 5.5. The core plugin (`scroll-craft-wp`) does not contain, load or mention it, works fully without it, and makes no outbound requests with or without it. The add-on needs Scroll Craft 0.3.0 or newer; if the core is missing or too old the add-on registers nothing except an admin notice.
 
-Status: implemented and unit tested against stubs (492 PHP checks, plus ZIP checks). **Not yet run against a real WordPress** (see "What is NOT done").
+Status: implemented; unit tested against stubs (492 PHP checks, plus ZIP checks) and run on real WordPress in disposable wp-env: `tests/wp/seed/test-ai-addon.php` 51 checks on WordPress 6.6.2 (1 skipped: no Abilities API before 6.9) and 52/52 on WordPress 7.2 including the Abilities API. The MCP Adapter exposure, the wp-admin settings page in a browser and a live provider call have **not** been exercised (see "What is NOT done").
 
 ## What it does
 
@@ -113,7 +113,7 @@ Registered on `wp_abilities_api_init` (category `scroll-craft` on `wp_abilities_
 
 ## What is NOT done
 
-- **Not run on a real WordPress.** Tested with stubs only. `Core_Store`, the Abilities registration against a real 6.9 registry, the MCP Adapter exposure, the settings page in wp-admin, activation/uninstall and the REST routes are exercised only by the written-but-unrun `tests/wp/seed/test-ai-addon.php`. Signatures of `wp_register_ability*` follow the WordPress 6.9 documentation as understood; verify them on 6.9.
+- **Partly run on real WordPress.** Real-site coverage is the in-process suite above (REST routes, capability checks, Abilities registration on 7.2, activation and settings, rate limits against the real transient store, no external request). Not covered: the MCP Adapter exposure, a human using the settings page in a browser, uninstall, and any real provider. No live or billable request was ever made.
 - **No real provider has ever been called**; `Http_Provider` is tested with a fake transport only. Response shapes are the common OpenAI-compatible and Anthropic message formats and may need adjusting for a given vendor.
 - DNS is resolved by the guard and again by the HTTP library, so a DNS-rebinding race is narrowed (WordPress `reject_unsafe_urls`, TLS verification) but not eliminated. Use a provider host you trust.
 - No browser JavaScript, no streaming, no image or video generation (ROADMAP 5.6 is separate and not started), no per-provider pricing tables, no usage dashboard, no multisite network settings.
@@ -127,7 +127,7 @@ Registered on `wp_abilities_api_init` (category `scroll-craft` on `wp_abilities_
 php wordpress/scroll-craft-ai/tests/php/run.php          # dependency free, 492 checks, includes 4 child-process suites
 node --test tests/ai-addon.test.mjs tests/ai-zip.test.mjs
 node tools/build-ai-zip.mjs                               # dist/scroll-craft-ai-0.4.0.zip (reproducible; dist/ is git-ignored)
-wp eval-file tests/wp/seed/test-ai-addon.php              # real WordPress; NOT yet run; use a disposable site
+wp eval-file tests/wp/seed/test-ai-addon.php              # real WordPress; run on disposable wp-env 6.6.2 and 7.2; use a disposable site
 cd wordpress && vendor/bin/phpcs --standard=phpcs-ai.xml.dist && vendor/bin/phpstan analyse -c phpstan-ai.neon
 ```
 

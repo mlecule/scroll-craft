@@ -4,8 +4,8 @@
  *
  *   wp eval-file tests/wp/seed/test-ai-addon.php
  *
- * STATUS: written carefully but NOT RUN (the shared WordPress Plugin Lab must not be modified without approval). Run it only in
- * a disposable wp-env / CI site, or in the lab after a snapshot and approval.
+ * STATUS: run on disposable wp-env, WordPress 6.6.2 (51 passed, 1 skipped) and 7.2 (52 passed). Not run in the shared lab (it must not be modified
+ * without approval); use a disposable wp-env / CI site, or the lab after a snapshot and approval.
  *
  * Needs: Scroll Craft 0.3.0+ and Scroll Craft AI active. It runs in-process (rest_do_request) as synthetic users it creates
  * (logins prefixed "sc_ai_t_"), creates scenes whose titles start with "sc_ai_test", and removes all of it at the end. It

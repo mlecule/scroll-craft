@@ -351,7 +351,7 @@ Detail: `docs/PERFORMANCE.md`, `docs/ACCESSIBILITY.md`, `docs/ENGINE-DISTRIBUTIO
 | 5.2 | Performance | Baseline 0.3.0 taken before changes; engine 1.0.0 (shared scheduler, one listener per event type, lazy mounting, off-screen sleep). Budgets enforced by `npm run perf:check`; Lighthouse CI config in `lighthouserc.cjs`. Before/after numbers: `docs/PERFORMANCE.md`. |
 | 5.3 | SEO and compatibility | Server-rendered real text, heading structure and no-JS tests (`tests/wp-seo.test.mjs`). Caching/minifier/SEO-plugin and Elementor CSS-method checks on real WordPress are listed in `docs/COMPATIBILITY.md` with what was and was not run. |
 | 5.4 | Layouts | Scene schema v3: 11 layouts, picture and number layers, per-layer easing and effects, 10 new presets. |
-| 5.5 | Optional AI add-on | Separate plugin `wordpress/scroll-craft-ai/`: disabled by default, no automatic requests, mock provider tests only, **no live provider call was ever made**. Not yet run on real WordPress (Abilities API, MCP, settings page). |
+| 5.5 | Optional AI add-on | Separate plugin `wordpress/scroll-craft-ai/`: disabled by default, no automatic requests, mock provider tests only, **no live provider call was ever made**. Run on disposable wp-env (WordPress 6.6.2 and 7.2, including the Abilities API); MCP Adapter exposure and the settings page in a browser not exercised. |
 | 5.6 | Provider abstraction | Included in the add-on (bring your own provider; secrets via constants/environment). |
 | 5.7 | Engine distribution | One canonical source, deterministic tarball and SHA256SUMS, drift checks, manifests in both editions. Local artifacts only; nothing published. |
 
