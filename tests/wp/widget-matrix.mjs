@@ -104,14 +104,15 @@ if (IDS.responsive) {
   await ctx.close();
 }
 
-// Reduced motion: every piece of text is readable at the end of the scroll.
+// Reduced motion: every piece of text is readable at the end of the scroll. Only the section being scrolled is checked:
+// later sections mount lazily (engine 1.0) and keep their pre-animation state until they come near the screen.
 {
   const { ctx, p } = await open("desktop", { reducedMotion: "reduce" });
   await p.goto(`${BASE}/?page_id=${IDS.defaults}`, { waitUntil: "load" });
   await settle(p, 600);
   const geo = await p.evaluate(() => { const r = document.querySelector("[data-sc-act=pin]").getBoundingClientRect(); return [scrollY + r.top, r.height - innerHeight]; });
   await scrollTo(p, Math.round(geo[0] + geo[1] * 0.95));
-  const vis = await p.$$eval(".sc-root [data-sc-cue]", (els) => els.map((e) => +getComputedStyle(e).opacity));
+  const vis = await p.evaluate(() => { const root = document.querySelector("[data-sc-act=pin]").closest(".sc-root"); return [...root.querySelectorAll("[data-sc-cue]")].map((e) => +getComputedStyle(e).opacity); });
   record("reduced-motion", "desktop", { opacity: vis.map((x) => x.toFixed(2)).join("/") }, vis.length >= 2 && vis.every((o) => o > 0.9) ? "" : `text not visible under reduced motion: ${vis}`);
   await ctx.close();
 }
