@@ -140,7 +140,7 @@ final class Db_Ledger implements Ledger_Backend {
 		}
 		$wpdb->suppress_errors( true );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table name is built from the site prefix.
-		$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . self::table() . ' (k, v, d, exp) VALUES (%s, 0, %s, %d)', $key, $value, $expires ) );
+		$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . esc_sql( self::table() ) . ' (k, v, d, exp) VALUES (%s, 0, %s, %d)', $key, $value, $expires ) );
 		$wpdb->suppress_errors( false );
 		return 1 === $n;
 	}
@@ -155,7 +155,7 @@ final class Db_Ledger implements Ledger_Backend {
 		if ( ! $this->ready() ) {
 			return null;
 		}
-		$t = self::table();
+		$t = esc_sql( self::table() );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix.
 		$row = $wpdb->get_row( $wpdb->prepare( "SELECT d FROM {$t} WHERE k = %s", $key ), ARRAY_A );
 		if ( ! is_array( $row ) ) {
@@ -180,7 +180,7 @@ final class Db_Ledger implements Ledger_Backend {
 		if ( ! $this->ready() || $delta < 0 || strlen( $key ) > 64 ) {
 			return null;
 		}
-		$t = self::table();
+		$t = esc_sql( self::table() );
 		$wpdb->suppress_errors( true );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix.
 		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t} (k, v, d, exp) VALUES (%s, 0, '', %d)", $key, $expires ) );
@@ -206,7 +206,7 @@ final class Db_Ledger implements Ledger_Backend {
 		if ( ! $this->ready() || strlen( $key ) > 64 ) {
 			return false;
 		}
-		$t = self::table();
+		$t = esc_sql( self::table() );
 		$wpdb->suppress_errors( true );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix.
 		$wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$t} (k, v, d, exp) VALUES (%s, 0, '', %d)", $key, $expires ) );
@@ -227,7 +227,7 @@ final class Db_Ledger implements Ledger_Backend {
 		if ( ! $this->ready() ) {
 			return null;
 		}
-		$t = self::table();
+		$t = esc_sql( self::table() );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix.
 		$v = $wpdb->get_var( $wpdb->prepare( "SELECT v FROM {$t} WHERE k = %s", $key ) );
 		if ( '' !== (string) $wpdb->last_error ) {
@@ -305,7 +305,7 @@ final class Db_Ledger implements Ledger_Backend {
 		if ( ! $this->ready() ) {
 			return array();
 		}
-		$t = self::audit_table();
+		$t = esc_sql( self::audit_table() );
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix.
 		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT id, ts, user_id, op, provider, month, est_micro, actual_micro, source, status FROM {$t} ORDER BY id DESC LIMIT %d", max( 1, min( 500, $limit ) ) ), ARRAY_A );
 		return is_array( $rows ) ? $rows : array();
@@ -322,8 +322,8 @@ final class Db_Ledger implements Ledger_Backend {
 		if ( ! $this->ready() ) {
 			return 0;
 		}
-		$t = self::table();
-		$a = self::audit_table();
+		$t = esc_sql( self::table() );
+		$a = esc_sql( self::audit_table() );
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table names are built from the site prefix.
 		$n1 = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$t} WHERE exp > 0 AND exp < %d", $now ) );
 		$n2 = (int) $wpdb->query( $wpdb->prepare( "DELETE FROM {$a} WHERE ts < %d", $audit_before ) );
