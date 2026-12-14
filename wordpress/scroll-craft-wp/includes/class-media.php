@@ -34,8 +34,8 @@ final class Media implements Media_Source {
 	/**
 	 * {@inheritdoc}
 	 *
-	 * @param int    $id    Attachment ID.
-	 * @param string $css_class CSS class.
+	 * @param int         $id    Attachment ID.
+	 * @param string      $css_class CSS class.
 	 * @param string|null $alt   Alternative text (null: decorative).
 	 */
 	public function image_html( int $id, string $css_class, ?string $alt = null ): string {

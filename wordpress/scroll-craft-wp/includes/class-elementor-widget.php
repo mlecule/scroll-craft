@@ -462,10 +462,10 @@ final class Elementor_Widget extends Widget_Base {
 		$r->add_control(
 			'stat_suffix',
 			array(
-				'label'       => __( 'After the number (for example + or %)', 'scroll-craft-wp' ),
-				'type'        => Controls_Manager::TEXT,
-				'dynamic'     => array( 'active' => false ),
-				'condition'   => array( 'layer_type' => 'stat' ),
+				'label'     => __( 'After the number (for example + or %)', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::TEXT,
+				'dynamic'   => array( 'active' => false ),
+				'condition' => array( 'layer_type' => 'stat' ),
 			)
 		);
 		$r->add_control(

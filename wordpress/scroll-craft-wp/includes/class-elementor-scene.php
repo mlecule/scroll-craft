@@ -105,7 +105,7 @@ final class Elementor_Scene {
 			} elseif ( 'text' === $type ) {
 				$layer['effect'] = self::pick( isset( $l['effect_text'] ) ? $l['effect_text'] : '', array( 'rise', 'reveal' ) );
 			} elseif ( 'stat' === $type ) {
-				$value = isset( $l['stat_value'] ) && is_numeric( $l['stat_value'] ) ? (int) round( (float) $l['stat_value'] ) : 0;
+				$value           = isset( $l['stat_value'] ) && is_numeric( $l['stat_value'] ) ? (int) round( (float) $l['stat_value'] ) : 0;
 				$layer['value']  = max( 0, min( Scene::STAT_VALUE_MAX, $value ) );
 				$layer['effect'] = 'rise';
 				$suffix          = self::clean_text( isset( $l['stat_suffix'] ) ? $l['stat_suffix'] : '', false );
@@ -187,7 +187,7 @@ final class Elementor_Scene {
 
 		$spans = self::spans( $s );
 
-		$scene = array(
+		$scene  = array(
 			'version' => Scene::VERSION,
 			'span'    => $spans['desktop'],
 			'align'   => self::pick( isset( $s['text_position'] ) ? $s['text_position'] : '', array( 'left', 'center', 'right' ), 'left' ),

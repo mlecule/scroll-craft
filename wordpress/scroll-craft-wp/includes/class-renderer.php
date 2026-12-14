@@ -118,8 +118,8 @@ final class Renderer {
 		if ( $panelled ) {
 			$body = self::rail_html( $layout, $visible, $media );
 		} else {
-			$figs  = '';
-			$copy  = '';
+			$figs = '';
+			$copy = '';
 			foreach ( $visible as $layer ) {
 				if ( 'image' === $layer['type'] ) {
 					$figs .= self::figure_html( $layer, $media, true );
@@ -193,9 +193,9 @@ final class Renderer {
 	/**
 	 * The horizontal rail (gallery and horizontal layouts): one panel per picture or per layer.
 	 *
-	 * @param string                           $layout  gallery or horizontal.
-	 * @param array<int,array<string,mixed>>   $visible Visible layers.
-	 * @param Media_Source                     $media   Media lookup.
+	 * @param string                         $layout  gallery or horizontal.
+	 * @param array<int,array<string,mixed>> $visible Visible layers.
+	 * @param Media_Source                   $media   Media lookup.
 	 * @return string Escaped HTML ('' when nothing renders).
 	 */
 	private static function rail_html( string $layout, array $visible, Media_Source $media ): string {
@@ -263,8 +263,8 @@ final class Renderer {
 		if ( '' === $img ) {
 			return '';
 		}
-		$from = (float) $l['from'];
-		$to   = null !== $l['to'] ? (float) $l['to'] : 1.0;
+		$from  = (float) $l['from'];
+		$to    = null !== $l['to'] ? (float) $l['to'] : 1.0;
 		$attrs = '';
 		if ( $cued ) {
 			$cue    = self::num( $from ) . ( null !== $l['to'] ? ' ' . self::num( $to ) : '' );
@@ -361,8 +361,8 @@ final class Renderer {
 	private static function layer_html( array $l, bool $cued = true ): string {
 		$attrs = '';
 		if ( $cued ) {
-			$cue    = self::num( $l['from'] ) . ( null !== $l['to'] ? ' ' . self::num( $l['to'] ) : '' );
-			$attrs  = ' data-sc-cue="' . esc_attr( $cue ) . '"' . self::motion_attrs( $l );
+			$cue   = self::num( $l['from'] ) . ( null !== $l['to'] ? ' ' . self::num( $l['to'] ) : '' );
+			$attrs = ' data-sc-cue="' . esc_attr( $cue ) . '"' . self::motion_attrs( $l );
 			if ( 'reveal' === $l['effect'] ) {
 				$attrs .= ' data-sc-reveal="up"';
 			} elseif ( 'kinetic' === $l['effect'] ) {

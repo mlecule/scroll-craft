@@ -110,8 +110,9 @@ final class Html_Media implements Media_Source {
 	/**
 	 * Implements Media_Source.
 	 *
-	 * @param int    $id        Attachment ID.
-	 * @param string $css_class Class for the image.
+	 * @param int         $id        Attachment ID.
+	 * @param string      $css_class Class for the image.
+	 * @param string|null $alt       Alternative text; null or empty marks the image decorative.
 	 */
 	public function image_html( int $id, string $css_class, ?string $alt = null ): string {
 		$name = $this->name_for( $id, 'image' );

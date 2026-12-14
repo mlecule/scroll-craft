@@ -456,10 +456,46 @@ final class Presets {
 					'palette'    => $p( '#0f1b2d', '#eef2f7', '#5eead4' ),
 					'background' => $bg(),
 					'layers'     => array(
-						self::pic( 'Picture: before', 0.0, 0.5, array( 'effect' => 'reveal', 'direction' => 'left' ) ),
-						self::pic( 'Picture: after', 0.5, null, array( 'effect' => 'reveal', 'direction' => 'right' ) ),
-						self::l( 'heading', 'Where we started', 0.02, 0.48, 'rise', array( 'name' => 'Chapter 1', 'fx' => 'slide-right' ) ),
-						self::l( 'heading', 'What changed', 0.52, null, 'rise', array( 'name' => 'Chapter 2', 'fx' => 'slide-right' ) ),
+						self::pic(
+							'Picture: before',
+							0.0,
+							0.5,
+							array(
+								'effect'    => 'reveal',
+								'direction' => 'left',
+							)
+						),
+						self::pic(
+							'Picture: after',
+							0.5,
+							null,
+							array(
+								'effect'    => 'reveal',
+								'direction' => 'right',
+							)
+						),
+						self::l(
+							'heading',
+							'Where we started',
+							0.02,
+							0.48,
+							'rise',
+							array(
+								'name' => 'Chapter 1',
+								'fx'   => 'slide-right',
+							)
+						),
+						self::l(
+							'heading',
+							'What changed',
+							0.52,
+							null,
+							'rise',
+							array(
+								'name' => 'Chapter 2',
+								'fx'   => 'slide-right',
+							)
+						),
 					),
 				),
 			),
@@ -477,10 +513,49 @@ final class Presets {
 					'palette'    => $p( '#f4f1ec', '#1d1b19', '#c2410c' ),
 					'background' => $bg(),
 					'layers'     => array(
-						self::pic( 'Product', 0.0, null, array( 'scaleTo' => 1.25, 'rotateTo' => 6, 'ease' => 'out' ) ),
-						self::l( 'heading', 'Built to last', 0.15, 0.8, 'rise', array( 'name' => 'Callout 1', 'level' => 3, 'fx' => 'slide-right', 'ease' => 'out' ) ),
-						array( 'type' => 'stat', 'text' => 'Years of warranty', 'value' => 10, 'effect' => 'rise', 'from' => 0.3, 'name' => 'Key number', 'ease' => 'expo' ),
-						self::l( 'text', 'One line about the feature people ask about most.', 0.45, null, 'rise', array( 'name' => 'Callout 2', 'fx' => 'slide-left' ) ),
+						self::pic(
+							'Product',
+							0.0,
+							null,
+							array(
+								'scaleTo'  => 1.25,
+								'rotateTo' => 6,
+								'ease'     => 'out',
+							)
+						),
+						self::l(
+							'heading',
+							'Built to last',
+							0.15,
+							0.8,
+							'rise',
+							array(
+								'name'  => 'Callout 1',
+								'level' => 3,
+								'fx'    => 'slide-right',
+								'ease'  => 'out',
+							)
+						),
+						array(
+							'type'   => 'stat',
+							'text'   => 'Years of warranty',
+							'value'  => 10,
+							'effect' => 'rise',
+							'from'   => 0.3,
+							'name'   => 'Key number',
+							'ease'   => 'expo',
+						),
+						self::l(
+							'text',
+							'One line about the feature people ask about most.',
+							0.45,
+							null,
+							'rise',
+							array(
+								'name' => 'Callout 2',
+								'fx'   => 'slide-left',
+							)
+						),
 					),
 				),
 			),
@@ -518,9 +593,33 @@ final class Presets {
 					'palette'    => $p( '#101828', '#f9fafb', '#fbbf24' ),
 					'background' => $bg(),
 					'layers'     => array(
-						self::pic( 'Back picture', 0.0, null, array( 'depth' => -0.5, 'fx' => 'fade' ) ),
-						self::pic( 'Middle picture', 0.0, null, array( 'depth' => 0.2, 'fx' => 'fade' ) ),
-						self::pic( 'Front picture', 0.1, null, array( 'depth' => 0.55, 'fx' => 'zoom' ) ),
+						self::pic(
+							'Back picture',
+							0.0,
+							null,
+							array(
+								'depth' => -0.5,
+								'fx'    => 'fade',
+							)
+						),
+						self::pic(
+							'Middle picture',
+							0.0,
+							null,
+							array(
+								'depth' => 0.2,
+								'fx'    => 'fade',
+							)
+						),
+						self::pic(
+							'Front picture',
+							0.1,
+							null,
+							array(
+								'depth' => 0.55,
+								'fx'    => 'zoom',
+							)
+						),
 						self::l( 'heading', 'Depth makes it real', 0.1, null, 'rise', array( 'name' => 'Headline' ) ),
 					),
 				),
@@ -539,11 +638,61 @@ final class Presets {
 					'palette'    => $p( '#14110f', '#f5ebe0', '#d5bdaf' ),
 					'background' => $bg(),
 					'layers'     => array(
-						self::l( 'heading', 'It began with a question', 0.0, 0.22, 'rise', array( 'name' => 'Stage 1', 'ease' => 'in-out' ) ),
-						self::l( 'heading', 'Then came a small test', 0.2, 0.42, 'rise', array( 'name' => 'Stage 2', 'ease' => 'in-out' ) ),
-						self::l( 'heading', 'The test grew', 0.4, 0.62, 'rise', array( 'name' => 'Stage 3', 'ease' => 'in-out' ) ),
-						self::l( 'heading', 'People joined in', 0.6, 0.82, 'rise', array( 'name' => 'Stage 4', 'ease' => 'in-out' ) ),
-						self::l( 'heading', 'And now it is yours', 0.8, null, 'rise', array( 'name' => 'Stage 5', 'ease' => 'in-out' ) ),
+						self::l(
+							'heading',
+							'It began with a question',
+							0.0,
+							0.22,
+							'rise',
+							array(
+								'name' => 'Stage 1',
+								'ease' => 'in-out',
+							)
+						),
+						self::l(
+							'heading',
+							'Then came a small test',
+							0.2,
+							0.42,
+							'rise',
+							array(
+								'name' => 'Stage 2',
+								'ease' => 'in-out',
+							)
+						),
+						self::l(
+							'heading',
+							'The test grew',
+							0.4,
+							0.62,
+							'rise',
+							array(
+								'name' => 'Stage 3',
+								'ease' => 'in-out',
+							)
+						),
+						self::l(
+							'heading',
+							'People joined in',
+							0.6,
+							0.82,
+							'rise',
+							array(
+								'name' => 'Stage 4',
+								'ease' => 'in-out',
+							)
+						),
+						self::l(
+							'heading',
+							'And now it is yours',
+							0.8,
+							null,
+							'rise',
+							array(
+								'name' => 'Stage 5',
+								'ease' => 'in-out',
+							)
+						),
 					),
 				),
 			),
@@ -562,10 +711,35 @@ final class Presets {
 					'background' => $bg(),
 					'layers'     => array(
 						self::l( 'heading', 'Follow the path', 0.0, null, 'rise', array( 'name' => 'Start' ) ),
-						array( 'type' => 'stat', 'text' => 'People helped this year', 'value' => 12500, 'suffix' => '+', 'effect' => 'rise', 'from' => 0.2, 'name' => 'Number 1' ),
-						array( 'type' => 'stat', 'text' => 'Volunteers', 'value' => 340, 'effect' => 'rise', 'from' => 0.4, 'name' => 'Number 2' ),
+						array(
+							'type'   => 'stat',
+							'text'   => 'People helped this year',
+							'value'  => 12500,
+							'suffix' => '+',
+							'effect' => 'rise',
+							'from'   => 0.2,
+							'name'   => 'Number 1',
+						),
+						array(
+							'type'   => 'stat',
+							'text'   => 'Volunteers',
+							'value'  => 340,
+							'effect' => 'rise',
+							'from'   => 0.4,
+							'name'   => 'Number 2',
+						),
 						self::l( 'text', 'Every step is a person who showed up.', 0.6, null, 'rise', array( 'name' => 'Note' ) ),
-						self::l( 'button', 'Join us', 0.8, null, 'rise', array( 'name' => 'Button', 'url' => '#join' ) ),
+						self::l(
+							'button',
+							'Join us',
+							0.8,
+							null,
+							'rise',
+							array(
+								'name' => 'Button',
+								'url'  => '#join',
+							)
+						),
 					),
 				),
 			),
@@ -583,7 +757,17 @@ final class Presets {
 					'palette'    => $p( '#0a0a0a', '#fafafa', '#38bdf8' ),
 					'background' => $bg(),
 					'layers'     => array(
-						self::pic( 'Picture', 0.05, null, array( 'effect' => 'reveal', 'direction' => 'iris', 'ease' => 'out', 'text' => 'A short caption' ) ),
+						self::pic(
+							'Picture',
+							0.05,
+							null,
+							array(
+								'effect'    => 'reveal',
+								'direction' => 'iris',
+								'ease'      => 'out',
+								'text'      => 'A short caption',
+							)
+						),
 					),
 				),
 			),
@@ -601,10 +785,40 @@ final class Presets {
 					'palette'    => $p( '#1a1423', '#f7f2fa', '#ff9f1c' ),
 					'background' => $bg(),
 					'layers'     => array(
-						self::l( 'heading', 'The headline people remember', 0.0, null, 'rise', array( 'name' => 'Headline', 'ease' => 'expo' ) ),
+						self::l(
+							'heading',
+							'The headline people remember',
+							0.0,
+							null,
+							'rise',
+							array(
+								'name' => 'Headline',
+								'ease' => 'expo',
+							)
+						),
 						self::l( 'text', 'One supporting sentence that says who it is for.', 0.12, null, 'rise', array( 'name' => 'Support' ) ),
-						self::l( 'button', 'Get started', 0.25, null, 'rise', array( 'name' => 'Primary', 'url' => '#start' ) ),
-						self::l( 'button', 'Learn more', 0.32, null, 'rise', array( 'name' => 'Secondary', 'url' => '#learn' ) ),
+						self::l(
+							'button',
+							'Get started',
+							0.25,
+							null,
+							'rise',
+							array(
+								'name' => 'Primary',
+								'url'  => '#start',
+							)
+						),
+						self::l(
+							'button',
+							'Learn more',
+							0.32,
+							null,
+							'rise',
+							array(
+								'name' => 'Secondary',
+								'url'  => '#learn',
+							)
+						),
 					),
 				),
 			),
@@ -622,9 +836,35 @@ final class Presets {
 					'palette'    => $p( '#fff7ed', '#1c1917', '#9a3412' ),
 					'background' => $bg(),
 					'layers'     => array(
-						array( 'type' => 'stat', 'text' => 'Meals served', 'value' => 48000, 'effect' => 'rise', 'from' => 0.0, 'name' => 'Number 1', 'ease' => 'out' ),
-						array( 'type' => 'stat', 'text' => 'Neighbours welcomed', 'value' => 9200, 'effect' => 'rise', 'from' => 0.12, 'name' => 'Number 2', 'ease' => 'out' ),
-						self::l( 'button', 'Be part of it', 0.35, null, 'rise', array( 'name' => 'Button', 'url' => '#give' ) ),
+						array(
+							'type'   => 'stat',
+							'text'   => 'Meals served',
+							'value'  => 48000,
+							'effect' => 'rise',
+							'from'   => 0.0,
+							'name'   => 'Number 1',
+							'ease'   => 'out',
+						),
+						array(
+							'type'   => 'stat',
+							'text'   => 'Neighbours welcomed',
+							'value'  => 9200,
+							'effect' => 'rise',
+							'from'   => 0.12,
+							'name'   => 'Number 2',
+							'ease'   => 'out',
+						),
+						self::l(
+							'button',
+							'Be part of it',
+							0.35,
+							null,
+							'rise',
+							array(
+								'name' => 'Button',
+								'url'  => '#give',
+							)
+						),
 					),
 				),
 			),
@@ -900,7 +1140,7 @@ final class Presets {
 			}
 		}
 		$input = Scene::strip_media( $input );
-		$data                = array(
+		$data  = array(
 			'post_type'    => self::POST_TYPE,
 			'post_status'  => 'publish',
 			'post_title'   => $name,

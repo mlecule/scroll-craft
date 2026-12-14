@@ -26,10 +26,10 @@ final class Scene {
 	 */
 	public const SUPPORTED_VERSIONS = array( 1, 2, 3 );
 
-	public const LAYOUTS    = array( 'stage', 'hero', 'cta', 'split', 'gallery', 'horizontal', 'sequence', 'typographic', 'parallax', 'product', 'reveal' );
-	public const EASES      = array( 'smooth', 'linear', 'in', 'out', 'in-out', 'expo', 'back' );
-	public const FXS        = array( 'rise', 'fade', 'scale', 'zoom', 'slide-left', 'slide-right' );
-	public const DIRECTIONS = array( 'up', 'down', 'left', 'right', 'iris' );
+	public const LAYOUTS     = array( 'stage', 'hero', 'cta', 'split', 'gallery', 'horizontal', 'sequence', 'typographic', 'parallax', 'product', 'reveal' );
+	public const EASES       = array( 'smooth', 'linear', 'in', 'out', 'in-out', 'expo', 'back' );
+	public const FXS         = array( 'rise', 'fade', 'scale', 'zoom', 'slide-left', 'slide-right' );
+	public const DIRECTIONS  = array( 'up', 'down', 'left', 'right', 'iris' );
 	public const LAYER_TYPES = array( 'heading', 'text', 'button', 'image', 'stat' );
 
 	public const ALT_MAX        = 200;
@@ -376,20 +376,20 @@ final class Scene {
 		}
 
 		$scene = array(
-			'version'    => self::VERSION,
-			'title'      => '',
-			'span'       => 3,
-			'spans'      => array(
+			'version'       => self::VERSION,
+			'title'         => '',
+			'span'          => 3,
+			'spans'         => array(
 				'tablet' => null,
 				'mobile' => null,
 			),
-			'align'      => 'left',
-			'layout'     => 'stage',
+			'align'         => 'left',
+			'layout'        => 'stage',
 			'motionControl' => false,
-			'inlineFormat' => false,
-			'background' => null,
-			'palette'    => self::DEFAULT_PALETTE,
-			'layers'     => array(),
+			'inlineFormat'  => false,
+			'background'    => null,
+			'palette'       => self::DEFAULT_PALETTE,
+			'layers'        => array(),
 		);
 		if ( $this->v3 ) {
 			$scene['layout'] = $this->enum_of( $input, 'layout', self::LAYOUTS, 'layout', 'stage' );
