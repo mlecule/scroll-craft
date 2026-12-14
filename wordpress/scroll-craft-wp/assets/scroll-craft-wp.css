@@ -317,3 +317,12 @@
 	.scroll-craft__stat-number { color: CanvasText; }
 	.scroll-craft__overlay { display: none; }
 }
+
+/* A theme's own heading or paragraph colour (h2 { color: ... }) must never override the section's text colour:
+   the canvas is the section's own, so text that follows the theme can end up unreadable (found by axe). */
+.scroll-craft .sc-display,
+.scroll-craft .sc-body,
+.scroll-craft .scroll-craft__stat-number {
+	color: var(--sc-ink);
+}
+.scroll-craft .scroll-craft__stat-number { color: var(--sc-accent); }

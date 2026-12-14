@@ -245,7 +245,7 @@ final class Presets {
 					'version'    => 2,
 					'span'       => 4,
 					'align'      => 'center',
-					'palette'    => $p( '#f4f1de', '#1d1d1b', '#e07a5f' ),
+					'palette'    => $p( '#f4f1de', '#1d1d1b', '#b5402a' ),
 					'background' => $bg(),
 					'layers'     => array(
 						self::l( 'heading', 'Make every word count', 0.05, 0.5, 'kinetic', array( 'name' => 'Big line 1' ) ),
