@@ -248,3 +248,90 @@ CI cannot compare against `docs/perf/baseline-0.3.0.json`: those numbers were me
 - `prefers-reduced-data` and mobile-specific clips (roadmap 5.2) are not implemented in the engine, so they are not measured.
 - Idle was measured with a visible, focused headless page. Background tabs throttle rAF to 1 Hz or stop it, which hides the idle cost in the real world for hidden tabs only.
 - The baseline JSON was assembled from two runs: the `hero`, `media` and `media-rm` cases were re-measured after the clip-request detection was fixed (Resource Timing lists a fetch only when it finishes, which hid the request time on the slow profile), and `listeners.windowTotal` was re-derived without Playwright's own window listeners. Both are recorded in `params.mergedCases` in the JSON. Nothing else was changed after the runs.
+
+## 9. After results (engine 1.0.0, plugin 0.4.0, label `after-1.0.0`)
+
+Same machine, browser, harness, cases and run counts as section 4 (i9-14900KF, Edge 159, 5 runs, medians), run on the merged `development` tree with nothing else running. Raw data: `docs/perf/after-1.0.0.json` and `.md`. Each cell is **baseline 0.3.0 → after 1.0.0**. Section 5's noise limits apply to every timing number.
+
+**Trustworthy (deterministic) results**
+
+- Idle `requestAnimationFrame` callbacks per second: 60 per instance → **0** at every size (n50: 2997/s → 0). The scheduler sleeps when nothing is animating.
+- Window and document listeners: 405 at n50 → **8** in total, independent of the number of sections (one shared listener per event type).
+- Mounted instances at load: n50 mounts 50 → **1**, 4 after scrolling the whole page (sections mount when they come within about 200% of the viewport and sleep when well away).
+- CLS stays 0.000 in every case. Leak check (20 destroy/mount cycles): 0 listeners, 0 nodes, 0 instances retained; 2.0 KB heap per cycle.
+- Poster-first holds; reduced motion still requests 0 video bytes.
+
+**Timing (read with the noise caveat)**
+
+#### desktop: idle (top of page)
+
+| case | rAF/s | script ms/s | busy % |
+|---|---:|---:|---:|
+| n1 | 60.1 → 0.0 | 1.3 → 0.0 | 0.75 → 0.13 |
+| n5 | 299.9 → 0.0 | 1.2 → 0.0 | 0.83 → 0.14 |
+| n20 | 1201.4 → 0.0 | 1.9 → 0.0 | 0.92 → 0.17 |
+| n50 | 2996.9 → 0.0 | 2.7 → 0.0 | 1.01 → 0.17 |
+
+#### desktop: scroll
+
+| case | script ms/frame | task ms/frame | busy % | p95 ms | dropped % |
+|---|---:|---:|---:|---:|---:|
+| n1 | 0.09 → 0.11 | 0.32 → 0.46 | 1.9 → 2.8 | 17.8 → 18.2 | 0.0 → 0.0 |
+| n5 | 0.14 → 0.15 | 0.54 → 0.69 | 3.2 → 3.9 | 18.7 → 18.4 | 0.0 → 0.0 |
+| n20 | 0.19 → 0.17 | 0.70 → 0.79 | 4.2 → 4.5 | 18.2 → 18.7 | 0.0 → 0.0 |
+| n50 | 0.29 → 0.18 | 0.91 → 0.89 | 5.5 → 5.1 | 18.2 → 18.5 | 0.0 → 0.0 |
+| large | 0.14 → 0.17 | 0.67 → 1.11 | 4.0 → 6.2 | 17.9 → 18.7 | 0.0 → 0.4 |
+| hero | 0.11 → 0.09 | 0.46 → 0.39 | 2.7 → 2.2 | 18.2 → 18.6 | 0.0 → 0.9 |
+| media | 0.12 → 0.13 | 0.50 → 0.52 | 3.0 → 2.9 | 18.0 → 18.4 | 0.0 → 0.0 |
+
+#### desktop: listeners and mounting
+
+| case | instances at load | after scroll | window scroll listeners | window+document listeners |
+|---|---:|---:|---:|---:|
+| n1 | 1 → 1 | 1 → 1 | 2 → 1 | 13 → 8 |
+| n5 | 5 → 1 | 5 → 4 | 10 → 1 | 45 → 8 |
+| n20 | 20 → 1 | 20 → 4 | 40 → 1 | 165 → 8 |
+| n50 | 50 → 1 | 50 → 4 | 100 → 1 | 405 → 8 |
+
+#### mobile: idle (top of page)
+
+| case | rAF/s | script ms/s | busy % |
+|---|---:|---:|---:|
+| n1 | 60.1 → 0.0 | 2.3 → 0.0 | 2.19 → 0.20 |
+| n5 | 300.1 → 0.0 | 3.6 → 0.0 | 2.56 → 0.20 |
+| n20 | 1201.0 → 0.0 | 4.8 → 0.0 | 2.95 → 0.19 |
+| n50 | 2997.7 → 0.0 | 8.3 → 0.0 | 3.83 → 0.20 |
+
+#### mobile: scroll
+
+| case | script ms/frame | task ms/frame | busy % | p95 ms | dropped % |
+|---|---:|---:|---:|---:|---:|
+| n1 | 0.37 → 0.25 | 1.20 → 0.87 | 7.2 → 4.9 | 18.4 → 18.6 | 0.0 → 0.0 |
+| n5 | 0.49 → 0.38 | 1.89 → 1.53 | 11.3 → 8.5 | 18.2 → 18.5 | 0.0 → 0.0 |
+| n20 | 0.71 → 0.35 | 2.45 → 1.60 | 14.6 → 9.0 | 18.3 → 18.4 | 0.0 → 0.5 |
+| n50 | 1.25 → 0.37 | 3.72 → 1.73 | 22.3 → 9.7 | 17.6 → 18.4 | 0.0 → 0.0 |
+| large | 0.93 → 0.36 | 4.15 → 2.00 | 24.9 → 11.2 | 18.1 → 18.4 | 0.0 → 0.5 |
+| hero | 0.58 → 0.28 | 2.05 → 1.21 | 12.3 → 6.8 | 17.7 → 18.2 | 0.0 → 0.0 |
+| media | 0.53 → 0.42 | 1.99 → 1.77 | 11.9 → 9.7 | 17.8 → 18.7 | 0.0 → 1.9 |
+
+#### mobile: listeners and mounting
+
+| case | instances at load | after scroll | window scroll listeners | window+document listeners |
+|---|---:|---:|---:|---:|
+| n1 | 1 → 1 | 1 → 1 | 2 → 1 | 13 → 8 |
+| n5 | 5 → 1 | 5 → 4 | 10 → 1 | 45 → 8 |
+| n20 | 20 → 1 | 20 → 4 | 40 → 1 | 165 → 8 |
+| n50 | 50 → 1 | 50 → 4 | 100 → 1 | 405 → 8 |
+
+The clearest timing gains are on the throttled mobile profile at scale: main-thread busy time while scrolling 50 sections went 22.3% → 9.7% and script time per frame 1.25 ms → 0.37 ms (larger than the 30% noise band). On desktop the small cases are inside the noise, and a few moved the wrong way.
+
+**Budget check** (`npm run perf:check docs/perf/after-1.0.0.json --relative-to docs/perf/baseline-0.3.0.json --warn-only`): 300 checks, **2 violations**, down from 68 on the baseline:
+
+- desktop `large` scroll busy 6.2% vs 4.0% before (limit 6.2% from 1.3x + 1). Task time per frame rose 0.67 → 1.11 ms. This was not investigated further and may be partly noise (section 5 gives 7 to 30% spread), but it is a measured regression candidate in the many-layer case, not a proven fix. Follow-up for Phase 6.
+- mobile `media` dropped frames 1.9% vs 0% (limit 1%). Frame dropping is a single-run-sensitive metric; the run with the clip fetch is the likely cause. Not investigated further.
+
+**Not fixed**
+
+- The `hero` case (section at the top of the page) still fetches its clip during load, competing with the poster. The off-screen lazy mount does not help a section that is on screen at load.
+- A 5-run comparison cannot show differences under about 30%; use `--runs 9` for anything closer.
+- Lighthouse CI was not re-run for 0.4.0 here (baseline was already 1.00 in all four categories); the CI job exists but has not executed on GitHub.
