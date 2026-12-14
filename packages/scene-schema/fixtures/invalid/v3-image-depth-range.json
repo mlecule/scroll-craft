@@ -1,0 +1,22 @@
+{
+  "name": "v3-image-depth-range",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 4,
+        "alt": "x",
+        "depth": 2
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].depth",
+        "code": "range"
+      }
+    ]
+  }
+}

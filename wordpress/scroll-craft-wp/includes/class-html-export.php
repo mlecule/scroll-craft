@@ -139,6 +139,11 @@ final class Html_Export {
 				return 'background.' . $k;
 			}
 		}
+		foreach ( $scene['layers'] as $layer ) {
+			if ( 'image' === $layer['type'] && (int) $layer['image'] === $id ) {
+				return 'picture layer';
+			}
+		}
 		return 'background';
 	}
 

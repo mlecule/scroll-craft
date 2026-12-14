@@ -106,3 +106,235 @@
 	max-width: 100%;
 	margin-inline: 0;
 }
+
+/*
+ * Layouts, pictures and statistics (0.4.0, scene version 3).
+ *
+ * Every rule is scoped under .scroll-craft. Timing is never decided here: it
+ * comes from each layer's data-sc-cue, exactly as in the default stage layout.
+ * Motion is limited to opacity and transform (compositor-only); nothing here
+ * animates width, height, top or left, so scrolling never forces layout.
+ */
+.scroll-craft__figures {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	display: grid;
+	place-items: center;
+	pointer-events: none;
+	padding: 6vh var(--sc-gutter, 1.5rem);
+}
+.scroll-craft__figures > .scroll-craft__figure { grid-area: 1 / 1; }
+.scroll-craft__figure { margin: 0; max-width: min(88vw, 1100px); }
+.scroll-craft__frame { overflow: hidden; border-radius: 0.5rem; }
+.scroll-craft__img,
+.scroll-craft__motion-wrap { display: block; width: 100%; }
+.scroll-craft__img { height: auto; max-height: 72svh; object-fit: contain; }
+.scroll-craft__motion-wrap { will-change: transform; }
+.scroll-craft__caption {
+	margin-top: 0.6rem;
+	color: var(--sc-ink-soft);
+	font-size: 0.95rem;
+	line-height: 1.4;
+	text-align: center;
+}
+
+/* Statistic: the real number is in the HTML; the engine counts up to it. */
+.scroll-craft__stat { margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }
+.scroll-craft__stat-number {
+	font-size: clamp(2.75rem, 9vw, 6.5rem);
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.03em;
+	font-variant-numeric: tabular-nums;
+	color: var(--sc-accent);
+}
+.scroll-craft__stat-label { font-size: 1.1rem; color: var(--sc-ink-soft); }
+
+/* Hero and call to action: one centred statement. */
+.scroll-craft--layout-hero .sc-display--md,
+.scroll-craft--layout-cta .sc-display--md { font-size: clamp(2.5rem, 8vw, 6.25rem); line-height: 1.02; }
+.scroll-craft--layout-hero .sc-copy,
+.scroll-craft--layout-cta .sc-copy { max-width: min(62rem, 86vw); }
+.scroll-craft--layout-cta .scroll-craft__button { font-size: 1.2rem; padding: 0.9em 2em; }
+
+/* Animated typography: the words are the picture. */
+.scroll-craft--layout-typographic .sc-copy { max-width: 94vw; inset-inline: var(--sc-gutter); }
+.scroll-craft--layout-typographic .sc-display--md {
+	font-size: clamp(3rem, 13vw, 11rem);
+	line-height: 0.9;
+	letter-spacing: -0.04em;
+	text-transform: uppercase;
+	overflow-wrap: anywhere;
+}
+
+/* Sequence: chapters one after another, one at a time. Each layer's own window decides when. */
+.scroll-craft--layout-sequence .sc-copy { top: 50%; bottom: auto; translate: 0 -50%; max-width: min(40rem, 84vw); }
+.scroll-craft--layout-sequence .sc-copy > * { position: absolute; inset-inline: 0; top: 50%; translate: 0 -50%; margin: 0; }
+.scroll-craft--layout-sequence .sc-copy { min-height: 14rem; }
+
+/* Split screen: the picture on one side, the story on the other. */
+.scroll-craft--layout-split .sc-stage {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-items: center;
+	gap: clamp(1rem, 4vw, 4rem);
+	padding-inline: var(--sc-gutter, 1.5rem);
+}
+.scroll-craft--layout-split .scroll-craft__figures {
+	position: relative;
+	inset: auto;
+	grid-column: 1;
+	grid-row: 1;
+	padding: 0;
+}
+.scroll-craft--layout-split .sc-copy {
+	position: relative;
+	inset: auto;
+	translate: none;
+	grid-column: 2;
+	grid-row: 1;
+	max-width: none;
+}
+@media (max-width: 860px) {
+	.scroll-craft--layout-split .sc-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: end; padding-block: 4vh; }
+	.scroll-craft--layout-split .scroll-craft__figures { grid-column: 1; grid-row: 1; }
+	.scroll-craft--layout-split .sc-copy { grid-column: 1; grid-row: 2; }
+	.scroll-craft--layout-split .scroll-craft__img { max-height: 38svh; }
+}
+
+/* Layered parallax: pictures at different depths and positions, text on top. */
+.scroll-craft--layout-parallax .scroll-craft__figures { display: block; padding: 0; }
+.scroll-craft--layout-parallax .scroll-craft__figure { position: absolute; width: min(38vw, 520px); }
+.scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 1) { left: 6vw; top: 10vh; }
+.scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 2) { right: 7vw; bottom: 12vh; width: min(30vw, 420px); }
+.scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 3) { right: 14vw; top: 8vh; width: min(22vw, 300px); }
+.scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 4) { left: 12vw; bottom: 8vh; width: min(24vw, 340px); }
+.scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 5) { left: 40vw; top: 30vh; width: min(18vw, 240px); }
+@media (max-width: 700px) {
+	.scroll-craft--layout-parallax .scroll-craft__figure { width: 54vw !important; }
+}
+
+/* Product showcase: one large product, callouts either side. */
+.scroll-craft--layout-product .scroll-craft__img { max-height: 66svh; }
+.scroll-craft--layout-product .sc-copy {
+	inset-inline: var(--sc-gutter, 1.5rem);
+	top: 10vh;
+	bottom: 10vh;
+	max-width: none;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	align-content: space-between;
+	gap: 1rem 2rem;
+	pointer-events: none;
+}
+.scroll-craft--layout-product .sc-copy > * { max-width: 22rem; pointer-events: auto; }
+.scroll-craft--layout-product .sc-copy > :nth-child(odd) { grid-column: 1; justify-self: start; }
+.scroll-craft--layout-product .sc-copy > :nth-child(even) { grid-column: 2; justify-self: end; text-align: right; }
+@media (max-width: 700px) {
+	.scroll-craft--layout-product .sc-copy { grid-template-columns: minmax(0, 1fr); }
+	.scroll-craft--layout-product .sc-copy > * { grid-column: 1 !important; justify-self: start !important; text-align: left !important; }
+}
+
+/* Image or video reveal: the picture fills the stage, the caption sits over it. */
+.scroll-craft--layout-reveal .scroll-craft__figures { padding: 0; place-items: stretch; }
+.scroll-craft--layout-reveal .scroll-craft__figure,
+.scroll-craft--layout-reveal .scroll-craft__frame { max-width: none; height: 100%; border-radius: 0; }
+.scroll-craft--layout-reveal .scroll-craft__img { width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.scroll-craft--layout-reveal .scroll-craft__caption {
+	position: absolute;
+	left: var(--sc-gutter, 1.5rem);
+	bottom: 2rem;
+	margin: 0;
+	padding: 0.4em 0.8em;
+	background: color-mix(in oklab, var(--sc-canvas) 78%, transparent);
+	color: var(--sc-ink);
+	border-radius: 0.3rem;
+}
+
+/* Horizontal scrolling and gallery: the stage is a rail of panels the page scrolls along. */
+.scroll-craft--layout-gallery .sc-stage,
+.scroll-craft--layout-horizontal .sc-stage { display: flex; align-items: center; }
+.scroll-craft__rail {
+	flex: none;
+	width: max-content;
+	gap: clamp(1rem, 3vw, 2.5rem);
+	padding-inline: var(--sc-gutter, 1.5rem);
+	align-items: center;
+	position: relative;
+	z-index: 2;
+}
+.scroll-craft__panel { flex: 0 0 min(78vw, 30rem); }
+.scroll-craft__panel--figure { flex-basis: min(82vw, 44rem); }
+.scroll-craft__panel .scroll-craft__figure { max-width: none; }
+.scroll-craft__panel .scroll-craft__img { max-height: 70svh; }
+.scroll-craft__panel > * + * { margin-top: 1rem; }
+
+/* Pause control. Visible, labelled, keyboard reachable, never hidden by the cues. */
+.scroll-craft__motion {
+	position: absolute;
+	top: 1rem;
+	right: 1rem;
+	z-index: 40;
+	padding: 0.5em 1em;
+	border: 2px solid currentColor;
+	border-radius: 999px;
+	background: var(--sc-canvas);
+	color: var(--sc-ink);
+	font: inherit;
+	font-size: 0.9rem;
+	line-height: 1.2;
+	cursor: pointer;
+}
+.scroll-craft__motion:hover { background: var(--sc-ink); color: var(--sc-canvas); }
+
+/* Without the engine (no JavaScript, script failed): plain readable content, in order. */
+.scroll-craft:not(.sc-ready) .scroll-craft__motion { display: none; }
+.scroll-craft:not(.sc-ready) .scroll-craft__figures {
+	position: relative;
+	inset: auto;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1rem;
+	justify-content: center;
+	padding: 2rem var(--sc-gutter, 1.5rem) 0;
+}
+.scroll-craft:not(.sc-ready) .scroll-craft__figure { position: static; width: auto; max-width: min(100%, 36rem); }
+.scroll-craft:not(.sc-ready) .scroll-craft__rail { width: auto; flex-wrap: wrap; padding-block: 2rem; }
+.scroll-craft:not(.sc-ready) .scroll-craft__panel { flex: 1 1 18rem; }
+.scroll-craft:not(.sc-ready) .sc-copy > * { position: static; translate: none; }
+.scroll-craft:not(.sc-ready).scroll-craft--layout-split .sc-stage { display: flex; }
+.scroll-craft:not(.sc-ready) .scroll-craft__caption { position: static; }
+
+@media (prefers-reduced-motion: reduce) {
+	.scroll-craft__motion-wrap { transform: none !important; }
+}
+
+/* Windows high contrast and forced colours: real borders, no reliance on tints. */
+@media (forced-colors: active) {
+	.scroll-craft__motion { border-color: ButtonText; background: ButtonFace; color: ButtonText; }
+	.scroll-craft__frame { border: 1px solid CanvasText; }
+	.scroll-craft__stat-number { color: CanvasText; }
+	.scroll-craft__overlay { display: none; }
+}
+
+/* A theme's own heading or paragraph colour (h2 { color: ... }) must never override the section's text colour:
+   the canvas is the section's own, so text that follows the theme can end up unreadable (found by axe). */
+.scroll-craft .sc-display,
+.scroll-craft .sc-body,
+.scroll-craft .scroll-craft__stat-number {
+	color: var(--sc-ink);
+}
+.scroll-craft .scroll-craft__stat-number { color: var(--sc-accent); }
+
+/* Focus: always visible on the section's own canvas (WCAG 2.4.7, 2.4.11, 1.4.11). */
+.scroll-craft a:focus-visible,
+.scroll-craft button:focus-visible {
+	outline: 3px solid var(--sc-accent);
+	outline-offset: 3px;
+	box-shadow: 0 0 0 6px var(--sc-canvas);
+}
+@media (forced-colors: active) {
+	.scroll-craft a:focus-visible,
+	.scroll-craft button:focus-visible { outline-color: Highlight; box-shadow: none; }
+}

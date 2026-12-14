@@ -48,6 +48,24 @@ final class Scene_Exchange {
 		'background.poster' => 'image',
 	);
 
+	/** Pictures placed in layers are requested as layer.image.N, where N is the layer's position (0 to 11). */
+	public const LAYER_IMAGE_ROLE = '/^layer\.image\.(?:[0-9]|1[01])$/D';
+
+	/**
+	 * The kind of file a role needs, or null when the role is not one this format knows.
+	 *
+	 * @param mixed $role Role text.
+	 */
+	public static function role_kind( $role ): ?string {
+		if ( ! is_string( $role ) ) {
+			return null;
+		}
+		if ( isset( self::ROLES[ $role ] ) ) {
+			return self::ROLES[ $role ];
+		}
+		return 1 === preg_match( self::LAYER_IMAGE_ROLE, $role ) ? 'image' : null;
+	}
+
 	private const ENVELOPE_KEYS = array( 'format', 'exchange_version', 'generator', 'name', 'description', 'scene', 'media' );
 	private const MEDIA_KEYS    = array( 'role', 'kind', 'filename', 'mime', 'width', 'height', 'alt' );
 	/** File extensions a media entry may carry, per kind. A file name is only a hint for a person; it is never used to write a file. */
@@ -103,13 +121,29 @@ final class Scene_Exchange {
 			}
 			$media[] = $row;
 		}
+		// Pictures in layers: described the same way, one entry per picture, by the layer's position.
+		foreach ( $scene['layers'] as $n => $layer ) {
+			if ( 'image' !== $layer['type'] || empty( $layer['image'] ) ) {
+				continue;
+			}
+			$info = null !== $describe ? $describe( (int) $layer['image'], 'image' ) : null;
+			$mime = is_array( $info ) && isset( $info['mime'] ) && in_array( $info['mime'], self::MIME['image'], true ) ? $info['mime'] : self::MIME['image'][0];
+			$row  = array(
+				'role'     => 'layer.image.' . $n,
+				'kind'     => 'image',
+				'filename' => self::export_filename( is_array( $info ) && isset( $info['filename'] ) ? (string) $info['filename'] : 'image', 'image', $mime ),
+				'mime'     => $mime,
+			);
+			foreach ( array( 'width', 'height' ) as $dim ) {
+				if ( is_array( $info ) && isset( $info[ $dim ] ) && is_int( $info[ $dim ] ) && $info[ $dim ] >= 1 && $info[ $dim ] <= 20000 ) {
+					$row[ $dim ] = $info[ $dim ];
+				}
+			}
+			$media[] = $row;
+		}
 
 		// The scene in an envelope never holds attachment IDs: they mean nothing on another site.
-		$out_scene               = Scene::to_input( $scene );
-		$out_scene['background'] = array(
-			'type'    => 'color',
-			'overlay' => $bg['overlay'],
-		);
+		$out_scene = Scene::strip_media( Scene::to_input( $scene ) );
 
 		$envelope = array(
 			'format'           => self::FORMAT,
@@ -264,11 +298,11 @@ final class Scene_Exchange {
 			);
 			return $out;
 		}
-		if ( count( $media ) > count( self::ROLES ) ) {
+		if ( count( $media ) > count( self::ROLES ) + Scene::MAX_LAYERS ) {
 			$errors[] = array(
 				'path'    => 'media',
 				'code'    => 'too_many',
-				'message' => 'At most ' . count( self::ROLES ) . ' media entries.',
+				'message' => 'At most ' . ( count( self::ROLES ) + Scene::MAX_LAYERS ) . ' media entries.',
 			);
 			return $out;
 		}
@@ -293,11 +327,11 @@ final class Scene_Exchange {
 				}
 			}
 			$role = $m['role'] ?? null;
-			if ( ! is_string( $role ) || ! isset( self::ROLES[ $role ] ) ) {
+			if ( null === self::role_kind( $role ) ) {
 				$errors[] = array(
 					'path'    => $path . '.role',
 					'code'    => 'enum',
-					'message' => 'Must be one of: ' . implode( ', ', array_keys( self::ROLES ) ) . '.',
+					'message' => 'Must be one of: ' . implode( ', ', array_keys( self::ROLES ) ) . ', or layer.image.0 to layer.image.11.',
 				);
 				continue;
 			}
@@ -310,7 +344,7 @@ final class Scene_Exchange {
 				continue;
 			}
 			$seen[ $role ] = true;
-			$kind          = self::ROLES[ $role ];
+			$kind          = (string) self::role_kind( $role );
 			if ( ( $m['kind'] ?? null ) !== $kind ) {
 				$errors[] = array(
 					'path'    => $path . '.kind',
@@ -407,6 +441,20 @@ final class Scene_Exchange {
 			$bg['image'] = $chosen['background.image'];
 		}
 		$scene['background'] = $bg;
+		// A picture chosen for a layer goes into that layer; the layer shows itself once it is complete (file and description).
+		foreach ( $chosen as $role => $id ) {
+			if ( 1 !== preg_match( '/^layer\.image\.(\d+)$/D', (string) $role, $mm ) ) {
+				continue;
+			}
+			$n = (int) $mm[1];
+			if ( ! isset( $scene['layers'][ $n ] ) || 'image' !== $scene['layers'][ $n ]['type'] ) {
+				continue;
+			}
+			$scene['layers'][ $n ]['image'] = $id;
+			if ( '' !== (string) $scene['layers'][ $n ]['alt'] || ! empty( $scene['layers'][ $n ]['decorative'] ) ) {
+				$scene['layers'][ $n ]['hidden'] = false;
+			}
+		}
 		return array(
 			'scene'   => $scene,
 			'missing' => $missing,

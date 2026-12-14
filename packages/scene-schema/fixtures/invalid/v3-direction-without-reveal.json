@@ -1,0 +1,22 @@
+{
+  "name": "v3-direction-without-reveal",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 4,
+        "alt": "x",
+        "direction": "left"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].direction",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

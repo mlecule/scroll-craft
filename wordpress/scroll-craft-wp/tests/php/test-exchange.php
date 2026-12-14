@@ -82,7 +82,7 @@ ok( 2 === count( $nomap['missing'] ), 'no mapping means every need is reported m
 
 // A v1 scene inside an envelope (older plugin content) imports and is normalised.
 $old = sc_parse( sc_env( array( 'scene' => array( 'version' => 1, 'layers' => array( array( 'type' => 'text', 'text' => 'old' ) ) ) ) ) );
-ok( $old['ok'] && 2 === $old['scene']['version'], 'a version 1 scene in an envelope is accepted and normalised to 2' );
+ok( $old['ok'] && 3 === $old['scene']['version'], 'a version 1 scene in an envelope is accepted and normalised to 3' );
 
 // Hostile and malformed input. Each must be rejected with a code, never stored.
 $bad = array(
@@ -129,7 +129,7 @@ $dup = sc_env( array( 'media' => array(
 	array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'b.jpg', 'mime' => 'image/jpeg' ),
 ) ) );
 ok( ! sc_parse( $dup )['ok'], 'SEC: the same media role twice is rejected' );
-$many = sc_env( array( 'media' => array_fill( 0, 4, array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.jpg', 'mime' => 'image/jpeg' ) ) ) );
+$many = sc_env( array( 'media' => array_fill( 0, 16, array( 'role' => 'background.image', 'kind' => 'image', 'filename' => 'a.jpg', 'mime' => 'image/jpeg' ) ) ) );
 ok( in_array( 'media|too_many', sc_codes( sc_parse( $many ) ), true ), 'SEC: too many media entries are rejected' );
 
 $big = sc_env();

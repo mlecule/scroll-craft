@@ -1,0 +1,23 @@
+{
+  "name": "v3-defaults-only",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "version": 3,
+      "layout": "stage",
+      "motionControl": false,
+      "layers[0].ease": "smooth",
+      "layers[0].fx": "rise",
+      "layers[0].image": null,
+      "layers[0].value": null
+    }
+  }
+}

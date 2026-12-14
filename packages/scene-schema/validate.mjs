@@ -1,10 +1,17 @@
 /**
- * Scroll Craft scene schema, version 2: the validator.
+ * Scroll Craft scene schema, version 3: the validator.
  *
- * Version 2 is a strict superset of version 1. Version 1 scenes (saved by
- * Scroll Craft 0.1.x and 0.2.0) stay valid and are normalised to version 2.
+ * Each version is a strict superset of the one before. Version 1 scenes (saved
+ * by Scroll Craft 0.1.x and 0.2.0) and version 2 scenes (0.3.x) stay valid and
+ * are normalised to version 3.
  * New in 2: layer `name` and `hidden`, root `spans` (per-device scroll length).
- * Those keys are refused in a document that says version 1.
+ * New in 3: root `layout` and `motionControl`; layer `ease` and `fx`; layer
+ * types `image` and `stat` with their own keys (`image`, `alt`, `decorative`,
+ * `direction`, `depth`, `scaleTo`, `rotateTo`, `value`, `suffix`).
+ * Keys from a newer version are refused in an older document, so a document can
+ * never claim to be version 2 while needing a version 3 reader. `minimalVersion()`
+ * returns the lowest version that can express a scene: editors save that, so
+ * content that does not use version 3 features still opens in 0.3.x (rollback).
  *
  * A *scene* is the one validated shape that editor UIs, the PHP renderer,
  * import/export and any optional automation all share. Nothing else may reach
@@ -27,18 +34,29 @@
  * length, format, not_allowed, too_many, too_large, markup_not_allowed.
  */
 
-export const SCENE_VERSION = 2;
-export const SUPPORTED_VERSIONS = Object.freeze([1, 2]);
+export const SCENE_VERSION = 3;
+export const SUPPORTED_VERSIONS = Object.freeze([1, 2, 3]);
+export const LAYOUTS = Object.freeze(["stage", "hero", "cta", "split", "gallery", "horizontal", "sequence", "typographic", "parallax", "product", "reveal"]);
+export const EASES = Object.freeze(["smooth", "linear", "in", "out", "in-out", "expo", "back"]);
+export const FXS = Object.freeze(["rise", "fade", "scale", "zoom", "slide-left", "slide-right"]);
+export const DIRECTIONS = Object.freeze(["up", "down", "left", "right", "iris"]);
+export const LAYER_TYPES = Object.freeze(["heading", "text", "button", "image", "stat"]);
 export const LIMITS = Object.freeze({
   maxJsonChars: 20000, maxLayers: 12,
   titleMax: 120, nameMax: 60, headingMax: 160, textMax: 600, buttonMax: 60, urlMax: 2048,
+  altMax: 200, captionMax: 160, statLabelMax: 80, suffixMax: 8, statValueMax: 999999999,
+  depthMax: 0.6, scaleMin: 0.5, scaleMax: 2.5, rotateMax: 30,
   spanMin: 1.5, spanMax: 8, overlayMax: 0.85,
 });
 
 const DEFAULT_PALETTE = Object.freeze({ canvas: "#0b0c10", ink: "#f4f2ef", accent: "#d8ff3e" });
-export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden"], spans: ["tablet", "mobile"] };
+export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl", "inlineFormat"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"], spans: ["tablet", "mobile"] };
 const V2_ROOT = ["spans"];
 const V2_LAYER = ["name", "hidden"];
+const V3_ROOT = ["layout", "motionControl", "inlineFormat"];
+const V3_LAYER = ["ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"];
+const IMAGE_ONLY = ["image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo"];
+const STAT_ONLY = ["value", "suffix"];
 const ROOT_KEYS = KEYS.root;
 const BG_KEYS = ["type", "image", "video", "poster", "overlay"];
 const PALETTE_KEYS = ["canvas", "ink", "accent"];
@@ -122,9 +140,16 @@ export function validateScene(input) {
   if (input.version === undefined) err("version", "required", "version is required.");
   else if (!SUPPORTED_VERSIONS.includes(input.version)) err("version", "enum", `Unsupported scene version (this validator understands ${SUPPORTED_VERSIONS.join(" and ")}).`);
   const isV1 = input.version === 1;
+  const isV3 = input.version === 3;
   if (isV1) { for (const k of V2_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 2.`); }
+  if (!isV3) { for (const k of V3_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 3.`); }
 
-  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
+  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", layout: "stage", motionControl: false, inlineFormat: false, background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
+  if (isV3) {
+    scene.layout = enumOf(input.layout, LAYOUTS, "layout", "stage");
+    if (input.motionControl !== undefined) { if (typeof input.motionControl !== "boolean") err("motionControl", "type", "Must be true or false."); else scene.motionControl = input.motionControl; }
+    if (input.inlineFormat !== undefined) { if (typeof input.inlineFormat !== "boolean") err("inlineFormat", "type", "Must be true or false."); else scene.inlineFormat = input.inlineFormat; }
+  }
 
   if (input.title !== undefined) scene.title = plain(input.title, 0, LIMITS.titleMax, "title");
   scene.span = num(input.span, LIMITS.spanMin, LIMITS.spanMax, "span", 3);
@@ -177,20 +202,53 @@ export function validateScene(input) {
       const path = `layers[${i}]`;
       if (!isObj(l)) { err(path, "type", "Each layer must be an object."); return; }
       checkKeys(l, LAYER_KEYS, path);
-      const type = l.type === undefined ? (err(`${path}.type`, "required", "type is required."), "text") : enumOf(l.type, ["heading", "text", "button"], `${path}.type`, "text");
-      const max = type === "heading" ? LIMITS.headingMax : type === "button" ? LIMITS.buttonMax : LIMITS.textMax;
-      const out = { type, text: "", effect: "rise", from: 0, to: null, level: null, url: null, name: "", hidden: false };
+      const type = l.type === undefined ? (err(`${path}.type`, "required", "type is required."), "text") : enumOf(l.type, isV3 ? LAYER_TYPES : ["heading", "text", "button"], `${path}.type`, "text");
+      const max = type === "heading" ? LIMITS.headingMax : type === "button" ? LIMITS.buttonMax : type === "image" ? LIMITS.captionMax : type === "stat" ? LIMITS.statLabelMax : LIMITS.textMax;
+      const out = { type, text: "", effect: "rise", from: 0, to: null, level: null, url: null, name: "", hidden: false,
+        ease: "smooth", fx: "rise", image: null, alt: "", decorative: false, direction: "up", depth: 0, scaleTo: null, rotateTo: null, value: null, suffix: "" };
       if (isV1) {
         for (const k of V2_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" needs scene version 2.`);
       } else {
         if (l.name !== undefined) out.name = plain(l.name, 0, LIMITS.nameMax, `${path}.name`);
         if (l.hidden !== undefined) { if (typeof l.hidden !== "boolean") err(`${path}.hidden`, "type", "Must be true or false."); else out.hidden = l.hidden; }
       }
-      if (l.text === undefined) err(`${path}.text`, "required", "text is required.");
-      else out.text = plain(l.text, 1, max, `${path}.text`, { multiline: type === "text" });
+      if (!isV3) {
+        for (const k of V3_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" needs scene version 3.`);
+      } else {
+        out.ease = enumOf(l.ease, EASES, `${path}.ease`, "smooth");
+        out.fx = enumOf(l.fx, FXS, `${path}.fx`, "rise");
+        if (type === "image") {
+          // A hidden image layer may wait for its picture (presets and imports leave such placeholders).
+          const waiting = l.image === undefined && l.hidden === true;
+          if (l.image === undefined) { if (!waiting) err(`${path}.image`, "required", "An image layer needs a Media Library image."); }
+          else out.image = attachment(l.image, `${path}.image`);
+          if (l.decorative !== undefined) { if (typeof l.decorative !== "boolean") err(`${path}.decorative`, "type", "Must be true or false."); else out.decorative = l.decorative; }
+          if (out.decorative) { if (l.alt !== undefined && l.alt !== "") err(`${path}.alt`, "not_allowed", "A decorative image has no alternative text."); }
+          else if (l.alt === undefined) { if (!waiting) err(`${path}.alt`, "required", "Describe the image (alternative text), or mark it decorative."); }
+          else out.alt = plain(l.alt, 1, LIMITS.altMax, `${path}.alt`);
+          out.direction = enumOf(l.direction, DIRECTIONS, `${path}.direction`, "up");
+          if (l.direction !== undefined && l.effect !== "reveal") err(`${path}.direction`, "not_allowed", "Only used with the reveal effect.");
+          out.depth = num(l.depth, -LIMITS.depthMax, LIMITS.depthMax, `${path}.depth`, 0);
+          out.scaleTo = num(l.scaleTo, LIMITS.scaleMin, LIMITS.scaleMax, `${path}.scaleTo`, null);
+          out.rotateTo = num(l.rotateTo, -LIMITS.rotateMax, LIMITS.rotateMax, `${path}.rotateTo`, null);
+        } else {
+          for (const k of IMAGE_ONLY) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Only image layers have this.");
+        }
+        if (type === "stat") {
+          if (l.value === undefined) err(`${path}.value`, "required", "A stat needs a number.");
+          else if (!isInt(l.value)) err(`${path}.value`, "type", "Must be a whole number.");
+          else if (l.value < 0 || l.value > LIMITS.statValueMax) err(`${path}.value`, "range", `Must be between 0 and ${LIMITS.statValueMax}.`);
+          else out.value = l.value;
+          if (l.suffix !== undefined) out.suffix = plain(l.suffix, 0, LIMITS.suffixMax, `${path}.suffix`);
+        } else {
+          for (const k of STAT_ONLY) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Only stat layers have this.");
+        }
+      }
+      if (l.text === undefined) { if (type !== "image") err(`${path}.text`, "required", "text is required."); }
+      else out.text = plain(l.text, type === "image" ? 0 : 1, max, `${path}.text`, { multiline: type === "text" });
       out.effect = enumOf(l.effect, ["rise", "kinetic", "reveal"], `${path}.effect`, "rise");
       if (l.effect === "kinetic" && type !== "heading") err(`${path}.effect`, "not_allowed", "Kinetic text is only available for headings.");
-      if (l.effect === "reveal" && type === "button") err(`${path}.effect`, "not_allowed", "Reveal is not available for buttons.");
+      if (l.effect === "reveal" && (type === "button" || type === "stat")) err(`${path}.effect`, "not_allowed", "Reveal is not available for buttons or stats.");
       const autoFrom = Math.min(round4(0.05 + i * 0.15), 0.9);
       out.from = num(l.from, 0, 0.95, `${path}.from`, autoFrom);
       if (l.to !== undefined) {
@@ -212,6 +270,19 @@ export function validateScene(input) {
   }
 
   return errors.length ? { ok: false, errors, scene: null } : { ok: true, errors: [], scene };
+}
+
+/**
+ * The lowest scene version that can express this normalised scene. Editors save
+ * this version, so a scene that does not use version 3 features is still readable
+ * by Scroll Craft 0.3.x if the plugin is rolled back.
+ */
+export function minimalVersion(scene) {
+  if (scene.layout !== "stage" || scene.motionControl || scene.inlineFormat) return 3;
+  for (const l of scene.layers) {
+    if (l.type === "image" || l.type === "stat" || l.ease !== "smooth" || l.fx !== "rise") return 3;
+  }
+  return 2;
 }
 
 /** Parse + validate a JSON string (what blocks store and what import/export uses). */

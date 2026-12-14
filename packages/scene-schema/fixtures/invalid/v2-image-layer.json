@@ -1,0 +1,33 @@
+{
+  "name": "v2-image-layer",
+  "input": {
+    "version": 2,
+    "layers": [
+      {
+        "type": "image",
+        "image": 3,
+        "alt": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].type",
+        "code": "enum"
+      },
+      {
+        "path": "layers[0].image",
+        "code": "not_allowed"
+      },
+      {
+        "path": "layers[0].alt",
+        "code": "not_allowed"
+      },
+      {
+        "path": "layers[0].text",
+        "code": "required"
+      }
+    ]
+  }
+}

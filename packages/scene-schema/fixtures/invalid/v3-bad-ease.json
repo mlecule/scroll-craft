@@ -1,0 +1,21 @@
+{
+  "name": "v3-bad-ease",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "ease": "bounce"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].ease",
+        "code": "enum"
+      }
+    ]
+  }
+}

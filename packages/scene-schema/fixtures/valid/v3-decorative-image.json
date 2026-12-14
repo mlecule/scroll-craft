@@ -1,0 +1,26 @@
+{
+  "name": "v3-decorative-image",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 9,
+        "decorative": true
+      },
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "layers[0].decorative": true,
+      "layers[0].alt": "",
+      "layers[0].text": "",
+      "layers[0].direction": "up",
+      "layers[0].depth": 0
+    }
+  }
+}

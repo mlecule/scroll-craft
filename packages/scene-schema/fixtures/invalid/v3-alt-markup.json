@@ -1,0 +1,21 @@
+{
+  "name": "v3-alt-markup",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "image",
+        "image": 4,
+        "alt": "<img src=x onerror=alert(1)>"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].alt",
+        "code": "markup_not_allowed"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "v2-with-inline-format",
+  "input": {
+    "version": 2,
+    "inlineFormat": true,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "inlineFormat",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

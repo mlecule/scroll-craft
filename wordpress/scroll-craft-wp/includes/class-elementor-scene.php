@@ -72,14 +72,14 @@ final class Elementor_Scene {
 				continue;
 			}
 			$n    = $i + 1;
-			$type = isset( $l['layer_type'] ) && in_array( $l['layer_type'], array( 'heading', 'text', 'button' ), true ) ? $l['layer_type'] : 'text';
+			$type = isset( $l['layer_type'] ) && in_array( $l['layer_type'], Scene::LAYER_TYPES, true ) ? $l['layer_type'] : 'text';
 			$text = self::clean_text( isset( $l['layer_text'] ) ? $l['layer_text'] : '', 'text' === $type );
-			if ( '' === $text ) {
+			if ( '' === $text && 'image' !== $type ) {
 				/* translators: %d: position of the text item in the list. */
 				$notes[] = sprintf( __( 'Item %d is empty, so it is not shown.', 'scroll-craft-wp' ), $n );
 				continue;
 			}
-			$max = 'heading' === $type ? Scene::HEADING_MAX : ( 'button' === $type ? Scene::BUTTON_MAX : Scene::TEXT_MAX );
+			$max = 'heading' === $type ? Scene::HEADING_MAX : ( 'button' === $type ? Scene::BUTTON_MAX : ( 'image' === $type ? Scene::CAPTION_MAX : ( 'stat' === $type ? Scene::STAT_LABEL_MAX : Scene::TEXT_MAX ) ) );
 			if ( mb_strlen( $text, 'UTF-8' ) > $max ) {
 				$text = mb_substr( $text, 0, $max, 'UTF-8' );
 				/* translators: 1: position of the text item, 2: maximum characters. */
@@ -104,6 +104,53 @@ final class Elementor_Scene {
 				$layer['effect'] = self::pick( isset( $l['effect_heading'] ) ? $l['effect_heading'] : '', array( 'rise', 'reveal', 'kinetic' ) );
 			} elseif ( 'text' === $type ) {
 				$layer['effect'] = self::pick( isset( $l['effect_text'] ) ? $l['effect_text'] : '', array( 'rise', 'reveal' ) );
+			} elseif ( 'stat' === $type ) {
+				$value           = isset( $l['stat_value'] ) && is_numeric( $l['stat_value'] ) ? (int) round( (float) $l['stat_value'] ) : 0;
+				$layer['value']  = max( 0, min( Scene::STAT_VALUE_MAX, $value ) );
+				$layer['effect'] = 'rise';
+				$suffix          = self::clean_text( isset( $l['stat_suffix'] ) ? $l['stat_suffix'] : '', false );
+				if ( '' !== $suffix ) {
+					$layer['suffix'] = mb_substr( $suffix, 0, Scene::SUFFIX_MAX, 'UTF-8' );
+				}
+			} elseif ( 'image' === $type ) {
+				$layer['effect'] = self::pick( isset( $l['effect_image'] ) ? $l['effect_image'] : '', array( 'rise', 'reveal' ) );
+				$id              = self::media_id( isset( $l['layer_picture'] ) ? $l['layer_picture'] : null );
+				$alt             = self::clean_text( isset( $l['layer_alt'] ) ? $l['layer_alt'] : '', false );
+				$decor           = isset( $l['layer_decorative'] ) && 'yes' === $l['layer_decorative'];
+				if ( ! $id ) {
+					/* translators: %d: position of the item. */
+					$notes[]         = sprintf( __( 'Item %d is a picture with no image chosen yet, so it is not shown. Click "Choose picture".', 'scroll-craft-wp' ), $n );
+					$layer['hidden'] = true;
+				} else {
+					$layer['image'] = $id;
+					if ( $decor ) {
+						$layer['decorative'] = true;
+					} elseif ( '' === $alt ) {
+						/* translators: %d: position of the item. */
+						$notes[]         = sprintf( __( 'Item %d is a picture without a description, so it is not shown. Describe what the picture shows for people who cannot see it, or mark it decorative.', 'scroll-craft-wp' ), $n );
+						$layer['hidden'] = true;
+					} else {
+						$layer['alt'] = mb_substr( $alt, 0, Scene::ALT_MAX, 'UTF-8' );
+					}
+				}
+				if ( 'reveal' === $layer['effect'] ) {
+					$dir = self::pick( isset( $l['layer_direction'] ) ? $l['layer_direction'] : '', Scene::DIRECTIONS );
+					if ( 'up' !== $dir ) {
+						$layer['direction'] = $dir;
+					}
+				}
+				$depth = isset( $l['layer_depth'] ) && is_numeric( $l['layer_depth'] ) ? max( -60, min( 60, (float) $l['layer_depth'] ) ) / 100 : 0;
+				if ( 0.0 !== (float) $depth ) {
+					$layer['depth'] = round( $depth, 2 );
+				}
+				$sc = isset( $l['layer_scale_to'] ) && is_numeric( $l['layer_scale_to'] ) ? (float) $l['layer_scale_to'] : 0;
+				if ( $sc > 0 ) {
+					$layer['scaleTo'] = round( max( 50, min( 250, $sc ) ) / 100, 2 );
+				}
+				$ro = isset( $l['layer_rotate_to'] ) && is_numeric( $l['layer_rotate_to'] ) ? (float) $l['layer_rotate_to'] : 0.0;
+				if ( 0.0 !== $ro ) {
+					$layer['rotateTo'] = round( max( -30, min( 30, $ro ) ), 1 );
+				}
 			} else {
 				$url = self::link( $l );
 				if ( '' === $url ) {
@@ -115,6 +162,14 @@ final class Elementor_Scene {
 				$layer['effect'] = 'rise';
 			}
 
+			$ease = self::pick( isset( $l['layer_ease'] ) ? $l['layer_ease'] : '', Scene::EASES, 'smooth' );
+			if ( 'smooth' !== $ease ) {
+				$layer['ease'] = $ease;
+			}
+			$fx = self::pick( isset( $l['layer_fx'] ) ? $l['layer_fx'] : '', Scene::FXS, 'rise' );
+			if ( 'rise' !== $fx ) {
+				$layer['fx'] = $fx;
+			}
 			$from          = self::percent( isset( $l['appears_at'] ) ? $l['appears_at'] : null, 0, 95, min( 5 + $i * 15, 90 ) );
 			$layer['from'] = $from;
 			$until         = self::percent( isset( $l['disappears_at'] ) ? $l['disappears_at'] : null, 0, 100, 0 );
@@ -132,12 +187,19 @@ final class Elementor_Scene {
 
 		$spans = self::spans( $s );
 
-		$scene = array(
+		$scene  = array(
 			'version' => Scene::VERSION,
 			'span'    => $spans['desktop'],
 			'align'   => self::pick( isset( $s['text_position'] ) ? $s['text_position'] : '', array( 'left', 'center', 'right' ), 'left' ),
 			'layers'  => $layers,
 		);
+		$layout = self::pick( isset( $s['scene_layout'] ) ? $s['scene_layout'] : '', Scene::LAYOUTS, 'stage' );
+		if ( 'stage' !== $layout ) {
+			$scene['layout'] = $layout;
+		}
+		if ( isset( $s['motion_control'] ) && 'yes' === $s['motion_control'] ) {
+			$scene['motionControl'] = true;
+		}
 
 		if ( abs( $spans['tablet'] - $spans['desktop'] ) > 0.001 || abs( $spans['mobile'] - $spans['desktop'] ) > 0.001 ) {
 			$scene['spans'] = array(
@@ -199,6 +261,8 @@ final class Elementor_Scene {
 				'layer_text'    => $l['text'],
 				'layer_name'    => (string) ( $l['name'] ?? '' ),
 				'layer_hidden'  => ! empty( $l['hidden'] ) ? 'yes' : '',
+				'layer_ease'    => (string) ( $l['ease'] ?? 'smooth' ),
+				'layer_fx'      => (string) ( $l['fx'] ?? 'rise' ),
 				'appears_at'    => array(
 					'unit' => '%',
 					'size' => (int) round( $l['from'] * 100 ),
@@ -213,6 +277,23 @@ final class Elementor_Scene {
 				$row['effect_heading'] = $l['effect'];
 			} elseif ( 'text' === $l['type'] ) {
 				$row['effect_text'] = $l['effect'];
+			} elseif ( 'stat' === $l['type'] ) {
+				$row['stat_value']  = (int) $l['value'];
+				$row['stat_suffix'] = (string) $l['suffix'];
+			} elseif ( 'image' === $l['type'] ) {
+				$row['effect_image']     = $l['effect'];
+				$row['layer_alt']        = (string) $l['alt'];
+				$row['layer_decorative'] = ! empty( $l['decorative'] ) ? 'yes' : '';
+				$row['layer_direction']  = (string) $l['direction'];
+				$row['layer_depth']      = (int) round( (float) $l['depth'] * 100 );
+				$row['layer_scale_to']   = null !== $l['scaleTo'] ? (int) round( (float) $l['scaleTo'] * 100 ) : '';
+				$row['layer_rotate_to']  = null !== $l['rotateTo'] ? (float) $l['rotateTo'] : '';
+				if ( ! empty( $l['image'] ) ) {
+					$row['layer_picture'] = array(
+						'id'  => (int) $l['image'],
+						'url' => null !== $media_url ? $media_url( (int) $l['image'] ) : '',
+					);
+				}
 			} else {
 				$row['button_link'] = array(
 					'url'               => (string) $l['url'],
@@ -231,6 +312,8 @@ final class Elementor_Scene {
 			'scroll_length_tablet' => $scene['spans']['tablet'] ?? '',
 			'scroll_length_mobile' => $scene['spans']['mobile'] ?? '',
 			'text_position'        => $scene['align'],
+			'scene_layout'         => (string) ( $scene['layout'] ?? 'stage' ),
+			'motion_control'       => ! empty( $scene['motionControl'] ) ? 'yes' : '',
 			'color_canvas'         => $scene['palette']['canvas'],
 			'color_ink'            => $scene['palette']['ink'],
 			'color_accent'         => $scene['palette']['accent'],

@@ -171,6 +171,41 @@ final class Elementor_Widget extends Widget_Base {
 	 * Content tab: the visual timeline and the preset library (editor-only UI controls).
 	 */
 	private function timeline_controls(): void {
+		$this->start_controls_section( 'section_layout', array( 'label' => __( 'Layout', 'scroll-craft-wp' ) ) );
+		$this->add_control(
+			'scene_layout',
+			array(
+				'label'       => __( 'Arrangement', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'stage',
+				'options'     => array(
+					'stage'       => __( 'Text over the background (default)', 'scroll-craft-wp' ),
+					'hero'        => __( 'Hero: big centred headline', 'scroll-craft-wp' ),
+					'cta'         => __( 'Call to action', 'scroll-craft-wp' ),
+					'split'       => __( 'Split screen: picture and text', 'scroll-craft-wp' ),
+					'gallery'     => __( 'Gallery that scrolls sideways', 'scroll-craft-wp' ),
+					'horizontal'  => __( 'Horizontal journey', 'scroll-craft-wp' ),
+					'sequence'    => __( 'Sequence: one at a time', 'scroll-craft-wp' ),
+					'typographic' => __( 'Giant type', 'scroll-craft-wp' ),
+					'parallax'    => __( 'Layered parallax', 'scroll-craft-wp' ),
+					'product'     => __( 'Product showcase', 'scroll-craft-wp' ),
+					'reveal'      => __( 'Picture reveal', 'scroll-craft-wp' ),
+				),
+				'description' => __( 'Changes how the pieces are arranged. When timing looks wrong, pick Text over the background.', 'scroll-craft-wp' ),
+			)
+		);
+		$this->add_control(
+			'motion_control',
+			array(
+				'label'        => __( 'Let visitors turn motion off', 'scroll-craft-wp' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+				'description'  => __( 'Adds a small "Pause animations" button for visitors. Reduced-motion settings are always respected.', 'scroll-craft-wp' ),
+			)
+		);
+		$this->end_controls_section();
+
 		$this->start_controls_section( 'section_timeline', array( 'label' => __( 'Timeline', 'scroll-craft-wp' ) ) );
 		$this->add_control(
 			'timeline',
@@ -224,13 +259,15 @@ final class Elementor_Widget extends Widget_Base {
 					'heading' => __( 'Heading', 'scroll-craft-wp' ),
 					'text'    => __( 'Paragraph', 'scroll-craft-wp' ),
 					'button'  => __( 'Button', 'scroll-craft-wp' ),
+					'image'   => __( 'Picture', 'scroll-craft-wp' ),
+					'stat'    => __( 'Number that counts up', 'scroll-craft-wp' ),
 				),
 			)
 		);
 		$r->add_control(
 			'layer_text',
 			array(
-				'label'       => __( 'Text', 'scroll-craft-wp' ),
+				'label'       => __( 'Text (for a picture: its caption; for a number: what it counts)', 'scroll-craft-wp' ),
 				'type'        => Controls_Manager::TEXTAREA,
 				'rows'        => 3,
 				'default'     => '',
@@ -316,6 +353,156 @@ final class Elementor_Widget extends Widget_Base {
 			)
 		);
 		$r->add_control(
+			'layer_picture',
+			array(
+				'label'     => __( 'Choose picture', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::MEDIA,
+				'dynamic'   => array( 'active' => false ),
+				'condition' => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'layer_alt',
+			array(
+				'label'       => __( 'Describe the picture', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::TEXT,
+				'description' => __( 'Read aloud to people who cannot see it. Say what the picture shows, in a short sentence.', 'scroll-craft-wp' ),
+				'dynamic'     => array( 'active' => false ),
+				'ai'          => array( 'active' => false ),
+				'condition'   => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'layer_decorative',
+			array(
+				'label'        => __( 'Decoration only (no description needed)', 'scroll-craft-wp' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+				'condition'    => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'effect_image',
+			array(
+				'label'     => __( 'How it appears', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => 'rise',
+				'options'   => array(
+					'rise'   => __( 'Rise and fade in', 'scroll-craft-wp' ),
+					'reveal' => __( 'Wipe in', 'scroll-craft-wp' ),
+				),
+				'condition' => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'layer_direction',
+			array(
+				'label'     => __( 'Wipe direction', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => 'up',
+				'options'   => array(
+					'up'    => __( 'Upwards', 'scroll-craft-wp' ),
+					'down'  => __( 'Downwards', 'scroll-craft-wp' ),
+					'left'  => __( 'From the left', 'scroll-craft-wp' ),
+					'right' => __( 'From the right', 'scroll-craft-wp' ),
+					'iris'  => __( 'Opens from the middle', 'scroll-craft-wp' ),
+				),
+				'condition' => array(
+					'layer_type'   => 'image',
+					'effect_image' => 'reveal',
+				),
+			)
+		);
+		$r->add_control(
+			'layer_depth',
+			array(
+				'label'       => __( 'Depth (parallax, -60 to 60)', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::NUMBER,
+				'min'         => -60,
+				'max'         => 60,
+				'default'     => 0,
+				'description' => __( 'Positive moves faster than the page, negative slower. 0 keeps it still.', 'scroll-craft-wp' ),
+				'condition'   => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'layer_scale_to',
+			array(
+				'label'       => __( 'Grow or shrink to (% size, 50 to 250)', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::NUMBER,
+				'min'         => 50,
+				'max'         => 250,
+				'description' => __( 'Leave empty for no size change.', 'scroll-craft-wp' ),
+				'condition'   => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'layer_rotate_to',
+			array(
+				'label'     => __( 'Turn by (degrees, -30 to 30)', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::NUMBER,
+				'min'       => -30,
+				'max'       => 30,
+				'default'   => 0,
+				'condition' => array( 'layer_type' => 'image' ),
+			)
+		);
+		$r->add_control(
+			'stat_value',
+			array(
+				'label'     => __( 'Final number', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::NUMBER,
+				'min'       => 0,
+				'max'       => 999999999,
+				'default'   => 100,
+				'condition' => array( 'layer_type' => 'stat' ),
+			)
+		);
+		$r->add_control(
+			'stat_suffix',
+			array(
+				'label'     => __( 'After the number (for example + or %)', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::TEXT,
+				'dynamic'   => array( 'active' => false ),
+				'condition' => array( 'layer_type' => 'stat' ),
+			)
+		);
+		$r->add_control(
+			'layer_ease',
+			array(
+				'label'       => __( 'Feel of the movement', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'smooth',
+				'options'     => array(
+					'smooth' => __( 'Smooth (default)', 'scroll-craft-wp' ),
+					'linear' => __( 'Steady', 'scroll-craft-wp' ),
+					'in'     => __( 'Starts slow', 'scroll-craft-wp' ),
+					'out'    => __( 'Ends slow', 'scroll-craft-wp' ),
+					'in-out' => __( 'Slow at both ends', 'scroll-craft-wp' ),
+					'expo'   => __( 'Quick burst', 'scroll-craft-wp' ),
+					'back'   => __( 'Overshoots a little', 'scroll-craft-wp' ),
+				),
+				'description' => __( 'Only changes how the movement feels, never when it happens.', 'scroll-craft-wp' ),
+			)
+		);
+		$r->add_control(
+			'layer_fx',
+			array(
+				'label'   => __( 'Direction it comes from', 'scroll-craft-wp' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'rise',
+				'options' => array(
+					'rise'        => __( 'From below', 'scroll-craft-wp' ),
+					'fade'        => __( 'Just fade', 'scroll-craft-wp' ),
+					'scale'       => __( 'Grow in', 'scroll-craft-wp' ),
+					'zoom'        => __( 'Zoom in', 'scroll-craft-wp' ),
+					'slide-left'  => __( 'From the right', 'scroll-craft-wp' ),
+					'slide-right' => __( 'From the left', 'scroll-craft-wp' ),
+				),
+			)
+		);
+		$r->add_control(
 			'appears_at',
 			array(
 				'label'       => __( 'Appears at (% of the scroll)', 'scroll-craft-wp' ),
@@ -344,7 +531,7 @@ final class Elementor_Widget extends Widget_Base {
 				'label'         => __( 'Text pieces', 'scroll-craft-wp' ),
 				'type'          => Controls_Manager::REPEATER,
 				'fields'        => $r->get_controls(),
-				'title_field'   => '{{{ layer_name ? layer_name : ( layer_type == "heading" ? "' . esc_js( __( 'Heading', 'scroll-craft-wp' ) ) . '" : ( layer_type == "button" ? "' . esc_js( __( 'Button', 'scroll-craft-wp' ) ) . '" : "' . esc_js( __( 'Paragraph', 'scroll-craft-wp' ) ) . '" ) ) }}}{{{ layer_hidden == "yes" ? " (' . esc_js( __( 'hidden', 'scroll-craft-wp' ) ) . ')" : "" }}}: {{{ layer_text }}}',
+				'title_field'   => '{{{ layer_name ? layer_name : ( layer_type == "heading" ? "' . esc_js( __( 'Heading', 'scroll-craft-wp' ) ) . '" : ( layer_type == "button" ? "' . esc_js( __( 'Button', 'scroll-craft-wp' ) ) . '" : ( layer_type == "image" ? "' . esc_js( __( 'Picture', 'scroll-craft-wp' ) ) . '" : ( layer_type == "stat" ? "' . esc_js( __( 'Number', 'scroll-craft-wp' ) ) . '" : "' . esc_js( __( 'Paragraph', 'scroll-craft-wp' ) ) . '" ) ) ) ) }}}{{{ layer_hidden == "yes" ? " (' . esc_js( __( 'hidden', 'scroll-craft-wp' ) ) . ')" : "" }}}: {{{ layer_text }}}',
 				'prevent_empty' => false,
 				'default'       => array(
 					array(

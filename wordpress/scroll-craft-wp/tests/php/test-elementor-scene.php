@@ -196,7 +196,7 @@ foreach ( \ScrollCraftWP\Presets::builtin() as $preset ) {
 	$settings = \ScrollCraftWP\Elementor_Scene::to_settings( $scene );
 	$back     = \ScrollCraftWP\Elementor_Scene::from_settings( $settings );
 	$again    = Scene::validate( $back['scene'] );
-	ok( $again['ok'] && $again['scene'] === $scene && array() === $back['notes'], 'preset ' . $preset['id'] . ' survives scene -> widget settings -> scene unchanged', json_encode( $again['errors'] ) . json_encode( $back['notes'] ) );
+	ok( $again['ok'] && $again['scene'] === $scene && array() === array_filter( $back['notes'], static fn( $n ) => ! str_contains( $n, 'picture with no image chosen yet' ) ), 'preset ' . $preset['id'] . ' survives scene -> widget settings -> scene unchanged', json_encode( $again['errors'] ) . json_encode( $back['notes'] ) );
 }
 $hid = Scene::validate( array( 'version' => 2, 'spans' => array( 'mobile' => 2 ), 'layers' => array( array( 'type' => 'text', 'text' => 'x', 'name' => 'N', 'hidden' => true ) ) ) )['scene'];
 $bk  = Scene::validate( \ScrollCraftWP\Elementor_Scene::from_settings( \ScrollCraftWP\Elementor_Scene::to_settings( $hid ) )['scene'] );

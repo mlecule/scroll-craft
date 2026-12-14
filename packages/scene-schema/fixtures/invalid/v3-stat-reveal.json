@@ -1,0 +1,22 @@
+{
+  "name": "v3-stat-reveal",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "stat",
+        "text": "Meals",
+        "value": 1,
+        "effect": "reveal"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].effect",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

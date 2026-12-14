@@ -1,0 +1,21 @@
+{
+  "name": "v3-bad-fx",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "fx": "spin"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].fx",
+        "code": "enum"
+      }
+    ]
+  }
+}

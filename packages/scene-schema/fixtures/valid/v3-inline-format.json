@@ -1,0 +1,19 @@
+{
+  "name": "v3-inline-format",
+  "input": {
+    "version": 3,
+    "inlineFormat": true,
+    "layers": [
+      {
+        "type": "text",
+        "text": "A **bold** and *italic* word"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "inlineFormat": true,
+      "layers[0].text": "A **bold** and *italic* word"
+    }
+  }
+}

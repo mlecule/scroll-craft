@@ -1,0 +1,21 @@
+{
+  "name": "v2-with-motion-control",
+  "input": {
+    "version": 2,
+    "motionControl": true,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "motionControl",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

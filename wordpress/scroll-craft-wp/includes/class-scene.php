@@ -1,6 +1,6 @@
 <?php
 /**
- * Scene validation (scene schema v2; v1 documents are accepted and normalised).
+ * Scene validation (scene schema v3; v1 and v2 documents are accepted and normalised).
  *
  * This is the PHP implementation of packages/scene-schema/validate.mjs. The two
  * are held to one specification by running the same fixtures through both
@@ -19,12 +19,28 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Scene {
 
-	public const VERSION = 2;
+	public const VERSION = 3;
 
 	/**
-	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content.
+	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content, 2 is 0.3.x.
 	 */
-	public const SUPPORTED_VERSIONS = array( 1, 2 );
+	public const SUPPORTED_VERSIONS = array( 1, 2, 3 );
+
+	public const LAYOUTS     = array( 'stage', 'hero', 'cta', 'split', 'gallery', 'horizontal', 'sequence', 'typographic', 'parallax', 'product', 'reveal' );
+	public const EASES       = array( 'smooth', 'linear', 'in', 'out', 'in-out', 'expo', 'back' );
+	public const FXS         = array( 'rise', 'fade', 'scale', 'zoom', 'slide-left', 'slide-right' );
+	public const DIRECTIONS  = array( 'up', 'down', 'left', 'right', 'iris' );
+	public const LAYER_TYPES = array( 'heading', 'text', 'button', 'image', 'stat' );
+
+	public const ALT_MAX        = 200;
+	public const CAPTION_MAX    = 160;
+	public const STAT_LABEL_MAX = 80;
+	public const SUFFIX_MAX     = 8;
+	public const STAT_VALUE_MAX = 999999999;
+	public const DEPTH_MAX      = 0.6;
+	public const SCALE_MIN      = 0.5;
+	public const SCALE_MAX      = 2.5;
+	public const ROTATE_MAX     = 30;
 
 	public const MAX_JSON_CHARS = 20000;
 	public const MAX_LAYERS     = 12;
@@ -38,13 +54,17 @@ final class Scene {
 	public const SPAN_MAX       = 8;
 	public const OVERLAY_MAX    = 0.85;
 
-	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers' );
+	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers', 'layout', 'motionControl', 'inlineFormat' );
 	private const SPANS_KEYS      = array( 'tablet', 'mobile' );
 	private const V2_ROOT         = array( 'spans' );
 	private const V2_LAYER        = array( 'name', 'hidden' );
+	private const V3_ROOT         = array( 'layout', 'motionControl', 'inlineFormat' );
+	private const V3_LAYER        = array( 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix' );
+	private const IMAGE_ONLY      = array( 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo' );
+	private const STAT_ONLY       = array( 'value', 'suffix' );
 	private const BG_KEYS         = array( 'type', 'image', 'video', 'poster', 'overlay' );
 	private const PALETTE_KEYS    = array( 'canvas', 'ink', 'accent' );
-	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden' );
+	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden', 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix' );
 	private const UNSUPPORTED     = array( 'mode', 'worldflight', 'html', 'rawhtml', 'css', 'customcss', 'style', 'class', 'classname', 'js', 'script', 'onclick', 'attributes', 'attrs', 'id', 'src', 'href', 'iframe', 'embed' );
 	private const DEFAULT_PALETTE = array(
 		'canvas' => '#0b0c10',
@@ -65,6 +85,13 @@ final class Scene {
 	 * @var bool
 	 */
 	private bool $v1 = false;
+
+	/**
+	 * Whether the document being validated says version 3.
+	 *
+	 * @var bool
+	 */
+	private bool $v3 = false;
 
 	/**
 	 * A starting scene that is valid, so a new block works immediately.
@@ -99,16 +126,30 @@ final class Scene {
 	 * @return array<string,mixed>
 	 */
 	public static function to_input( array $scene ): array {
-		$out = array(
-			'version' => self::VERSION,
+		// The lowest version that can express the scene, so a rollback to an older
+		// plugin still opens content that does not use newer features.
+		$version = self::minimal_version( $scene );
+		$out     = array(
+			'version' => $version,
 			'span'    => $scene['span'],
 			'align'   => $scene['align'],
 		);
 		if ( '' !== $scene['title'] ) {
 			$out = array(
-				'version' => self::VERSION,
+				'version' => $version,
 				'title'   => $scene['title'],
 			) + array_slice( $out, 1, null, true );
+		}
+		if ( 3 === $version ) {
+			if ( 'stage' !== ( $scene['layout'] ?? 'stage' ) ) {
+				$out['layout'] = $scene['layout'];
+			}
+			if ( ! empty( $scene['motionControl'] ) ) {
+				$out['motionControl'] = true;
+			}
+			if ( ! empty( $scene['inlineFormat'] ) ) {
+				$out['inlineFormat'] = true;
+			}
 		}
 		$spans = array_filter( (array) ( $scene['spans'] ?? array() ), static fn( $v ) => null !== $v );
 		if ( $spans ) {
@@ -139,6 +180,43 @@ final class Scene {
 					$row[ $k ] = $l[ $k ];
 				}
 			}
+			if ( 'image' === $l['type'] ) {
+				// An image layer has no required text; the caption is optional.
+				if ( '' === $l['text'] ) {
+					unset( $row['text'] );
+				}
+				if ( null !== $l['image'] ) {
+					$row['image'] = (int) $l['image'];
+				}
+				if ( ! empty( $l['decorative'] ) ) {
+					$row['decorative'] = true;
+				} elseif ( '' !== $l['alt'] ) {
+					$row['alt'] = $l['alt'];
+				}
+				if ( 'up' !== $l['direction'] ) {
+					$row['direction'] = $l['direction'];
+				}
+				if ( 0.0 !== (float) $l['depth'] ) {
+					$row['depth'] = $l['depth'];
+				}
+				foreach ( array( 'scaleTo', 'rotateTo' ) as $k ) {
+					if ( null !== $l[ $k ] ) {
+						$row[ $k ] = $l[ $k ];
+					}
+				}
+			}
+			if ( 'stat' === $l['type'] ) {
+				$row['value'] = (int) $l['value'];
+				if ( '' !== $l['suffix'] ) {
+					$row['suffix'] = $l['suffix'];
+				}
+			}
+			if ( 'smooth' !== $l['ease'] ) {
+				$row['ease'] = $l['ease'];
+			}
+			if ( 'rise' !== $l['fx'] ) {
+				$row['fx'] = $l['fx'];
+			}
 			if ( '' !== ( $l['name'] ?? '' ) ) {
 				$row['name'] = $l['name'];
 			}
@@ -149,6 +227,46 @@ final class Scene {
 		}
 		$out['layers'] = $layers;
 		return $out;
+	}
+
+	/**
+	 * Remove every attachment ID from a compact scene (Scene::to_input() form): the background
+	 * becomes a plain colour and each picture layer becomes a hidden placeholder that waits for the
+	 * person's own picture. Exports and presets use this: an ID means nothing on another site.
+	 *
+	 * @param array<string,mixed> $input Compact scene.
+	 * @return array<string,mixed>
+	 */
+	public static function strip_media( array $input ): array {
+		$overlay             = isset( $input['background']['overlay'] ) ? $input['background']['overlay'] : 0.35;
+		$input['background'] = array(
+			'type'    => 'color',
+			'overlay' => $overlay,
+		);
+		foreach ( $input['layers'] as $i => $row ) {
+			if ( 'image' === ( $row['type'] ?? '' ) ) {
+				unset( $input['layers'][ $i ]['image'] );
+				$input['layers'][ $i ]['hidden'] = true;
+			}
+		}
+		return $input;
+	}
+
+	/**
+	 * The lowest scene version that can express a normalised scene (2 or 3).
+	 *
+	 * @param array<string,mixed> $scene Normalised scene.
+	 */
+	public static function minimal_version( array $scene ): int {
+		if ( 'stage' !== ( $scene['layout'] ?? 'stage' ) || ! empty( $scene['motionControl'] ) || ! empty( $scene['inlineFormat'] ) ) {
+			return 3;
+		}
+		foreach ( $scene['layers'] as $l ) {
+			if ( in_array( $l['type'], array( 'image', 'stat' ), true ) || 'smooth' !== ( $l['ease'] ?? 'smooth' ) || 'rise' !== ( $l['fx'] ?? 'rise' ) ) {
+				return 3;
+			}
+		}
+		return 2;
 	}
 
 	/**
@@ -241,6 +359,7 @@ final class Scene {
 			$this->err( 'version', 'enum', 'Unsupported scene version (this validator understands ' . implode( ' and ', self::SUPPORTED_VERSIONS ) . ').' );
 		}
 		$this->v1 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 1 === (int) $input['version'];
+		$this->v3 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 3 === (int) $input['version'];
 		if ( $this->v1 ) {
 			foreach ( self::V2_ROOT as $k ) {
 				if ( array_key_exists( $k, $input ) ) {
@@ -248,20 +367,47 @@ final class Scene {
 				}
 			}
 		}
+		if ( ! $this->v3 ) {
+			foreach ( self::V3_ROOT as $k ) {
+				if ( array_key_exists( $k, $input ) ) {
+					$this->err( $k, 'not_allowed', '"' . $k . '" needs scene version 3.' );
+				}
+			}
+		}
 
 		$scene = array(
-			'version'    => self::VERSION,
-			'title'      => '',
-			'span'       => 3,
-			'spans'      => array(
+			'version'       => self::VERSION,
+			'title'         => '',
+			'span'          => 3,
+			'spans'         => array(
 				'tablet' => null,
 				'mobile' => null,
 			),
-			'align'      => 'left',
-			'background' => null,
-			'palette'    => self::DEFAULT_PALETTE,
-			'layers'     => array(),
+			'align'         => 'left',
+			'layout'        => 'stage',
+			'motionControl' => false,
+			'inlineFormat'  => false,
+			'background'    => null,
+			'palette'       => self::DEFAULT_PALETTE,
+			'layers'        => array(),
 		);
+		if ( $this->v3 ) {
+			$scene['layout'] = $this->enum_of( $input, 'layout', self::LAYOUTS, 'layout', 'stage' );
+			if ( array_key_exists( 'motionControl', $input ) ) {
+				if ( ! is_bool( $input['motionControl'] ) ) {
+					$this->err( 'motionControl', 'type', 'Must be true or false.' );
+				} else {
+					$scene['motionControl'] = $input['motionControl'];
+				}
+			}
+			if ( array_key_exists( 'inlineFormat', $input ) ) {
+				if ( ! is_bool( $input['inlineFormat'] ) ) {
+					$this->err( 'inlineFormat', 'type', 'Must be true or false.' );
+				} else {
+					$scene['inlineFormat'] = $input['inlineFormat'];
+				}
+			}
+		}
 
 		if ( array_key_exists( 'title', $input ) ) {
 			$scene['title'] = $this->plain( $input['title'], 0, self::TITLE_MAX, 'title' );
@@ -413,19 +559,30 @@ final class Scene {
 				$this->err( $path . '.type', 'required', 'type is required.' );
 				$type = 'text';
 			} else {
-				$type = $this->enum_of( $l, 'type', array( 'heading', 'text', 'button' ), $path . '.type', 'text' );
+				$type = $this->enum_of( $l, 'type', $this->v3 ? self::LAYER_TYPES : array( 'heading', 'text', 'button' ), $path . '.type', 'text' );
 			}
-			$max   = 'heading' === $type ? self::HEADING_MAX : ( 'button' === $type ? self::BUTTON_MAX : self::TEXT_MAX );
+			$max   = self::max_for_type( $type );
 			$layer = array(
-				'type'   => $type,
-				'text'   => '',
-				'effect' => 'rise',
-				'from'   => 0,
-				'to'     => null,
-				'level'  => null,
-				'url'    => null,
-				'name'   => '',
-				'hidden' => false,
+				'type'       => $type,
+				'text'       => '',
+				'effect'     => 'rise',
+				'from'       => 0,
+				'to'         => null,
+				'level'      => null,
+				'url'        => null,
+				'name'       => '',
+				'hidden'     => false,
+				'ease'       => 'smooth',
+				'fx'         => 'rise',
+				'image'      => null,
+				'alt'        => '',
+				'decorative' => false,
+				'direction'  => 'up',
+				'depth'      => 0,
+				'scaleTo'    => null,
+				'rotateTo'   => null,
+				'value'      => null,
+				'suffix'     => '',
 			);
 			if ( $this->v1 ) {
 				foreach ( self::V2_LAYER as $k ) {
@@ -445,17 +602,31 @@ final class Scene {
 					}
 				}
 			}
-			if ( ! array_key_exists( 'text', $l ) ) {
-				$this->err( $path . '.text', 'required', 'text is required.' );
+			if ( ! $this->v3 ) {
+				foreach ( self::V3_LAYER as $k ) {
+					if ( array_key_exists( $k, $l ) ) {
+						$this->err( $path . '.' . $k, 'not_allowed', '"' . $k . '" needs scene version 3.' );
+					}
+				}
 			} else {
-				$layer['text'] = $this->plain( $l['text'], 1, $max, $path . '.text', 'text' === $type );
+				$this->v3_layer( $l, $type, $path, $layer );
+			}
+			if ( ! array_key_exists( 'text', $l ) ) {
+				if ( 'image' !== $type ) {
+					$this->err( $path . '.text', 'required', 'text is required.' );
+				}
+			} else {
+				$layer['text'] = $this->plain( $l['text'], 'image' === $type ? 0 : 1, $max, $path . '.text', 'text' === $type );
 			}
 			$layer['effect'] = $this->enum_of( $l, 'effect', array( 'rise', 'kinetic', 'reveal' ), $path . '.effect', 'rise' );
 			if ( array_key_exists( 'effect', $l ) && 'kinetic' === $l['effect'] && 'heading' !== $type ) {
 				$this->err( $path . '.effect', 'not_allowed', 'Kinetic text is only available for headings.' );
 			}
-			if ( array_key_exists( 'effect', $l ) && 'reveal' === $l['effect'] && 'button' === $type ) {
-				$this->err( $path . '.effect', 'not_allowed', 'Reveal is not available for buttons.' );
+			if ( array_key_exists( 'effect', $l ) && 'reveal' === $l['effect'] && ( 'button' === $type || 'stat' === $type ) ) {
+				$this->err( $path . '.effect', 'not_allowed', 'Reveal is not available for buttons or stats.' );
+			}
+			if ( $this->v3 && 'image' === $type && array_key_exists( 'direction', $l ) && ( ! array_key_exists( 'effect', $l ) || 'reveal' !== $l['effect'] ) ) {
+				$this->err( $path . '.direction', 'not_allowed', 'Only used with the reveal effect.' );
 			}
 			$auto_from     = min( round( 0.05 + $i * 0.15, 4 ), 0.9 );
 			$layer['from'] = $this->num( $l, 'from', 0, 0.95, $path . '.from', $auto_from );
@@ -492,6 +663,98 @@ final class Scene {
 			$out[] = $layer;
 		}
 		return $out;
+	}
+
+	/**
+	 * Longest text a layer of this type may carry.
+	 *
+	 * @param string $type Layer type.
+	 */
+	private static function max_for_type( string $type ): int {
+		switch ( $type ) {
+			case 'heading':
+				return self::HEADING_MAX;
+			case 'button':
+				return self::BUTTON_MAX;
+			case 'image':
+				return self::CAPTION_MAX;
+			case 'stat':
+				return self::STAT_LABEL_MAX;
+			default:
+				return self::TEXT_MAX;
+		}
+	}
+
+	/**
+	 * The version 3 layer keys: easing, effect, and the image and stat layer types.
+	 *
+	 * @param array<string,mixed> $l     Raw layer.
+	 * @param string              $type  Layer type.
+	 * @param string              $path  Path.
+	 * @param array<string,mixed> $layer Normalised layer (modified).
+	 */
+	private function v3_layer( array $l, string $type, string $path, array &$layer ): void {
+		$layer['ease'] = $this->enum_of( $l, 'ease', self::EASES, $path . '.ease', 'smooth' );
+		$layer['fx']   = $this->enum_of( $l, 'fx', self::FXS, $path . '.fx', 'rise' );
+		if ( 'image' === $type ) {
+			// A hidden image layer may wait for its picture (presets and imports leave such placeholders).
+			$waiting = ! array_key_exists( 'image', $l ) && isset( $l['hidden'] ) && true === $l['hidden'];
+			if ( ! array_key_exists( 'image', $l ) ) {
+				if ( ! $waiting ) {
+					$this->err( $path . '.image', 'required', 'An image layer needs a Media Library image.' );
+				}
+			} else {
+				$layer['image'] = $this->attachment( $l, 'image', $path . '.image' );
+			}
+			if ( array_key_exists( 'decorative', $l ) ) {
+				if ( ! is_bool( $l['decorative'] ) ) {
+					$this->err( $path . '.decorative', 'type', 'Must be true or false.' );
+				} else {
+					$layer['decorative'] = $l['decorative'];
+				}
+			}
+			if ( $layer['decorative'] ) {
+				if ( array_key_exists( 'alt', $l ) && '' !== $l['alt'] ) {
+					$this->err( $path . '.alt', 'not_allowed', 'A decorative image has no alternative text.' );
+				}
+			} elseif ( ! array_key_exists( 'alt', $l ) ) {
+				if ( ! $waiting ) {
+					$this->err( $path . '.alt', 'required', 'Describe the image (alternative text), or mark it decorative.' );
+				}
+			} else {
+				$layer['alt'] = $this->plain( $l['alt'], 1, self::ALT_MAX, $path . '.alt' );
+			}
+			$layer['direction'] = $this->enum_of( $l, 'direction', self::DIRECTIONS, $path . '.direction', 'up' );
+			$layer['depth']     = $this->num( $l, 'depth', -self::DEPTH_MAX, self::DEPTH_MAX, $path . '.depth', 0 );
+			$layer['scaleTo']   = $this->num( $l, 'scaleTo', self::SCALE_MIN, self::SCALE_MAX, $path . '.scaleTo', null );
+			$layer['rotateTo']  = $this->num( $l, 'rotateTo', -self::ROTATE_MAX, self::ROTATE_MAX, $path . '.rotateTo', null );
+		} else {
+			foreach ( self::IMAGE_ONLY as $k ) {
+				if ( array_key_exists( $k, $l ) ) {
+					$this->err( $path . '.' . $k, 'not_allowed', 'Only image layers have this.' );
+				}
+			}
+		}
+		if ( 'stat' === $type ) {
+			if ( ! array_key_exists( 'value', $l ) ) {
+				$this->err( $path . '.value', 'required', 'A stat needs a number.' );
+			} elseif ( ! self::is_whole( $l['value'] ) ) {
+				$this->err( $path . '.value', 'type', 'Must be a whole number.' );
+			} elseif ( $l['value'] < 0 || $l['value'] > self::STAT_VALUE_MAX ) {
+				$this->err( $path . '.value', 'range', 'Must be between 0 and ' . self::STAT_VALUE_MAX . '.' );
+			} else {
+				$layer['value'] = (int) $l['value'];
+			}
+			if ( array_key_exists( 'suffix', $l ) ) {
+				$layer['suffix'] = $this->plain( $l['suffix'], 0, self::SUFFIX_MAX, $path . '.suffix' );
+			}
+		} else {
+			foreach ( self::STAT_ONLY as $k ) {
+				if ( array_key_exists( $k, $l ) ) {
+					$this->err( $path . '.' . $k, 'not_allowed', 'Only stat layers have this.' );
+				}
+			}
+		}
 	}
 
 	// ------------------------------------------------------------------ helpers.

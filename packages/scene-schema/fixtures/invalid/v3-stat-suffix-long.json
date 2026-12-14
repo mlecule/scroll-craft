@@ -1,0 +1,22 @@
+{
+  "name": "v3-stat-suffix-long",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "stat",
+        "text": "Meals",
+        "value": 1,
+        "suffix": "wayyyytoolong"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].suffix",
+        "code": "length"
+      }
+    ]
+  }
+}

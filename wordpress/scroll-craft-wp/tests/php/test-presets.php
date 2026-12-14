@@ -32,10 +32,35 @@ foreach ( $builtin as $p ) {
 	ok( '' !== $p['name'] && '' !== $p['description'], 'preset ' . $p['id'] . ' has a name and description' );
 	ok( 'color' === $r['scene']['background']['type'], 'preset ' . $p['id'] . ' starts on a plain colour (no bundled media, nothing downloaded)' );
 	foreach ( $p['needs'] as $n ) {
-		ok( isset( Scene_Exchange::ROLES[ $n['role'] ] ) && Scene_Exchange::ROLES[ $n['role'] ] === $n['kind'] && '' !== $n['label'], 'preset ' . $p['id'] . ' media need ' . $n['role'] . ' is well formed' );
+		$kind = 'layer.image' === $n['role'] ? 'image' : ( Scene_Exchange::ROLES[ $n['role'] ] ?? '' );
+		ok( $kind === $n['kind'] && '' !== $n['label'], 'preset ' . $p['id'] . ' media need ' . $n['role'] . ' is well formed' );
+	}
+	// Pictures are never bundled: every picture layer in a preset is a hidden placeholder with no attachment ID.
+	foreach ( $r['scene']['layers'] as $l ) {
+		if ( 'image' === $l['type'] ) {
+			ok( true === $l['hidden'] && null === $l['image'], 'preset ' . $p['id'] . ' picture layer "' . $l['name'] . '" is a hidden placeholder' );
+		}
 	}
 	$html = Renderer::render( $r['scene'], new Stub_Media() );
-	ok( str_contains( $html, 'data-sc-cue' ) && ! str_contains( $html, '<script' ), 'preset ' . $p['id'] . ' renders' );
+	ok( ( str_contains( $html, 'data-sc-cue' ) || str_contains( $html, 'scroll-craft__rail' ) || '' === $html ) && ! str_contains( $html, '<script' ), 'preset ' . $p['id'] . ' renders (or renders nothing until its pictures are added)' );
+	// Once the person adds pictures (here: stub attachments) and describes them, the preset renders with them.
+	$filled = $p['scene'];
+	$stub   = new Stub_Media();
+	foreach ( $filled['layers'] as $i => $l ) {
+		if ( 'image' === $l['type'] ) {
+			$stub->images[ 100 + $i ] = 'https://example.test/p' . $i . '.jpg';
+			$filled['layers'][ $i ]['image']  = 100 + $i;
+			$filled['layers'][ $i ]['alt']    = 'A described picture';
+			$filled['layers'][ $i ]['hidden'] = false;
+		}
+	}
+	$fr = Scene::validate( $filled );
+	ok( $fr['ok'], 'preset ' . $p['id'] . ' is valid once its pictures are attached', json_encode( $fr['errors'] ) );
+	if ( $fr['ok'] ) {
+		$fh = Renderer::render( $fr['scene'], $stub );
+		ok( '' !== $fh && ( ! str_contains( $p['id'], 'gallery' ) || substr_count( $fh, '<figure' ) >= 4 ), 'preset ' . $p['id'] . ' renders with its pictures' );
+		ok( ! str_contains( $fh, 'alt=""' ) || false, 'preset ' . $p['id'] . ': pictures carry the described alt text' );
+	}
 	// Presets are plain demonstration text only.
 	ok( ! preg_match( '#https?://#', json_encode( $p['scene'] ) ), 'preset ' . $p['id'] . ' contains no external links' );
 	$env = Scene_Exchange::parse( Scene_Exchange::to_json( Scene_Exchange::export( $r['scene'], $p['name'] ) ) );
