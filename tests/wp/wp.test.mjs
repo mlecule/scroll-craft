@@ -202,7 +202,13 @@ for (const theme of ["twentytwentyfour", "twentytwentyone"]) {
     const h = await newPage();
     await h.p.goto(`${URL_BASE}/?page_id=${ids.three}`, { waitUntil: "load" });
     await settle(h.p, 300);
-    assert.equal(await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three must mount");
+    // Engine 1.0 mounts sections lazily, when they come near the screen: at load at least the first one is mounted, and
+    // after scrolling to each one all three are.
+    assert.ok(await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length) >= 1, "the first section must mount at load");
+    const reserve = await h.p.$$eval(".scroll-craft", (els) => els.map((e) => e.getBoundingClientRect().top + scrollY));
+    for (const y of reserve) await scrollTo(h.p, Math.round(y));
+    await scrollTo(h.p, 0);
+    assert.equal(await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three must mount once scrolled to");
     const tops = await h.p.$$eval(".scroll-craft [data-sc-act=pin]", (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [scrollY + r.top, r.height - innerHeight]; }));
     const results = [];
     for (let i = 0; i < 3; i++) {
@@ -526,6 +532,8 @@ test("Existing Gutenberg block and shortcode still render alongside the widget c
   const h = await newPage();
   await h.p.goto(`${URL_BASE}/?page_id=${ids.three}`, { waitUntil: "load" });
   await settle(h.p, 400);
+  // Sections mount lazily (engine 1.0): scroll to each, then all three must be mounted.
+  for (const y of await h.p.$$eval(".scroll-craft", (els) => els.map((e) => e.getBoundingClientRect().top + scrollY))) await scrollTo(h.p, Math.round(y));
   assert.equal(await h.p.$$eval(".scroll-craft.sc-ready", (e) => e.length), 3, "all three blocks still mount (frontend.js mounts without Elementor)");
   assert.deepEqual(h.errors.filter((e) => !/favicon/.test(e)), []);
 });

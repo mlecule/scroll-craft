@@ -268,15 +268,21 @@ try {
 	$check( 'preset: generated and saved as a user preset', 200 === $r->get_status() && $pid > 0 && 'scroll_craft_preset' === get_post_type( $pid ) );
 
 	// ---- limits against the real transient store -----------------------------------------------------------------------------------
+	// The calls above already counted against this user's hourly quota: start the limit test from empty counters (the add-on's own transients only).
+	global $wpdb;
+	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_scroll_craft_ai_' ) . '%', $wpdb->esc_like( '_transient_timeout_scroll_craft_ai_' ) . '%' ) ); // phpcs:ignore
+	wp_cache_flush(); // the direct DELETE bypasses the in-request options cache
 	update_option( 'scroll_craft_ai_settings', array( 'enabled' => true, 'provider' => 'mock', 'user_hour' => 1, 'user_day' => 500, 'site_hour' => 500, 'site_day' => 5000, 'write_hour' => 500 ), false );
 	$codes = array();
+	$limit_why = array();
 	for ( $i = 0; $i < 2; $i++ ) {
 		$op   = array( 'operation' => 'suggest_animation', 'params' => array( 'scene_id' => $id, 'goal' => 'limit ' . $i ) );
 		$pv   = $call( 'POST', '/ai/preview', $op, array( 'X-WP-Nonce' => wp_create_nonce( 'wp_rest' ) ) );
 		$run  = $call( 'POST', '/ai/run', $op + array( 'authorisation_token' => (string) ( $pv->get_data()['authorisation_token'] ?? '' ) ) );
 		$codes[] = $run->get_status();
+		$limit_why[] = $run->get_status() >= 400 ? (string) ( $run->get_data()['message'] ?? $run->get_data()['code'] ?? '' ) : '';
 	}
-	$check( 'rate limit: the second request in the hour is refused with 429', array( 200, 429 ) === $codes, wp_json_encode( $codes ) );
+	$check( 'rate limit: the second request in the hour is refused with 429', array( 200, 429 ) === $codes, wp_json_encode( $codes ) . ' ' . wp_json_encode( $limit_why ) );
 
 	// ---- feature switch off again removes the surface ---------------------------------------------------------------------------------
 	update_option( 'scroll_craft_ai_settings', array( 'enabled' => false ), false );
@@ -305,8 +311,8 @@ try {
 	} else {
 		update_option( 'scroll_craft_ai_settings', $original_settings, false );
 	}
-	global $wpdb;
 	$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s", $wpdb->esc_like( '_transient_scroll_craft_ai_' ) . '%', $wpdb->esc_like( '_transient_timeout_scroll_craft_ai_' ) . '%' ) ); // phpcs:ignore
+	wp_cache_flush(); // the direct DELETE bypasses the in-request options cache
 	foreach ( $users as $u ) {
 		wp_delete_user( $u );
 	}
