@@ -364,14 +364,27 @@ Acceptance status
 - Mutation testing: see `docs/MUTATION-TESTING.md` for the current count.
 - Open: real-WordPress suites (lab and wp-env), Firefox/WebKit in CI, Lighthouse on a mobile profile in CI, the low findings in `docs/SECURITY-REVIEW-0.4.0.md`.
 
-### Phase 6: Distribution and commercial readiness ⬜
+### Phase 6: Release candidate and commercial readiness ✅ implemented on `development` as 1.0.0-rc.1 (not merged, not released, nothing published)
 
-- Legal review: licence composition (MIT engine inside a GPL-compatible plugin), third-party inventory, trademark use ("for Elementor" naming rules, upstream name and branding), privacy statement.
-- Packaging: reproducible zip from CI, signed release, update mechanism choice (WordPress.org, self-hosted updater, or a commerce platform).
-- Support policy and compatibility statement per tested version.
-- WordPress.org readiness (if chosen): rename the slug (`wp` is restricted), `Tested up to` policy, readme screenshots, a real `.pot` file.
+Versions: core `1.0.0-rc.1`, AI add-on `0.5.0-rc.1`, engine `1.1.0-rc.1`, HTML Edition `0.4.0-rc.1` (`docs/VERSIONING.md`). Full report: `docs/RELEASE-READINESS-1.0.0-rc.1.md`. Owner decisions still open: `docs/RELEASE-CHECKLIST.md` section C.
 
-Acceptance criteria: a clean-room install from the released zip passes the full Phase 3 and 4 test suites; legal sign-off recorded; SBOM published.
+| # | Item | State |
+|---|---|---|
+| 6.1 | Security blockers (AI tokens, ledger, transport, preset limits) | Done and tested against real MySQL with parallel processes and a local TLS server. A1, A2, A3 and L1 of the 0.4.0 review are closed (`docs/SECURITY-REVIEW-1.0.0-rc.1.md`). No live provider was ever called: external providers stay **experimental**. |
+| 6.2 | Performance closeout | Hero video no longer competes with the poster (engine 1.1.0 clip gate; zero video requests at load). Desktop many-layer busy time is unchanged from 1.0.0 and documented; mobile dropped-frame figure is noise-level. Mobile-specific video selection and large-scene editor responsiveness are **not done** (`docs/PERFORMANCE.md` section 10). |
+| 6.3 | CI quality gates | `quality.yml`: AI lint, audits and SBOM check, accessibility, performance (same-runner base versus head), Lighthouse, mutation (push subset, weekly full), reproducible packages on three operating systems. |
+| 6.4 | Compatibility | Matrix and results in `docs/COMPATIBILITY.md`: PHP 8.5 evaluated locally, current Elementor, CSS printing modes, caching and SEO plugins, multisite. PRO Elements not installed. |
+| 6.5 | Beginner usability | Start-here screen, demo-page button, original presets, narrow-panel timeline fix; AI not required. |
+| 6.6 | Accessibility | Automated evidence only, no conformance claim (`docs/ACCESSIBILITY.md` section 5). |
+| 6.7 | Optional AI readiness | Verified without the add-on, disabled, and with the mock provider; upgrade, uninstall, mixed configurations, multisite. MCP Adapter with a real client not exercised. |
+| 6.8 | Branding, licensing, IP | `docs/LEGAL-REVIEW.md`, `docs/legal/` (SBOM, licence inventory). Nothing submitted or renamed. |
+| 6.9 | Distribution architecture | `docs/DISTRIBUTION.md`; manifest and checksum tool with tamper test. No update server, licensing service or telemetry. |
+| 6.10 | Documentation | User guide, troubleshooting, upgrade and rollback, support policy proposal, release notes and checklist, `.pot` files, lab screenshots. |
+| 6.11 | Release candidate validation | Exact-ZIP upgrade and rollback from 0.1.0, 0.1.1, 0.2.0, 0.3.0, 0.4.0 (30/30, also on PHP 8.5), clean install, uninstall, mixed configurations, multisite, lab suites. |
+
+Local packages (`dist/release/`, gitignored): `scroll-craft-wp-1.0.0-rc.1.zip` sha256 `092cdc630a7bfc49d36a67eb5f4ded2a4db50e09f79390c464ea0fee7623ab79`; `scroll-craft-ai-0.5.0-rc.1.zip` `988453ff4f61952bd16155165a2af73ae3ad7c69e36e4aef5d169bf01b53adde`; `scroll-craft-engine-1.1.0-rc.1.tgz` `d06b04eb172bc6c76fd7300e24d611f4bcb8d81aa10fa6e4895cfa1f67b6e267`; `scroll-craft-html-0.4.0-rc.1.zip` `1e35807b51562d22fa38dd6159babb6d13d7b3bb3ac6c376413854ca6b293a04`. These change with any further edit of a shipped file; `node tools/release-manifest.mjs build` regenerates `release-manifest.json` and `SHA256SUMS`.
+
+Acceptance not met (stated, not hidden): clean-room install passes on wp-env and CI but real-device, Safari, screen-reader and live-provider checks were not possible here; legal sign-off, naming, channel and pricing are owner decisions.
 
 ## 4. Dependencies
 

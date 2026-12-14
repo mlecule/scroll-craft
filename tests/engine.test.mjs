@@ -29,12 +29,14 @@ test("both editions ship the same JS file", () => {
 test("drift check actually detects drift", () => {
   const f = path.join(SKILL, "engine", "scrollcraft.js");
   const orig = fs.readFileSync(f);
+  // Other test files read this generated copy at the same time; on Windows a read in flight makes a write fail with EBUSY.
+  const retry = (fn) => { for (let i = 0; ; i++) { try { return fn(); } catch (e) { if (i >= 40 || !/EBUSY|EPERM/.test(String(e.code))) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50); } } };
   try {
-    fs.appendFileSync(f, "\n// tampered\n");
+    retry(() => fs.appendFileSync(f, "\n// tampered\n"));
     const p = check();
     assert.equal(p.length, 1);
     assert.match(p[0], /drifted: .*scrollcraft\.js/);
-  } finally { fs.writeFileSync(f, orig); }
+  } finally { retry(() => fs.writeFileSync(f, orig)); }
   assert.deepEqual(check(), []);
 });
 

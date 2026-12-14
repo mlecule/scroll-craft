@@ -77,3 +77,24 @@ Explicit skips (reason printed in the test output):
 - **Elementor 3.28.4 on PHP 8.4.** Elementor Free 3.28.4 (the version the CI matrix installs) predates PHP 8.4 and prints "Implicitly marking parameter ... as nullable" deprecations from its own prefixed vendor code. On the first request of a brand-new PHP 8.4 site those notices replaced the whole page (an empty body whose text was only the notices); later requests were fine. This is Elementor's, not Scroll Craft's: the plugin's own PHP suite (783 checks) passes on PHP 8.4. The real-WordPress suite now makes one throw-away request per page before measuring and ignores diagnostics that come from Elementor's own files (anything from Scroll Craft's files still fails the test). Result on a fresh WordPress 6.8.13 + PHP 8.4 site: 38/38. Treat Elementor 3.28.x with PHP 8.4 as "works after the first request, with notices from Elementor"; newer Elementor releases were not tested in that cell.
 - **What ran where (local, 2026-12-13/14):** WordPress 6.6.2 + PHP 8.2: 38/38; 6.8.13 + PHP 8.4: 38/38; WordPress 7.2 + PHP 8.3: 37/37 (before the uninstall test was added); the shared lab on five themes: 0 failures. GitHub Actions results are recorded in ROADMAP.md.
 - **Symlinked checkouts.** `engine.mjs check` used to do nothing, and exit 0, when the script was reached through a symlink (macOS temp directories). It compares real paths now.
+
+## Phase 6 closeout (1.0.0-rc.1)
+
+Everything below was run on **disposable wp-env** sites on the development machine (Windows 11, Docker) on 2026-12-14, with the exact release ZIPs, unless it says "CI". Scripts: `tests/wp/closeout.mjs`, `tests/wp/multisite.mjs`, `tests/wp/upgrade-matrix.mjs`. The shared lab was used only for the visual and functional suites listed in `docs/WORDPRESS-PLUGIN-LAB.md`.
+
+| Question | Environment | Result |
+|---|---|---|
+| Clean install, mixed configurations (core only; core + add-on; add-on without core; add-on disabled), uninstall with and without the delete-data opt-in, add-on uninstall | WordPress 7.2, PHP 8.3, Elementor 3.28.4 | 19 of 19 checks pass (32 of 32 with the plugin checks below) |
+| Same checks | WordPress 7.2, **PHP 8.5.13**, **current Elementor 4.4.3** | 19 of 19 pass; upgrade and rollback matrix 30 of 30; add-on ledger test 15 of 15 and add-on suite 52 of 52. PHP 8.5 is therefore *evaluated*, not yet *supported*: the CI matrix does not include it. |
+| Elementor CSS printing: external files and internal `<style>`, first and second request after a CSS flush | Elementor 3.28.4, PHP 8.3 | widget renders, no PHP message, Elementor prints its CSS the chosen way |
+| Caching and minification: Autoptimize 3.1.18 (JS and CSS aggregation, HTML minify), WP Super Cache 3.1.7 | real browser, Chromium | page renders; the section mounts and pins; no script error. Autoptimize really aggregated (cache files referenced in the page) and WP Super Cache really wrote static files, so the check is not vacuous |
+| Free SEO plugins: Yoast SEO 29.1, Rank Math 1.0.284, All in One SEO 5.0.6.2 | same | page renders; the section mounts and pins; no script error |
+| Multisite (subdirectory network, WordPress 7.2, PHP 8.3) | main site and a second site | 17 of 17: network activation, block pages render on both sites, add-on active on one site only, its tables use that site's prefix, none on the other site, network deactivate and reactivate |
+| Elementor current (4.4.3) on PHP 8.4 | CI "WP latest + PHP 8.4 + Elementor current" | passes in CI (run of 2026-12-14). Old Elementor on PHP 8.4 is **not** called compatible: 3.28.4 prints deprecation notices from its own code on the first request of a fresh site; the CI cell for it passes because the tests warm the site up first, which hides that. |
+| Block and classic themes, Hello Elementor | CI (Twenty Twenty-Four, Twenty Twenty-One, Hello Elementor) | see CI; lab: theme `ipsum`, five themes in the earlier closeout |
+| Firefox and WebKit | CI (Playwright builds) | engine behaviour suites pass on both; axe is Chromium only |
+
+Versions of the third-party plugins are those WordPress.org served on the day (listed above); other versions are untested. Caching and SEO plugins were run with their default or the stated settings only; a site with page-cache plus CDN plus a "delay JavaScript until interaction" feature was **not** tested, and such features can delay the engine until a user interacts (the content is still readable, as the no-JavaScript markup is complete).
+
+### Not available here, and therefore not tested
+Real Safari on macOS or iOS, physical phones and tablets, Samsung Internet, assistive technology (NVDA, JAWS, VoiceOver, TalkBack), Elementor Pro and PRO Elements (not installed, nothing purchased; owner approval required), managed hosts with their own caching layers, WordPress 6.7 and 6.9 to 7.1 individually, PHP 8.5 in CI.

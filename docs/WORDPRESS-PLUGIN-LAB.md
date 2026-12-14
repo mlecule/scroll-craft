@@ -161,3 +161,17 @@ Lab front-end matrix (`widget-matrix.mjs`): 41 checks on each of Hello Elementor
 | WordPress 7.2 (latest at the time) + PHP 8.3 | 783 passed, 0 failed | 37/37 | 52/52 including the Abilities API | no findings |
 The 6.8.13 + PHP 8.4 cell was not run locally (the agent only started it); CI runs it.
 A test defect found in `test-ai-addon.php` (a direct SQL delete bypassed the in-request options cache, so the rate-limit step saw old counters) was fixed.
+
+## Phase 6 / Scroll Craft 1.0.0-rc.1 test record (2026-12-14)
+
+### Snapshot before testing
+`backups/07-pre-1.0.0-rc.1-2026-12-14/` (outside Git): `database.sql` (full dump, about 1.8 MB), `scroll-craft-wp-0.4.0-plugin.tar`, `SHA256SUMS.txt`, `RESTORE.md`.
+
+### What was done in the shared lab
+- Core 1.0.0-rc.1 installed over 0.4.0 from the release ZIP; the optional add-on 0.5.0-rc.1 installed and activated for the tests.
+- Fixtures reseeded with the idempotent scripts. Temporary pages created for the block-editor test and screenshots were deleted afterwards (the screenshot tool prints the demo page id it created through the Start-here button; the caller deletes it).
+- Results: `test-library-security.php` 65/65; `editor-lifecycle.mjs` 27/27; `editor-visual.mjs` 21/21; `block-editor.mjs` 15/15; `widget-matrix.mjs` on theme `ipsum` 41 checks, 0 failed (the other four themes were not repeated in this pass). These were run twice: before and after the timeline CSS change for narrow panels; both passed.
+- Release screenshots (`docs/screenshots/`, 12 files) taken from the lab by `tests/wp/screenshots.mjs`.
+
+### Resting state restored
+The add-on was deactivated and **uninstalled** (its two tables, option and capability removed; checked with a table query), leaving: theme `ipsum`, Elementor and Scroll Craft (1.0.0-rc.1) active, Wordfence installed but inactive. The lab keeps core 1.0.0-rc.1 (the previous resting state had 0.4.0): roll back with `backups/07-pre-1.0.0-rc.1-2026-12-14/RESTORE.md` if the owner prefers. PRO Elements not installed. Other LocalWP sites untouched.

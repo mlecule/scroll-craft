@@ -1,4 +1,4 @@
-# Scroll Craft for WordPress: developer guide (0.3.0)
+# Scroll Craft for WordPress: developer guide (1.0.0-rc.1)
 
 ## One pipeline
 
@@ -15,17 +15,30 @@ Import / presets / REST ──────────┘   (Scene_Exchange::par
 
 | File | Role |
 |---|---|
-| `class-scene.php` | validation and normalisation (versions 1 and 2) |
+| `class-scene.php` | validation and normalisation (versions 1 to 3) |
 | `class-renderer.php` | pure scene to markup; hidden layers skipped; `data-sc-span-*` |
 | `class-scene-exchange.php` | the exchange envelope, strict parser, media list (pure) |
 | `class-presets.php` | built-in presets, thumbnails, user presets (CPT `scroll_craft_preset`) |
 | `class-library.php` | glue: create a draft scene, export, import, HTML export, media checks |
 | `class-library-rest.php` | REST routes (`scroll-craft/v1`) |
 | `class-admin.php` | Scroll Craft > Library page (admin-post, nonces) |
+| `class-welcome.php` | Scroll Craft > Start here: pure-data self-check (`Welcome::checks()`) and a nonce-protected action that creates a draft demo page from built-in presets that need no media. It never references the AI add-on. |
 | `class-html-export.php`, `class-html-media.php` | standalone page (pure; assets and media passed in) |
 | `class-elementor*.php` | widget, controls, timeline control, library control, settings <-> scene mapping (`from_settings`, `to_settings`) |
 
 Editor assets: `assets/timeline.js` + `timeline.css` (one framework-free component used by Gutenberg and Elementor: `window.ScrollCraftTimeline.create(host, opts)`), `assets/elementor-editor.js` (panel views, `$e.run` commands for undo/redo, library), `assets/elementor.js` (preview side: scrubbing, canvas text editing), `blocks/section/index.js` (plain JS, no build step).
+
+## Public surface (what a developer may rely on)
+
+Stable within 1.x (semantic versioning, `docs/VERSIONING.md`):
+
+- **Shortcode** `[scroll_craft id="N"]`, **block** `scroll-craft/section` (attribute `scene`), **Elementor widget** `scroll-craft-section`, post types `scroll_craft_scene` and `scroll_craft_preset`.
+- **Scene document** versions 1 to 3 (`packages/scene-schema`, `docs/SCENE-EXCHANGE.md`); newer versions are refused, older ones are read.
+- **REST** `scroll-craft/v1`: `/scenes`, `/scenes/validate|preview|save|get|import|export|export-html`, `/presets` (list, create, `/<id>` update and delete, `/<id>/duplicate`). Cookie authentication needs `X-WP-Nonce`; Application Passwords work. Capability `edit_posts`, then `edit_post` per item. Preset limits: 40 per person (`too_many`), 200 per site (`site_full`).
+- **Engine** `data-sc-*` attributes and `sc-*` classes (`docs/ENGINE-DISTRIBUTION.md`); `ScrollCraft.mount()`, `destroy()`, `seek()`, `refresh()`.
+- **Optional AI add-on** (separate plugin): filter `scroll_craft_ai_providers` to register a provider object (`ScrollCraftAI\Provider`); a provider does its own network I/O and must apply its own egress rules. Abilities `scroll-craft/*` and REST `scroll-craft-ai/v1` need `scroll_craft_ai_use`. The core never calls the add-on and works without it.
+
+Not stable: PHP class names and methods under `includes/` (internal), CSS class names other than `sc-*` listed in the engine contract, the exact markup of the editor panels.
 
 ## Elementor integration notes
 
