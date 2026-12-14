@@ -97,6 +97,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0 # the upgrade matrix rebuilds earlier releases from their commits
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -162,6 +163,11 @@ jobs:
         run: |
           npx wp-env run cli wp eval-file wp-content/sc/seed/test-ai-transport.php | tee "$RUNNER_TEMP/transport.txt"
           grep -q '"failed":0' "$RUNNER_TEMP/transport.txt"
+      - name: "Upgrade, rollback and reactivation matrix from 0.1.0, 0.1.1, 0.2.0, 0.3.0 and 0.4.0 (exact ZIPs)"
+        if: matrix.elementor == '3.28.4'
+        run: |
+          node tools/build-historic-zips.mjs
+          node tests/wp/upgrade-matrix.mjs | tee "$RUNNER_TEMP/upgrade.txt"
       - name: Library security suite (synthetic users)
         working-directory: wordpress
         run: |

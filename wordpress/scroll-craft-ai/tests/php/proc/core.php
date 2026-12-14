@@ -17,7 +17,9 @@ putenv( 'SCROLL_CRAFT_AI_API_KEY=sk-test-canary-0123456789' );
 sc_login( 1, sc_admin_caps() );
 $GLOBALS['sc_hooks'] = array();
 require dirname( __DIR__, 3 ) . '/scroll-craft-ai.php';
+$GLOBALS['sc_i18n_calls'] = 0;
 do_action( 'plugins_loaded' );
+ok( 0 === $GLOBALS['sc_i18n_calls'], $mode . ': nothing is translated during plugins_loaded (translations load at init; earlier use triggers a WordPress notice)', (string) $GLOBALS['sc_i18n_calls'] );
 
 $want = 'absent' === $mode ? 'core_missing' : 'core_too_old';
 ok( $want === ScrollCraftAI\Core_Check::status()['code'], $mode . ': detected as ' . $want );

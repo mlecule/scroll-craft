@@ -83,8 +83,10 @@ sc_reset();
 Authorisation::issue( 5, 'h' );
 Clock::$offset = Authorisation::TTL + 1000;
 $live = Authorisation::issue( 5, 'h2' );
+// issue() also purges now and then at random (1 in 25), so the explicit purge may find nothing left to remove: assert the outcome, not who removed it.
 $n    = Ledger::backend()->purge( Clock::now(), Clock::now() - 90 * 86400 );
-ok( 1 === $n && 1 === count( Ledger::backend()->rows ), 'purge removes expired authorisation records and keeps live ones', json_encode( array( $n, count( Ledger::backend()->rows ) ) ) );
+ok( $n <= 1 && 1 === count( Ledger::backend()->rows ), 'purge removes expired authorisation records and keeps live ones', json_encode( array( $n, count( Ledger::backend()->rows ) ) ) );
+ok( true === Authorisation::redeem( $live, 5, 'h2' )['ok'], 'the live token survived the purge' );
 Clock::$offset = 0;
 
 // ---- limits survive a cache flush --------------------------------------------------------------------------------

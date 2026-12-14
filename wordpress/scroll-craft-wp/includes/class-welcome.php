@@ -53,16 +53,16 @@ final class Welcome {
 	 */
 	public static function optimiser_plugins(): array {
 		return array(
-			'autoptimize'       => 'Autoptimize',
-			'wp-rocket'         => 'WP Rocket',
-			'w3-total-cache'    => 'W3 Total Cache',
-			'litespeed-cache'   => 'LiteSpeed Cache',
-			'wp-super-cache'    => 'WP Super Cache',
-			'wp-fastest-cache'  => 'WP Fastest Cache',
-			'sg-cachepress'     => 'SG Optimizer',
+			'autoptimize'             => 'Autoptimize',
+			'wp-rocket'               => 'WP Rocket',
+			'w3-total-cache'          => 'W3 Total Cache',
+			'litespeed-cache'         => 'LiteSpeed Cache',
+			'wp-super-cache'          => 'WP Super Cache',
+			'wp-fastest-cache'        => 'WP Fastest Cache',
+			'sg-cachepress'           => 'SG Optimizer',
 			'hummingbird-performance' => 'Hummingbird',
-			'perfmatters'       => 'Perfmatters',
-			'wp-optimize'       => 'WP-Optimize',
+			'perfmatters'             => 'Perfmatters',
+			'wp-optimize'             => 'WP-Optimize',
 		);
 	}
 
@@ -153,7 +153,7 @@ final class Welcome {
 		echo '<p>' . esc_html__( 'Create a draft page that shows six of the built-in animations one after another. It is saved as a draft, so nothing goes live. You can delete it afterwards.', 'scroll-craft-wp' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' .
 			'<input type="hidden" name="action" value="scroll_craft_demo_page">' .
-			wp_nonce_field( 'scroll_craft_demo_page', '_wpnonce', true, false ) .
+			wp_nonce_field( 'scroll_craft_demo_page', '_wpnonce', true, false ) . // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated, already escaped hidden input.
 			'<button type="submit" class="button button-primary"' . ( current_user_can( 'edit_pages' ) ? '' : ' disabled' ) . '>' . esc_html__( 'Create a demo page (draft)', 'scroll-craft-wp' ) . '</button> ' .
 			'<a class="button" href="' . esc_url( Admin::page_url() ) . '">' . esc_html__( 'Browse all presets', 'scroll-craft-wp' ) . '</a></form>';
 

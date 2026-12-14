@@ -26,7 +26,7 @@ export const PINS = {
 const cfg = {
   core: core === "latest" ? null : `WordPress/WordPress#${core}`,
   phpVersion: php,
-  plugins: [elementorArg === "latest" ? "https://downloads.wordpress.org/plugin/elementor.latest-stable.zip" : `https://downloads.wordpress.org/plugin/elementor.${elementorArg}.zip`, PINS["plugin-check"], ...extra],
+  plugins: [elementorArg === "latest" ? "https://downloads.wordpress.org/plugin/elementor.zip" : `https://downloads.wordpress.org/plugin/elementor.${elementorArg}.zip`, PINS["plugin-check"], ...extra],
   themes: [PINS.twentytwentyfour, PINS.twentytwentyone, PINS["hello-elementor"]],
   port: 8888,
   testsPort: 8889,

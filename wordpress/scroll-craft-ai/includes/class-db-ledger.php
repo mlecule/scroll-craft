@@ -59,7 +59,7 @@ final class Db_Ledger implements Ledger_Backend {
 			if ( ! is_readable( $file ) ) {
 				return false;
 			}
-			require_once $file;
+			require_once $file; // @phpstan-ignore requireOnce.fileNotFound (ABSPATH is only known at run time)
 		}
 		$charset = $wpdb->get_charset_collate();
 		$ledger  = self::table();
@@ -139,7 +139,7 @@ final class Db_Ledger implements Ledger_Backend {
 			return false;
 		}
 		$wpdb->suppress_errors( true );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name is built from the site prefix.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared -- table name is built from the site prefix.
 		$n = $wpdb->query( $wpdb->prepare( 'INSERT IGNORE INTO ' . self::table() . ' (k, v, d, exp) VALUES (%s, 0, %s, %d)', $key, $value, $expires ) );
 		$wpdb->suppress_errors( false );
 		return 1 === $n;

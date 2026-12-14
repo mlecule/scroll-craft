@@ -328,7 +328,7 @@ final class Service {
 		if ( '' === $token ) {
 			return self::fail( 'ledger_unavailable', __( 'The add-on\'s database tables are not available, so no authorisation can be issued and nothing can be sent.', 'scroll-craft-ai' ) );
 		}
-		$will  = array(
+		$will = array(
 			'create_scene'      => __( 'The answer will be checked and shown to you. It is saved as a DRAFT scene only if you ticked the save box.', 'scroll-craft-ai' ),
 			'generate_preset'   => __( 'The answer will be checked and shown to you. It is saved as a preset only if you ticked the save box.', 'scroll-craft-ai' ),
 			'edit_scene'        => __( 'The answer will be checked and shown to you. The scene is changed only if you ticked the save box.', 'scroll-craft-ai' ),

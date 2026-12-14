@@ -105,6 +105,7 @@ function esc_textarea( $s ): string {
 	return htmlspecialchars( (string) $s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8' );
 }
 function __( $text, $domain = 'default' ) {
+	$GLOBALS['sc_i18n_calls'] = ( $GLOBALS['sc_i18n_calls'] ?? 0 ) + 1; // lets tests prove nothing is translated before `init`.
 	return $text;
 }
 function esc_html__( $text, $domain = 'default' ) {

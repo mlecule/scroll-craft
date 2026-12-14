@@ -186,7 +186,7 @@ final class Http_Provider implements Provider {
 				$sent = true;
 			}
 			if ( isset( $res['error'] ) ) {
-				$why = is_string( $res['error'] ) && in_array( $res['error'], array( 'pinning_unavailable', 'private_ip', 'dns_failed', 'bad_url' ), true ) ? $res['error'] : 'transport_error';
+				$why = in_array( $res['error'], array( 'pinning_unavailable', 'private_ip', 'dns_failed', 'bad_url' ), true ) ? $res['error'] : 'transport_error';
 				return $this->fail( $why, 'The provider could not be reached.', $sent );
 			}
 			$status = (int) ( $res['status'] ?? 0 );
@@ -274,7 +274,7 @@ final class Http_Provider implements Provider {
 	 *
 	 * @param string $code    Code.
 	 * @param string $message Message.
-	 * @param bool   $sent    Did a request leave this server before the failure?
+	 * @param bool   $sent    Did a request leave this server before the failure.
 	 * @return array<string,mixed>
 	 */
 	private function fail( string $code, string $message, bool $sent = false ): array {

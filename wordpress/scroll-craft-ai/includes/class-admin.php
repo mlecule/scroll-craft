@@ -131,7 +131,7 @@ final class Admin {
 				$cap > 0 ? sprintf( /* translators: %s: amount */ __( 'Monthly cap: %s.', 'scroll-craft-ai' ), number_format_i18n( $cap, 2 ) ) : __( 'No monthly cap is set, so spending is not limited by money (the request-count limits still apply).', 'scroll-craft-ai' )
 			)
 		) . '</p>';
-		$h  .= '<p class="description">' . esc_html__( 'These amounts are estimates in the currency you entered your prices in. A row marked "estimate" uses your per-request figure; "usage_priced" multiplies provider-reported token counts by your prices; "reported" is a cost the provider itself returned. Your provider invoice is the authority, not this page.', 'scroll-craft-ai' ) . '</p>';
+		$h   .= '<p class="description">' . esc_html__( 'These amounts are estimates in the currency you entered your prices in. A row marked "estimate" uses your per-request figure; "usage_priced" multiplies provider-reported token counts by your prices; "reported" is a cost the provider itself returned. Your provider invoice is the authority, not this page.', 'scroll-craft-ai' ) . '</p>';
 		$rows = Limits::audit( 20 );
 		if ( array() === $rows ) {
 			return $h . '<p>' . esc_html__( 'No requests have been counted yet.', 'scroll-craft-ai' ) . '</p>';
@@ -188,19 +188,19 @@ final class Admin {
 		$h .= self::row( __( 'Model name', 'scroll-craft-ai' ), '<input type="text" class="regular-text" name="model" value="' . esc_attr( (string) $s['model'] ) . '">' );
 		$h .= self::row( __( 'Allowed hosts (one per line)', 'scroll-craft-ai' ), '<textarea name="allowed_hosts" rows="3" cols="40">' . esc_textarea( implode( "\n", (array) $s['allowed_hosts'] ) ) . '</textarea><p class="description">' . esc_html__( 'Only these host names are ever contacted. Empty means none. IP addresses and local names are always refused.', 'scroll-craft-ai' ) . '</p>' );
 		foreach ( array(
-			'max_prompt_chars'  => __( 'Longest prompt (characters)', 'scroll-craft-ai' ),
-			'max_scene_chars'   => __( 'Largest scene sent (characters)', 'scroll-craft-ai' ),
-			'max_output_tokens' => __( 'Longest answer (tokens)', 'scroll-craft-ai' ),
-			'user_hour'         => __( 'Requests per user per hour', 'scroll-craft-ai' ),
-			'user_day'          => __( 'Requests per user per day', 'scroll-craft-ai' ),
-			'site_hour'         => __( 'Requests for the whole site per hour', 'scroll-craft-ai' ),
-			'site_day'          => __( 'Requests for the whole site per day', 'scroll-craft-ai' ),
-			'write_hour'        => __( 'Saves per user per hour', 'scroll-craft-ai' ),
-			'monthly_cost_cap'  => __( 'Monthly budget cap (0 = none; same unit as the cost below)', 'scroll-craft-ai' ),
-			'cost_per_request'  => __( 'Estimated cost of one request', 'scroll-craft-ai' ),
+			'max_prompt_chars'   => __( 'Longest prompt (characters)', 'scroll-craft-ai' ),
+			'max_scene_chars'    => __( 'Largest scene sent (characters)', 'scroll-craft-ai' ),
+			'max_output_tokens'  => __( 'Longest answer (tokens)', 'scroll-craft-ai' ),
+			'user_hour'          => __( 'Requests per user per hour', 'scroll-craft-ai' ),
+			'user_day'           => __( 'Requests per user per day', 'scroll-craft-ai' ),
+			'site_hour'          => __( 'Requests for the whole site per hour', 'scroll-craft-ai' ),
+			'site_day'           => __( 'Requests for the whole site per day', 'scroll-craft-ai' ),
+			'write_hour'         => __( 'Saves per user per hour', 'scroll-craft-ai' ),
+			'monthly_cost_cap'   => __( 'Monthly budget cap (0 = none; same unit as the cost below)', 'scroll-craft-ai' ),
+			'cost_per_request'   => __( 'Estimated cost of one request', 'scroll-craft-ai' ),
 			'price_in_per_mtok'  => __( 'Price per million input tokens (optional; used only to price usage the provider reports)', 'scroll-craft-ai' ),
 			'price_out_per_mtok' => __( 'Price per million output tokens (optional)', 'scroll-craft-ai' ),
-			'timeout'           => __( 'Timeout (seconds)', 'scroll-craft-ai' ),
+			'timeout'            => __( 'Timeout (seconds)', 'scroll-craft-ai' ),
 		) as $k => $label ) {
 			$h .= self::row( $label, '<input type="number" step="any" min="0" name="' . esc_attr( $k ) . '" value="' . esc_attr( (string) $s[ $k ] ) . '">' );
 		}

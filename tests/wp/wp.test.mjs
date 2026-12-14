@@ -121,7 +121,7 @@ test("scripts are deferred, in the footer, and carry content-hash versions", { s
   const r = await http("/?page_id=" + ids.one);
   const tag = /<script[^>]*scrollcraft\.js[^>]*>/.exec(r.text)[0];
   assert.match(tag, /defer/);
-  assert.match(r.text, /scrollcraft\.js\?ver=\d+\.\d+\.\d+-[0-9a-f]{8}/);
+  assert.match(r.text, /scrollcraft\.js\?ver=\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?-[0-9a-f]{8}/);
   assert.ok(r.text.indexOf("scrollcraft.js") > r.text.indexOf("</main>") || r.text.indexOf("scrollcraft.js") > r.text.length / 2, "script is in the footer");
 });
 

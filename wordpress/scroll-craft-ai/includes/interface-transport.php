@@ -23,7 +23,7 @@ interface Transport {
 	 * @param string               $body      Request body.
 	 * @param int                  $timeout   Seconds.
 	 * @param int                  $max_bytes Response size cap.
-	 * @return array{error?:string,status?:int,headers?:array<string,string>,body?:string}
+	 * @return array{error?:string,status?:int,headers?:array<string,string>,body?:string,sent?:bool}
 	 */
 	public function request( string $method, string $url, array $headers, string $body, int $timeout, int $max_bytes ): array;
 }
