@@ -276,3 +276,9 @@ function wp_remote_retrieve_header( $r, $h ) {
 function wp_remote_retrieve_body( $r ) {
 	return '';
 }
+
+if ( ! function_exists( 'number_format_i18n' ) ) {
+	function number_format_i18n( $n, $d = 0 ) { // phpcs:ignore
+		return number_format( (float) $n, (int) $d );
+	}
+}

@@ -303,6 +303,6 @@ test("the scrub clip IS fetched when the visitor has not asked to save data (con
 
 test("engine identifies itself", { skip: SKIP }, async () => {
   const t = await open(page("block-theme", section("s1")));
-  assert.deepEqual(await t.p.evaluate(() => [ScrollCraft.version, ScrollCraft.apiVersion]), ["1.0.0", 1]);
+  assert.deepEqual(await t.p.evaluate(() => [ScrollCraft.version, ScrollCraft.apiVersion]), ["1.1.0-rc.1", 1]);
   await t.close();
 });

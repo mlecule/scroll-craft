@@ -16,7 +16,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = process.argv.slice(2);
 const flag = (n) => { const i = args.indexOf("--" + n); return i < 0 ? undefined : (args[i + 1] && !args[i + 1].startsWith("--") ? args[i + 1] : true); };
 const file = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--relative-to" && args[args.indexOf(a) - 1] !== "--profile" && args[args.indexOf(a) - 1] !== "--budgets" && args[args.indexOf(a) - 1] !== "--report");
-if (!file || flag("help")) { console.log("usage: node tools/perf-check.mjs <result.json> [--relative-to <baseline.json>] [--profile desktop|mobile] [--budgets file] [--report out.md] [--warn-only]"); process.exit(file ? 0 : 2); }
+if (!file || flag("help")) { console.log("usage: node tools/perf-check.mjs <result.json> [--relative-to <baseline.json>] [--profile desktop|mobile] [--budgets file] [--report out.md] [--warn-only] [--invariants-only]"); process.exit(file ? 0 : 2); }
 
 const load = (p) => JSON.parse(fs.readFileSync(path.resolve(p), "utf8"));
 const result = load(file);
@@ -41,6 +41,7 @@ const rows = [];
 for (const profile of Object.keys(result.profiles || {})) {
   if (only && !only.includes(profile)) continue;
   for (const b of budgets) {
+    if (flag("invariants-only") && !b.invariant) continue; // deterministic checks only (counts, request order, bytes, CLS): safe as a hard gate on any machine
     if (base && !b.invariant && !b.rel) continue;
     for (const c of casesOf(result, profile, b)) {
       const v = value(result, profile, b, c);

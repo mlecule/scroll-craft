@@ -225,6 +225,30 @@
     } catch (e) { return false; }
   };
 
+  // Clip gate. A clip for a section that is already on screen when the page
+  // loads (a hero) used to start downloading immediately, in parallel with the
+  // poster that paints the first frame (the LCP element), and slow the poster
+  // down. The gate holds clip fetches until the visitor scrolls (every way of
+  // moving the page, keyboard and touch included, ends in a scroll event) or the
+  // page has been loaded and idle for a few seconds, whichever comes first. After that the gate is open
+  // for good and clips load as before. Posters, copy and reduced-data behaviour
+  // are unaffected; a clip that is never reached is never fetched.
+  var clipGate = { open: false, waiting: [], timer: 0 };
+  var CLIP_GATE_IDLE_MS = 3000;
+  var openClipGate = function () {
+    if (clipGate.open) return;
+    clipGate.open = true;
+    if (clipGate.timer) clearTimeout(clipGate.timer);
+    window.removeEventListener('scroll', openClipGate, true);
+    var q = clipGate.waiting; clipGate.waiting = [];
+    for (var i = 0; i < q.length; i++) q[i]();
+  };
+  (function () {
+    var arm = function () { clipGate.timer = setTimeout(openClipGate, CLIP_GATE_IDLE_MS); };
+    window.addEventListener('scroll', openClipGate, { capture: true, passive: true });
+    if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm, { once: true });
+  })();
+
   var clamp = function (x, a, b) { return x < a ? a : x > b ? b : x; };
   var clamp01 = function (x) { return clamp(x, 0, 1); };
   var smooth = function (x) { x = clamp01(x); return x * x * (3 - 2 * x); };
@@ -949,6 +973,10 @@
       // frame and the copy still cues, so the page reads without the decode.
       if (reduce || !V || V.loading) return;
       if (lowData() && V.el.getAttribute('data-sc-load') !== 'always') return;
+      if (!clipGate.open) {
+        if (!V.queued) { V.queued = true; clipGate.waiting.push(function () { V.queued = false; if (!scDead) loadClip(V); }); }
+        return;
+      }
       var src = V.el.getAttribute('data-sc-src') ||
                 (isMobile() && V.el.getAttribute('data-sc-src-mobile')) ||
                 V.el.currentSrc || V.el.src;
@@ -1878,7 +1906,7 @@
   // frame the page never actually holds, so the harness has to be able to ask
   // whether the playhead has arrived rather than guess with a timeout.
   global.ScrollCraft = {
-    version: '1.0.0', apiVersion: 1,
+    version: '1.1.0-rc.1', apiVersion: 1,
     mount: mount, mountAll: mountAll, mountLazy: mountLazy, prune: prune, setMotion: setMotion,
     diagnose: diagnose, reduce: reduce, instances: [], pending: pending,
     // Runtime counters, for tests and benchmarks: real window listeners held by

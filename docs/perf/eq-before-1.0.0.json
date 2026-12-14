@@ -1,0 +1,7033 @@
+{
+  "schema": 1,
+  "tool": "scroll-craft-perf",
+  "label": "eq-before-1.0.0",
+  "createdAt": "2026-12-14T11:58:19.630Z",
+  "engine": {
+    "dir": "../../AppData/Local/Temp/claude/s/522802317957/scratchpad/eng100/wordpress/scroll-craft-wp/assets/engine",
+    "cssName": "scrollcraft.scoped.css",
+    "sha256": {
+      "js": "362f8297cdf1",
+      "css": "47b38ad26a73"
+    },
+    "bytes": {
+      "jsRaw": 92655,
+      "cssRaw": 15097,
+      "jsGzip": 28616,
+      "cssGzip": 4151,
+      "jsBrotli": 24507,
+      "cssBrotli": 3553
+    },
+    "git": {
+      "commit": "e3d9cc7",
+      "branch": "development",
+      "dirty": false
+    },
+    "pluginVersion": "0.4.0"
+  },
+  "env": {
+    "os": "Windows_NT 10.0.26300 (win32 x64)",
+    "cpu": "Intel(R) Core(TM) i9-14900KF",
+    "cpuThreads": 32,
+    "memoryGB": 48,
+    "node": "v24.22.1",
+    "browser": "Microsoft Edge 159.0.4402.55",
+    "php": "PHP 8.3.17 (cli) (built: Feb 11 2025 22:39:27) (NTS Visual C++ 2019 x64)",
+    "loadAvg1": 0,
+    "note": "Headless browser on a shared workstation; no CPU pinning. Re-run on an otherwise idle machine for the cleanest numbers."
+  },
+  "params": {
+    "runs": 7,
+    "idleMs": 3000,
+    "settleMs": 600,
+    "scrollVh": 8,
+    "pxPerFrame": 32,
+    "leakCycles": 20,
+    "leakWarmup": 3,
+    "nominalFrameMs": 16.667
+  },
+  "static": {
+    "engineGzipBytes": 32767,
+    "engineRawBytes": 107752,
+    "pluginAssetsGzipBytes": 7133,
+    "totalGzipBytes": 39900
+  },
+  "profiles": {
+    "desktop": {
+      "description": "1440x900, DPR 1, no CPU or network throttling",
+      "cases": {
+        "hero": {
+          "about": "hero: video section at the very top (LCP/FCP, poster-first)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 40,
+              "min": 36,
+              "max": 252,
+              "spreadPct": 540,
+              "runs": [
+                252,
+                48,
+                40,
+                36,
+                40,
+                44,
+                40
+              ]
+            },
+            "load.lcpMs": {
+              "median": 76,
+              "min": 72,
+              "max": 252,
+              "spreadPct": 236.8,
+              "runs": [
+                252,
+                84,
+                72,
+                72,
+                76,
+                76,
+                76
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 6.768,
+              "min": 5.255,
+              "max": 7.28,
+              "spreadPct": 29.9,
+              "runs": [
+                5.255,
+                6.604,
+                5.872,
+                7.044,
+                6.768,
+                7.28,
+                6.791
+              ]
+            },
+            "load.taskMs": {
+              "median": 53.275,
+              "min": 50.291,
+              "max": 73.43,
+              "spreadPct": 43.4,
+              "runs": [
+                73.43,
+                53.275,
+                50.976,
+                50.291,
+                54.712,
+                51.969,
+                56.852
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 232.0586,
+              "min": 232.0586,
+              "max": 232.0586,
+              "spreadPct": 0,
+              "runs": [
+                232.0586,
+                232.0586,
+                232.0586,
+                232.0586,
+                232.0586,
+                232.0586,
+                232.0586
+              ]
+            },
+            "load.heapMB": {
+              "median": 2.1221,
+              "min": 2.1216,
+              "max": 2.1222,
+              "spreadPct": 0,
+              "runs": [
+                2.1221,
+                2.1222,
+                2.1221,
+                2.1219,
+                2.1222,
+                2.1222,
+                2.1216
+              ]
+            },
+            "load.nodes": {
+              "median": 245,
+              "min": 245,
+              "max": 245,
+              "spreadPct": 0,
+              "runs": [
+                245,
+                245,
+                245,
+                245,
+                245,
+                245,
+                245
+              ]
+            },
+            "instances.atLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.roots": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.ready": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 12,
+              "min": 12,
+              "max": 12,
+              "spreadPct": 0,
+              "runs": [
+                12,
+                12,
+                12,
+                12,
+                12,
+                12,
+                12
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 24,
+              "min": 24,
+              "max": 24,
+              "spreadPct": 0,
+              "runs": [
+                24,
+                24,
+                24,
+                24,
+                24,
+                24,
+                24
+              ]
+            },
+            "observers.intersection": {
+              "median": 3,
+              "min": 3,
+              "max": 3,
+              "spreadPct": 0,
+              "runs": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0.0278,
+              "min": 0.0129,
+              "max": 0.0351,
+              "spreadPct": 79.8,
+              "runs": [
+                0.0278,
+                0.0129,
+                0.0322,
+                0.0129,
+                0.0296,
+                0.0351,
+                0.0272
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.7924,
+              "min": 0.6013,
+              "max": 1.6391,
+              "spreadPct": 131,
+              "runs": [
+                1.6391,
+                0.7121,
+                0.792,
+                0.9574,
+                0.7924,
+                0.9733,
+                0.6013
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 224,
+              "min": 224,
+              "max": 224,
+              "spreadPct": 0,
+              "runs": [
+                224,
+                224,
+                224,
+                224,
+                224,
+                224,
+                224
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 7200,
+              "min": 7200,
+              "max": 7200,
+              "spreadPct": 0,
+              "runs": [
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.1026,
+              "min": 0.0929,
+              "max": 0.1126,
+              "spreadPct": 19.2,
+              "runs": [
+                0.0979,
+                0.1126,
+                0.1026,
+                0.1048,
+                0.0929,
+                0.0972,
+                0.1057
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 0.4439,
+              "min": 0.4219,
+              "max": 0.4715,
+              "spreadPct": 11.2,
+              "runs": [
+                0.4376,
+                0.4715,
+                0.4448,
+                0.4439,
+                0.4248,
+                0.4219,
+                0.4678
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.076,
+              "min": 0.0629,
+              "max": 0.0886,
+              "spreadPct": 33.9,
+              "runs": [
+                0.0796,
+                0.0759,
+                0.0781,
+                0.0648,
+                0.0629,
+                0.076,
+                0.0886
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 2.4478,
+              "min": 2.3854,
+              "max": 2.669,
+              "spreadPct": 11.6,
+              "runs": [
+                2.4478,
+                2.669,
+                2.5174,
+                2.4471,
+                2.4055,
+                2.3854,
+                2.6459
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.6,
+              "max": 17.6,
+              "spreadPct": 0,
+              "runs": [
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.2,
+              "min": 18.1,
+              "max": 18.2,
+              "spreadPct": 0.5,
+              "runs": [
+                18.2,
+                18.2,
+                18.2,
+                18.2,
+                18.1,
+                18.1,
+                18.2
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.6,
+              "min": 18.4,
+              "max": 29.1,
+              "spreadPct": 57.5,
+              "runs": [
+                29.1,
+                18.6,
+                18.4,
+                26,
+                18.6,
+                18.7,
+                18.6
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0.4444,
+              "min": 0,
+              "max": 3.0303,
+              "spreadPct": 681.8,
+              "runs": [
+                1.3216,
+                0.4444,
+                0.4444,
+                3.0303,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 0.7589,
+              "min": 0.7589,
+              "max": 0.7589,
+              "spreadPct": 0,
+              "runs": [
+                0.7589,
+                0.7589,
+                0.7589,
+                0.7589,
+                0.7589,
+                0.7589,
+                0.7589
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 40.2386,
+              "min": 39.3719,
+              "max": 40.3321,
+              "spreadPct": 2.4,
+              "runs": [
+                39.878,
+                40.2386,
+                40.3321,
+                39.3719,
+                40.3178,
+                40.2567,
+                40.2043
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoRequests": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoAfterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.posterBeforeVideo": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoFirstRequestVh": {
+              "median": null,
+              "min": null,
+              "max": null,
+              "spreadPct": null,
+              "runs": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            "media.videoBytesKB": {
+              "median": 95.4111,
+              "min": 95.4111,
+              "max": 95.4111,
+              "spreadPct": 0,
+              "runs": [
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.0438,
+              "min": 0.035,
+              "max": 0.0592,
+              "spreadPct": 55.3,
+              "runs": [
+                0.0384,
+                0.0592,
+                0.0546,
+                0.0438,
+                0.035,
+                0.0582,
+                0.0416
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1,
+              "window.touchstart": 2,
+              "window.touchend": 2,
+              "window.pointerdown": 2,
+              "window.click": 2,
+              "window.scroll": 1,
+              "window.focusin": 1,
+              "window.resize": 1,
+              "element.loadedmetadata": 1,
+              "element.seeked": 1,
+              "window.__playwright_global_listeners_check__": 1,
+              "window.mousemove": 1,
+              "window.pointerup": 1,
+              "window.touchcancel": 1,
+              "window.mousedown": 1,
+              "window.mouseup": 1,
+              "window.auxclick": 1,
+              "window.dblclick": 1,
+              "window.contextmenu": 1
+            },
+            "errors": [],
+            "hasEngine": true,
+            "sectionTopVh": 0
+          }
+        },
+        "media": {
+          "about": "video section 3 viewports below the fold (media loading)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 44,
+              "min": 40,
+              "max": 160,
+              "spreadPct": 272.7,
+              "runs": [
+                44,
+                160,
+                40,
+                60,
+                48,
+                44,
+                40
+              ]
+            },
+            "load.lcpMs": {
+              "median": 44,
+              "min": 40,
+              "max": 160,
+              "spreadPct": 272.7,
+              "runs": [
+                44,
+                160,
+                40,
+                60,
+                48,
+                44,
+                40
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 1.441,
+              "min": 1.248,
+              "max": 1.549,
+              "spreadPct": 20.9,
+              "runs": [
+                1.473,
+                1.336,
+                1.549,
+                1.441,
+                1.516,
+                1.413,
+                1.248
+              ]
+            },
+            "load.taskMs": {
+              "median": 33.622,
+              "min": 30.608,
+              "max": 38.101,
+              "spreadPct": 22.3,
+              "runs": [
+                38.101,
+                31.047,
+                31.41,
+                38.034,
+                35.323,
+                33.622,
+                30.608
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 136.8652,
+              "min": 136.8652,
+              "max": 136.8652,
+              "spreadPct": 0,
+              "runs": [
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652
+              ]
+            },
+            "load.heapMB": {
+              "median": 1.3571,
+              "min": 1.3565,
+              "max": 1.3571,
+              "spreadPct": 0,
+              "runs": [
+                1.3571,
+                1.3571,
+                1.3565,
+                1.3571,
+                1.3571,
+                1.3571,
+                1.3571
+              ]
+            },
+            "load.nodes": {
+              "median": 210,
+              "min": 210,
+              "max": 210,
+              "spreadPct": 0,
+              "runs": [
+                210,
+                210,
+                210,
+                210,
+                210,
+                210,
+                210
+              ]
+            },
+            "instances.atLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.roots": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.ready": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 2,
+              "min": 2,
+              "max": 2,
+              "spreadPct": 0,
+              "runs": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ]
+            },
+            "observers.intersection": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.2084,
+              "min": 0.1806,
+              "max": 0.2569,
+              "spreadPct": 36.6,
+              "runs": [
+                0.1888,
+                0.2569,
+                0.2028,
+                0.2092,
+                0.1806,
+                0.2084,
+                0.2252
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 224,
+              "min": 224,
+              "max": 224,
+              "spreadPct": 0,
+              "runs": [
+                224,
+                224,
+                224,
+                224,
+                224,
+                224,
+                224
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 7200,
+              "min": 7200,
+              "max": 7200,
+              "spreadPct": 0,
+              "runs": [
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.1608,
+              "min": 0.113,
+              "max": 0.1719,
+              "spreadPct": 36.6,
+              "runs": [
+                0.1358,
+                0.1624,
+                0.1608,
+                0.1412,
+                0.113,
+                0.1719,
+                0.1613
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 0.6047,
+              "min": 0.4815,
+              "max": 0.6677,
+              "spreadPct": 30.8,
+              "runs": [
+                0.5395,
+                0.6575,
+                0.6542,
+                0.5623,
+                0.4815,
+                0.6677,
+                0.6047
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0.0039,
+              "min": 0.0025,
+              "max": 0.0061,
+              "spreadPct": 92.2,
+              "runs": [
+                0.0035,
+                0.005,
+                0.0042,
+                0.0038,
+                0.0025,
+                0.0061,
+                0.0039
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.0914,
+              "min": 0.0846,
+              "max": 0.1017,
+              "spreadPct": 18.7,
+              "runs": [
+                0.0846,
+                0.095,
+                0.1017,
+                0.0914,
+                0.086,
+                0.0962,
+                0.0846
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 3.4273,
+              "min": 2.737,
+              "max": 3.7118,
+              "spreadPct": 28.4,
+              "runs": [
+                3.0104,
+                3.6274,
+                3.7118,
+                3.187,
+                2.737,
+                3.6986,
+                3.4273
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.5,
+              "max": 17.6,
+              "spreadPct": 0.6,
+              "runs": [
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.5,
+                17.6,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.1,
+              "min": 18.1,
+              "max": 18.2,
+              "spreadPct": 0.6,
+              "runs": [
+                18.1,
+                18.2,
+                18.1,
+                18.1,
+                18.1,
+                18.2,
+                18.1
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.5,
+              "min": 18.3,
+              "max": 24,
+              "spreadPct": 30.8,
+              "runs": [
+                18.3,
+                24,
+                18.4,
+                18.3,
+                18.5,
+                20.4,
+                18.5
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0.4444,
+              "min": 0,
+              "max": 2.6087,
+              "spreadPct": 587,
+              "runs": [
+                2.1834,
+                2.6087,
+                0,
+                0,
+                0.4444,
+                2.1834,
+                0
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 0.942,
+              "min": 0.942,
+              "max": 0.942,
+              "spreadPct": 0,
+              "runs": [
+                0.942,
+                0.942,
+                0.942,
+                0.942,
+                0.942,
+                0.942,
+                0.942
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 49.9988,
+              "min": 48.811,
+              "max": 50.1867,
+              "spreadPct": 2.8,
+              "runs": [
+                49.3868,
+                48.811,
+                50.1009,
+                49.9988,
+                50.1867,
+                49.047,
+                50.0083
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoRequests": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoAfterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.posterBeforeVideo": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoFirstRequestVh": {
+              "median": 1.9822,
+              "min": 1.9822,
+              "max": 1.9822,
+              "spreadPct": 0,
+              "runs": [
+                1.9822,
+                1.9822,
+                1.9822,
+                1.9822,
+                1.9822,
+                1.9822,
+                1.9822
+              ]
+            },
+            "media.videoBytesKB": {
+              "median": 95.4111,
+              "min": 95.4111,
+              "max": 95.4111,
+              "spreadPct": 0,
+              "runs": [
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.0613,
+              "min": 0.043,
+              "max": 0.0926,
+              "spreadPct": 80.9,
+              "runs": [
+                0.0926,
+                0.0597,
+                0.0744,
+                0.077,
+                0.0449,
+                0.043,
+                0.0613
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1
+            },
+            "errors": [],
+            "hasEngine": true,
+            "sectionTopVh": 3.55
+          }
+        },
+        "large": {
+          "about": "4 pinned sections of 12 layers each (span 6)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 56,
+              "min": 44,
+              "max": 60,
+              "spreadPct": 28.6,
+              "runs": [
+                60,
+                56,
+                56,
+                56,
+                56,
+                44,
+                56
+              ]
+            },
+            "load.lcpMs": {
+              "median": 76,
+              "min": 76,
+              "max": 92,
+              "spreadPct": 21.1,
+              "runs": [
+                76,
+                76,
+                92,
+                76,
+                92,
+                80,
+                76
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 4.662,
+              "min": 4.287,
+              "max": 6.373,
+              "spreadPct": 44.7,
+              "runs": [
+                4.48,
+                6.373,
+                5.07,
+                4.949,
+                4.662,
+                4.404,
+                4.287
+              ]
+            },
+            "load.taskMs": {
+              "median": 44.684,
+              "min": 40.882,
+              "max": 48.535,
+              "spreadPct": 17.1,
+              "runs": [
+                44.684,
+                48.535,
+                47.652,
+                40.882,
+                45.371,
+                43.147,
+                42.344
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 141.1973,
+              "min": 141.1973,
+              "max": 141.1973,
+              "spreadPct": 0,
+              "runs": [
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973
+              ]
+            },
+            "load.heapMB": {
+              "median": 2.0506,
+              "min": 2.0506,
+              "max": 2.0506,
+              "spreadPct": 0,
+              "runs": [
+                2.0506,
+                2.0506,
+                2.0506,
+                2.0506,
+                2.0506,
+                2.0506,
+                2.0506
+              ]
+            },
+            "load.nodes": {
+              "median": 199,
+              "min": 199,
+              "max": 199,
+              "spreadPct": 0,
+              "runs": [
+                199,
+                199,
+                199,
+                199,
+                199,
+                199,
+                199
+              ]
+            },
+            "instances.atLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.roots": {
+              "median": 4,
+              "min": 4,
+              "max": 4,
+              "spreadPct": 0,
+              "runs": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ]
+            },
+            "instances.ready": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 8,
+              "min": 8,
+              "max": 8,
+              "spreadPct": 0,
+              "runs": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 18,
+              "min": 18,
+              "max": 18,
+              "spreadPct": 0,
+              "runs": [
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18
+              ]
+            },
+            "observers.intersection": {
+              "median": 3,
+              "min": 3,
+              "max": 3,
+              "spreadPct": 0,
+              "runs": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 0.25,
+              "min": 0.25,
+              "max": 0.25,
+              "spreadPct": 0,
+              "runs": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 0.25,
+              "min": 0.25,
+              "max": 0.25,
+              "spreadPct": 0,
+              "runs": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.1424,
+              "min": 0.0982,
+              "max": 0.2219,
+              "spreadPct": 86.9,
+              "runs": [
+                0.1397,
+                0.2219,
+                0.1377,
+                0.1424,
+                0.1433,
+                0.0982,
+                0.185
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 224,
+              "min": 224,
+              "max": 224,
+              "spreadPct": 0,
+              "runs": [
+                224,
+                224,
+                224,
+                224,
+                224,
+                224,
+                224
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 7200,
+              "min": 7200,
+              "max": 7200,
+              "spreadPct": 0,
+              "runs": [
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.18,
+              "min": 0.1691,
+              "max": 0.1942,
+              "spreadPct": 14,
+              "runs": [
+                0.1776,
+                0.1691,
+                0.1784,
+                0.1815,
+                0.194,
+                0.1942,
+                0.18
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 1.1797,
+              "min": 1.1083,
+              "max": 1.2295,
+              "spreadPct": 10.3,
+              "runs": [
+                1.1267,
+                1.1708,
+                1.1797,
+                1.1875,
+                1.2295,
+                1.1915,
+                1.1083
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0.0035,
+              "min": 0.0019,
+              "max": 0.0051,
+              "spreadPct": 93.5,
+              "runs": [
+                0.0019,
+                0.0048,
+                0.0029,
+                0.0032,
+                0.0043,
+                0.0035,
+                0.0051
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.4913,
+              "min": 0.4432,
+              "max": 0.5093,
+              "spreadPct": 13.4,
+              "runs": [
+                0.4704,
+                0.4998,
+                0.4893,
+                0.4913,
+                0.5093,
+                0.5014,
+                0.4432
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 6.6259,
+              "min": 6.2707,
+              "max": 6.9785,
+              "spreadPct": 10.7,
+              "runs": [
+                6.3758,
+                6.6259,
+                6.6207,
+                6.7548,
+                6.9785,
+                6.7544,
+                6.2707
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.5,
+              "max": 17.7,
+              "spreadPct": 1.1,
+              "runs": [
+                17.6,
+                17.6,
+                17.7,
+                17.6,
+                17.5,
+                17.6,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.2,
+              "min": 18.1,
+              "max": 18.3,
+              "spreadPct": 1.1,
+              "runs": [
+                18.1,
+                18.3,
+                18.2,
+                18.1,
+                18.3,
+                18.1,
+                18.2
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.5,
+              "min": 18.4,
+              "max": 18.9,
+              "spreadPct": 2.7,
+              "runs": [
+                18.4,
+                18.9,
+                18.7,
+                18.5,
+                18.6,
+                18.4,
+                18.5
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0,
+              "min": 0,
+              "max": 0.4444,
+              "spreadPct": null,
+              "runs": [
+                0,
+                0.4444,
+                0.4444,
+                0,
+                0,
+                0.4444,
+                0
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 1.0089,
+              "min": 1.0089,
+              "max": 1.0089,
+              "spreadPct": 0,
+              "runs": [
+                1.0089,
+                1.0089,
+                1.0089,
+                1.0089,
+                1.0089,
+                1.0089,
+                1.0089
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 53.5799,
+              "min": 53.1302,
+              "max": 53.8724,
+              "spreadPct": 1.4,
+              "runs": [
+                53.4835,
+                53.5799,
+                53.1302,
+                53.8724,
+                53.7532,
+                53.5951,
+                53.5215
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 2,
+              "min": 2,
+              "max": 2,
+              "spreadPct": 0,
+              "runs": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.03,
+              "min": 0.0269,
+              "max": 0.0469,
+              "spreadPct": 66.9,
+              "runs": [
+                0.03,
+                0.0297,
+                0.0269,
+                0.0276,
+                0.0407,
+                0.0469,
+                0.0437
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1,
+              "window.scroll": 1,
+              "window.focusin": 1,
+              "window.resize": 1,
+              "window.__playwright_global_listeners_check__": 1,
+              "window.mousemove": 1,
+              "window.pointerdown": 1,
+              "window.pointerup": 1,
+              "window.touchstart": 1,
+              "window.touchend": 1,
+              "window.touchcancel": 1,
+              "window.mousedown": 1,
+              "window.mouseup": 1,
+              "window.click": 1,
+              "window.auxclick": 1,
+              "window.dblclick": 1,
+              "window.contextmenu": 1
+            },
+            "errors": [],
+            "hasEngine": true
+          }
+        },
+        "n5": {
+          "about": "5 instances (leak cycles run here)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 56,
+              "min": 44,
+              "max": 60,
+              "spreadPct": 28.6,
+              "runs": [
+                56,
+                44,
+                56,
+                60,
+                56,
+                56,
+                48
+              ]
+            },
+            "load.lcpMs": {
+              "median": 76,
+              "min": 72,
+              "max": 84,
+              "spreadPct": 15.8,
+              "runs": [
+                76,
+                80,
+                76,
+                76,
+                72,
+                76,
+                84
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 5.241,
+              "min": 3.676,
+              "max": 5.876,
+              "spreadPct": 42,
+              "runs": [
+                4.461,
+                5.174,
+                5.241,
+                5.455,
+                3.676,
+                5.876,
+                5.764
+              ]
+            },
+            "load.taskMs": {
+              "median": 43.124,
+              "min": 39.4,
+              "max": 45.385,
+              "spreadPct": 13.9,
+              "runs": [
+                40.767,
+                43.124,
+                44.263,
+                43.171,
+                39.4,
+                42.346,
+                45.385
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 137.3887,
+              "min": 137.3887,
+              "max": 137.3887,
+              "spreadPct": 0,
+              "runs": [
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887
+              ]
+            },
+            "load.heapMB": {
+              "median": 2.029,
+              "min": 2.029,
+              "max": 2.0291,
+              "spreadPct": 0,
+              "runs": [
+                2.029,
+                2.029,
+                2.0291,
+                2.029,
+                2.029,
+                2.0291,
+                2.0291
+              ]
+            },
+            "load.nodes": {
+              "median": 137,
+              "min": 137,
+              "max": 137,
+              "spreadPct": 0,
+              "runs": [
+                137,
+                137,
+                137,
+                137,
+                137,
+                137,
+                137
+              ]
+            },
+            "instances.atLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.roots": {
+              "median": 5,
+              "min": 5,
+              "max": 5,
+              "spreadPct": 0,
+              "runs": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            },
+            "instances.ready": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 8,
+              "min": 8,
+              "max": 8,
+              "spreadPct": 0,
+              "runs": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 18,
+              "min": 18,
+              "max": 18,
+              "spreadPct": 0,
+              "runs": [
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18
+              ]
+            },
+            "observers.intersection": {
+              "median": 3,
+              "min": 3,
+              "max": 3,
+              "spreadPct": 0,
+              "runs": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 0.2,
+              "min": 0.2,
+              "max": 0.2,
+              "spreadPct": 0,
+              "runs": [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 0.2,
+              "min": 0.2,
+              "max": 0.2,
+              "spreadPct": 0,
+              "runs": [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.1465,
+              "min": 0.1258,
+              "max": 0.2113,
+              "spreadPct": 58.3,
+              "runs": [
+                0.1465,
+                0.2113,
+                0.1381,
+                0.1674,
+                0.1453,
+                0.1608,
+                0.1258
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 224,
+              "min": 224,
+              "max": 224,
+              "spreadPct": 0,
+              "runs": [
+                224,
+                224,
+                224,
+                224,
+                224,
+                224,
+                224
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 7200,
+              "min": 7200,
+              "max": 7200,
+              "spreadPct": 0,
+              "runs": [
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200,
+                7200
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.1824,
+              "min": 0.1621,
+              "max": 0.1917,
+              "spreadPct": 16.2,
+              "runs": [
+                0.1633,
+                0.1621,
+                0.1758,
+                0.1825,
+                0.1917,
+                0.1824,
+                0.1899
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 0.8156,
+              "min": 0.7309,
+              "max": 0.9104,
+              "spreadPct": 22,
+              "runs": [
+                0.7489,
+                0.7309,
+                0.814,
+                0.8359,
+                0.9104,
+                0.8156,
+                0.8705
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0.0087,
+              "min": 0.0079,
+              "max": 0.0144,
+              "spreadPct": 74.6,
+              "runs": [
+                0.0144,
+                0.0084,
+                0.0096,
+                0.009,
+                0.0079,
+                0.0087,
+                0.0087
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.2649,
+              "min": 0.2469,
+              "max": 0.3068,
+              "spreadPct": 22.6,
+              "runs": [
+                0.2512,
+                0.2469,
+                0.2649,
+                0.2777,
+                0.3068,
+                0.2628,
+                0.2998
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 4.6084,
+              "min": 4.1428,
+              "max": 5.12,
+              "spreadPct": 21.2,
+              "runs": [
+                4.2422,
+                4.1428,
+                4.6072,
+                4.7222,
+                5.12,
+                4.6084,
+                4.9237
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.6,
+              "max": 17.6,
+              "spreadPct": 0,
+              "runs": [
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.2,
+              "min": 18.1,
+              "max": 18.3,
+              "spreadPct": 1.1,
+              "runs": [
+                18.2,
+                18.1,
+                18.2,
+                18.3,
+                18.3,
+                18.2,
+                18.2
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.6,
+              "min": 18.4,
+              "max": 19,
+              "spreadPct": 3.2,
+              "runs": [
+                18.6,
+                18.4,
+                18.6,
+                19,
+                18.8,
+                18.6,
+                18.7
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0,
+              "min": 0,
+              "max": 0.4444,
+              "spreadPct": null,
+              "runs": [
+                0,
+                0,
+                0,
+                0.4444,
+                0.4444,
+                0.4444,
+                0
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 1.0179,
+              "min": 1.0179,
+              "max": 1.0179,
+              "spreadPct": 0,
+              "runs": [
+                1.0179,
+                1.0179,
+                1.0179,
+                1.0179,
+                1.0179,
+                1.0179,
+                1.0179
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 53.9581,
+              "min": 53.7875,
+              "max": 54.1221,
+              "spreadPct": 0.6,
+              "runs": [
+                53.9824,
+                54.1221,
+                54.0489,
+                53.9581,
+                53.7875,
+                53.8982,
+                53.9033
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 4,
+              "min": 4,
+              "max": 4,
+              "spreadPct": 0,
+              "runs": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.0426,
+              "min": 0.029,
+              "max": 0.0514,
+              "spreadPct": 52.3,
+              "runs": [
+                0.0309,
+                0.0389,
+                0.0473,
+                0.0426,
+                0.0514,
+                0.029,
+                0.0494
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.cycles": {
+              "median": 20,
+              "min": 20,
+              "max": 20,
+              "spreadPct": 0,
+              "runs": [
+                20,
+                20,
+                20,
+                20,
+                20,
+                20,
+                20
+              ]
+            },
+            "leak.heapGrowthKBPerCycle": {
+              "median": 2.0049,
+              "min": 2.0049,
+              "max": 2.0059,
+              "spreadPct": 0,
+              "runs": [
+                2.0049,
+                2.0059,
+                2.0049,
+                2.0049,
+                2.0049,
+                2.0049,
+                2.0049
+              ]
+            },
+            "leak.heapGrowthKB": {
+              "median": 40.0977,
+              "min": 40.0977,
+              "max": 40.1172,
+              "spreadPct": 0,
+              "runs": [
+                40.0977,
+                40.1172,
+                40.0977,
+                40.0977,
+                40.0977,
+                40.0977,
+                40.0977
+              ]
+            },
+            "leak.listenersDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.nodesDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.instancesDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.windowListenersDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1,
+              "window.scroll": 1,
+              "window.focusin": 1,
+              "window.resize": 1,
+              "window.__playwright_global_listeners_check__": 1,
+              "window.mousemove": 1,
+              "window.pointerdown": 1,
+              "window.pointerup": 1,
+              "window.touchstart": 1,
+              "window.touchend": 1,
+              "window.touchcancel": 1,
+              "window.mousedown": 1,
+              "window.mouseup": 1,
+              "window.click": 1,
+              "window.auxclick": 1,
+              "window.dblclick": 1,
+              "window.contextmenu": 1
+            },
+            "errors": [],
+            "hasEngine": true
+          }
+        }
+      },
+      "derived": {}
+    },
+    "mobile": {
+      "description": "390x844 mobile emulation with touch, CPU 4x slowdown (CDP Emulation.setCPUThrottlingRate), 150 ms RTT, 1.6 Mbps down / 750 kbps up (Lighthouse 'slow 4G')",
+      "cases": {
+        "hero": {
+          "about": "hero: video section at the very top (LCP/FCP, poster-first)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 748,
+              "min": 712,
+              "max": 780,
+              "spreadPct": 9.1,
+              "runs": [
+                764,
+                780,
+                712,
+                748,
+                724,
+                760,
+                748
+              ]
+            },
+            "load.lcpMs": {
+              "median": 748,
+              "min": 712,
+              "max": 780,
+              "spreadPct": 9.1,
+              "runs": [
+                764,
+                780,
+                712,
+                748,
+                724,
+                760,
+                748
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 23.335,
+              "min": 22.012,
+              "max": 25.581,
+              "spreadPct": 15.3,
+              "runs": [
+                22.22,
+                25.581,
+                22.75,
+                23.335,
+                22.012,
+                24.791,
+                25.109
+              ]
+            },
+            "load.taskMs": {
+              "median": 186.953,
+              "min": 172.891,
+              "max": 192.394,
+              "spreadPct": 10.4,
+              "runs": [
+                192.394,
+                179.153,
+                172.891,
+                191.067,
+                188.997,
+                180.123,
+                186.953
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 136.6475,
+              "min": 136.6475,
+              "max": 136.6475,
+              "spreadPct": 0,
+              "runs": [
+                136.6475,
+                136.6475,
+                136.6475,
+                136.6475,
+                136.6475,
+                136.6475,
+                136.6475
+              ]
+            },
+            "load.heapMB": {
+              "median": 2.1514,
+              "min": 2.1505,
+              "max": 2.1515,
+              "spreadPct": 0.1,
+              "runs": [
+                2.1505,
+                2.1515,
+                2.1515,
+                2.1514,
+                2.1514,
+                2.1514,
+                2.1514
+              ]
+            },
+            "load.nodes": {
+              "median": 235,
+              "min": 235,
+              "max": 235,
+              "spreadPct": 0,
+              "runs": [
+                235,
+                235,
+                235,
+                235,
+                235,
+                235,
+                235
+              ]
+            },
+            "instances.atLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.roots": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.ready": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 12,
+              "min": 12,
+              "max": 12,
+              "spreadPct": 0,
+              "runs": [
+                12,
+                12,
+                12,
+                12,
+                12,
+                12,
+                12
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 22,
+              "min": 22,
+              "max": 22,
+              "spreadPct": 0,
+              "runs": [
+                22,
+                22,
+                22,
+                22,
+                22,
+                22,
+                22
+              ]
+            },
+            "observers.intersection": {
+              "median": 3,
+              "min": 3,
+              "max": 3,
+              "spreadPct": 0,
+              "runs": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0.665,
+              "min": 0.663,
+              "max": 0.9969,
+              "spreadPct": 50.2,
+              "runs": [
+                0.9952,
+                0.9969,
+                0.9943,
+                0.6642,
+                0.665,
+                0.663,
+                0.6635
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0.6204,
+              "min": 0.4731,
+              "max": 1.5525,
+              "spreadPct": 174,
+              "runs": [
+                0.6204,
+                0.7414,
+                1.5525,
+                0.6247,
+                0.5666,
+                0.4731,
+                0.5195
+              ]
+            },
+            "idle.busyPct": {
+              "median": 1.6875,
+              "min": 1.4844,
+              "max": 1.936,
+              "spreadPct": 26.8,
+              "runs": [
+                1.7358,
+                1.7163,
+                1.936,
+                1.6875,
+                1.5446,
+                1.6068,
+                1.4844
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 210,
+              "min": 210,
+              "max": 210,
+              "spreadPct": 0,
+              "runs": [
+                210,
+                210,
+                210,
+                210,
+                210,
+                210,
+                210
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 6752,
+              "min": 6752,
+              "max": 6752,
+              "spreadPct": 0,
+              "runs": [
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.3482,
+              "min": 0.2897,
+              "max": 0.5066,
+              "spreadPct": 62.3,
+              "runs": [
+                0.3493,
+                0.5066,
+                0.307,
+                0.3263,
+                0.2897,
+                0.3764,
+                0.3482
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 1.4463,
+              "min": 1.3558,
+              "max": 2.4464,
+              "spreadPct": 75.4,
+              "runs": [
+                1.4701,
+                2.4464,
+                1.3728,
+                1.3723,
+                1.3558,
+                1.6295,
+                1.4463
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.331,
+              "min": 0.3065,
+              "max": 0.7124,
+              "spreadPct": 122.6,
+              "runs": [
+                0.3091,
+                0.7124,
+                0.3129,
+                0.3065,
+                0.3348,
+                0.4149,
+                0.331
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 8.1736,
+              "min": 7.674,
+              "max": 13.824,
+              "spreadPct": 75.2,
+              "runs": [
+                8.235,
+                13.824,
+                7.7802,
+                7.777,
+                7.674,
+                9.1896,
+                8.1736
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.6,
+              "max": 17.7,
+              "spreadPct": 0.6,
+              "runs": [
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.7,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.1,
+              "min": 18.1,
+              "max": 18.3,
+              "spreadPct": 1.1,
+              "runs": [
+                18.2,
+                18.1,
+                18.1,
+                18.1,
+                18.1,
+                18.1,
+                18.3
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.5,
+              "min": 18.3,
+              "max": 18.7,
+              "spreadPct": 2.2,
+              "runs": [
+                18.7,
+                18.4,
+                18.5,
+                18.5,
+                18.3,
+                18.5,
+                18.6
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0.4739,
+              "min": 0,
+              "max": 0.9434,
+              "spreadPct": 199.1,
+              "runs": [
+                0.9434,
+                0.4739,
+                0.4739,
+                0,
+                0,
+                0,
+                0.4739
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 0.7619,
+              "min": 0.7619,
+              "max": 0.7619,
+              "spreadPct": 0,
+              "runs": [
+                0.7619,
+                0.7619,
+                0.7619,
+                0.7619,
+                0.7619,
+                0.7619,
+                0.7619
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 40.2384,
+              "min": 39.9212,
+              "max": 40.3033,
+              "spreadPct": 0.9,
+              "runs": [
+                39.9212,
+                40.1899,
+                40.2891,
+                40.2384,
+                40.2536,
+                40.1899,
+                40.3033
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoRequests": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoAfterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.posterBeforeVideo": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoFirstRequestVh": {
+              "median": null,
+              "min": null,
+              "max": null,
+              "spreadPct": null,
+              "runs": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            },
+            "media.videoBytesKB": {
+              "median": 95.4111,
+              "min": 95.4111,
+              "max": 95.4111,
+              "spreadPct": 0,
+              "runs": [
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.1293,
+              "min": 0.0794,
+              "max": 0.2131,
+              "spreadPct": 103.4,
+              "runs": [
+                0.1293,
+                0.1394,
+                0.1293,
+                0.1338,
+                0.2131,
+                0.0794,
+                0.1236
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1,
+              "window.touchstart": 2,
+              "window.touchend": 2,
+              "window.pointerdown": 2,
+              "window.click": 2,
+              "window.scroll": 1,
+              "window.focusin": 1,
+              "window.resize": 1,
+              "window.__playwright_global_listeners_check__": 1,
+              "window.mousemove": 1,
+              "window.pointerup": 1,
+              "window.touchcancel": 1,
+              "window.mousedown": 1,
+              "window.mouseup": 1,
+              "window.auxclick": 1,
+              "window.dblclick": 1,
+              "window.contextmenu": 1
+            },
+            "errors": [],
+            "hasEngine": true,
+            "sectionTopVh": 0
+          }
+        },
+        "media": {
+          "about": "video section 3 viewports below the fold (media loading)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 748,
+              "min": 728,
+              "max": 764,
+              "spreadPct": 4.8,
+              "runs": [
+                728,
+                740,
+                728,
+                764,
+                748,
+                764,
+                760
+              ]
+            },
+            "load.lcpMs": {
+              "median": 748,
+              "min": 728,
+              "max": 764,
+              "spreadPct": 4.8,
+              "runs": [
+                728,
+                740,
+                728,
+                764,
+                748,
+                764,
+                760
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 4.898,
+              "min": 4.657,
+              "max": 8.054,
+              "spreadPct": 69.4,
+              "runs": [
+                8.054,
+                4.886,
+                4.78,
+                7.965,
+                4.657,
+                5.079,
+                4.898
+              ]
+            },
+            "load.taskMs": {
+              "median": 131.323,
+              "min": 126.851,
+              "max": 148.183,
+              "spreadPct": 16.2,
+              "runs": [
+                129.529,
+                134.725,
+                126.851,
+                131.306,
+                131.323,
+                145.412,
+                148.183
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 136.8652,
+              "min": 136.8652,
+              "max": 136.8652,
+              "spreadPct": 0,
+              "runs": [
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652,
+                136.8652
+              ]
+            },
+            "load.heapMB": {
+              "median": 1.4059,
+              "min": 1.4059,
+              "max": 1.4059,
+              "spreadPct": 0,
+              "runs": [
+                1.4059,
+                1.4059,
+                1.4059,
+                1.4059,
+                1.4059,
+                1.4059,
+                1.4059
+              ]
+            },
+            "load.nodes": {
+              "median": 210,
+              "min": 210,
+              "max": 210,
+              "spreadPct": 0,
+              "runs": [
+                210,
+                210,
+                210,
+                210,
+                210,
+                210,
+                210
+              ]
+            },
+            "instances.atLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.roots": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.ready": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 2,
+              "min": 2,
+              "max": 2,
+              "spreadPct": 0,
+              "runs": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ]
+            },
+            "observers.intersection": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.1897,
+              "min": 0.1385,
+              "max": 0.2206,
+              "spreadPct": 43.2,
+              "runs": [
+                0.1385,
+                0.1866,
+                0.2185,
+                0.1897,
+                0.1918,
+                0.2206,
+                0.1713
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 210,
+              "min": 210,
+              "max": 210,
+              "spreadPct": 0,
+              "runs": [
+                210,
+                210,
+                210,
+                210,
+                210,
+                210,
+                210
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 6752,
+              "min": 6752,
+              "max": 6752,
+              "spreadPct": 0,
+              "runs": [
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.4905,
+              "min": 0.4557,
+              "max": 0.5731,
+              "spreadPct": 23.9,
+              "runs": [
+                0.4797,
+                0.5301,
+                0.5195,
+                0.4905,
+                0.46,
+                0.5731,
+                0.4557
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 2.1339,
+              "min": 2.0009,
+              "max": 2.2082,
+              "spreadPct": 9.7,
+              "runs": [
+                2.1742,
+                2.1339,
+                2.1868,
+                2.0505,
+                2.0637,
+                2.2082,
+                2.0009
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0.0135,
+              "min": 0.0114,
+              "max": 0.0194,
+              "spreadPct": 59.4,
+              "runs": [
+                0.0114,
+                0.0147,
+                0.0127,
+                0.0194,
+                0.0135,
+                0.0135,
+                0.0124
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.4239,
+              "min": 0.4098,
+              "max": 0.4683,
+              "spreadPct": 13.8,
+              "runs": [
+                0.4683,
+                0.4181,
+                0.4528,
+                0.4098,
+                0.4419,
+                0.4239,
+                0.422
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 11.7517,
+              "min": 11.2105,
+              "max": 12.5219,
+              "spreadPct": 11.2,
+              "runs": [
+                12.3014,
+                11.7517,
+                11.986,
+                11.2105,
+                11.5284,
+                12.5219,
+                11.3104
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.6,
+              "max": 17.6,
+              "spreadPct": 0,
+              "runs": [
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.1,
+              "min": 18.1,
+              "max": 18.2,
+              "spreadPct": 0.6,
+              "runs": [
+                18.2,
+                18.2,
+                18.1,
+                18.1,
+                18.1,
+                18.1,
+                18.2
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.6,
+              "min": 18.4,
+              "max": 35.4,
+              "spreadPct": 91.4,
+              "runs": [
+                18.5,
+                18.9,
+                24.5,
+                35.4,
+                18.6,
+                18.5,
+                18.4
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 1.4085,
+              "min": 0,
+              "max": 4.1096,
+              "spreadPct": 291.8,
+              "runs": [
+                0,
+                2.7778,
+                3.2258,
+                4.1096,
+                1.4085,
+                0,
+                0.4739
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 0.9286,
+              "min": 0.9286,
+              "max": 0.9286,
+              "spreadPct": 0,
+              "runs": [
+                0.9286,
+                0.9286,
+                0.9286,
+                0.9286,
+                0.9286,
+                0.9286,
+                0.9286
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 48.5594,
+              "min": 47.5935,
+              "max": 49.2561,
+              "spreadPct": 3.4,
+              "runs": [
+                49.0961,
+                47.8035,
+                47.6668,
+                47.5935,
+                48.5594,
+                49.2561,
+                49.0282
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoRequests": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoAfterScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.posterBeforeVideo": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "media.videoFirstRequestVh": {
+              "median": 1.964,
+              "min": 1.964,
+              "max": 1.964,
+              "spreadPct": 0,
+              "runs": [
+                1.964,
+                1.964,
+                1.964,
+                1.964,
+                1.964,
+                1.964,
+                1.964
+              ]
+            },
+            "media.videoBytesKB": {
+              "median": 95.4111,
+              "min": 95.4111,
+              "max": 95.4111,
+              "spreadPct": 0,
+              "runs": [
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111,
+                95.4111
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.1348,
+              "min": 0.0581,
+              "max": 0.1726,
+              "spreadPct": 84.9,
+              "runs": [
+                0.1435,
+                0.1635,
+                0.0581,
+                0.0766,
+                0.1348,
+                0.1726,
+                0.1265
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1
+            },
+            "errors": [],
+            "hasEngine": true,
+            "sectionTopVh": 3.65
+          }
+        },
+        "large": {
+          "about": "4 pinned sections of 12 layers each (span 6)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 744,
+              "min": 732,
+              "max": 748,
+              "spreadPct": 2.2,
+              "runs": [
+                748,
+                732,
+                744,
+                744,
+                732,
+                744,
+                744
+              ]
+            },
+            "load.lcpMs": {
+              "median": 1084,
+              "min": 1064,
+              "max": 1116,
+              "spreadPct": 4.8,
+              "runs": [
+                1104,
+                1068,
+                1116,
+                1064,
+                1084,
+                1064,
+                1100
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 19.107,
+              "min": 17.059,
+              "max": 23.772,
+              "spreadPct": 35.1,
+              "runs": [
+                17.059,
+                19.107,
+                22.966,
+                17.791,
+                23.772,
+                18.788,
+                22.024
+              ]
+            },
+            "load.taskMs": {
+              "median": 181.304,
+              "min": 172.842,
+              "max": 195.342,
+              "spreadPct": 12.4,
+              "runs": [
+                177.077,
+                172.842,
+                181.304,
+                176.939,
+                184.215,
+                185.797,
+                195.342
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 141.1973,
+              "min": 141.1973,
+              "max": 141.1973,
+              "spreadPct": 0,
+              "runs": [
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973,
+                141.1973
+              ]
+            },
+            "load.heapMB": {
+              "median": 2.1002,
+              "min": 2.1002,
+              "max": 2.1003,
+              "spreadPct": 0,
+              "runs": [
+                2.1002,
+                2.1002,
+                2.1002,
+                2.1002,
+                2.1003,
+                2.1002,
+                2.1002
+              ]
+            },
+            "load.nodes": {
+              "median": 200,
+              "min": 200,
+              "max": 200,
+              "spreadPct": 0,
+              "runs": [
+                200,
+                200,
+                200,
+                200,
+                200,
+                200,
+                200
+              ]
+            },
+            "instances.atLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.roots": {
+              "median": 4,
+              "min": 4,
+              "max": 4,
+              "spreadPct": 0,
+              "runs": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ]
+            },
+            "instances.ready": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 8,
+              "min": 8,
+              "max": 8,
+              "spreadPct": 0,
+              "runs": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 18,
+              "min": 18,
+              "max": 18,
+              "spreadPct": 0,
+              "runs": [
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18
+              ]
+            },
+            "observers.intersection": {
+              "median": 3,
+              "min": 3,
+              "max": 3,
+              "spreadPct": 0,
+              "runs": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 0.25,
+              "min": 0.25,
+              "max": 0.25,
+              "spreadPct": 0,
+              "runs": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 0.25,
+              "min": 0.25,
+              "max": 0.25,
+              "spreadPct": 0,
+              "runs": [
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25,
+                0.25
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.1701,
+              "min": 0.1156,
+              "max": 0.2572,
+              "spreadPct": 83.2,
+              "runs": [
+                0.1156,
+                0.2501,
+                0.1732,
+                0.1608,
+                0.2572,
+                0.1509,
+                0.1701
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 210,
+              "min": 210,
+              "max": 210,
+              "spreadPct": 0,
+              "runs": [
+                210,
+                210,
+                210,
+                210,
+                210,
+                210,
+                210
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 6752,
+              "min": 6752,
+              "max": 6752,
+              "spreadPct": 0,
+              "runs": [
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.4614,
+              "min": 0.4393,
+              "max": 0.5048,
+              "spreadPct": 14.2,
+              "runs": [
+                0.4627,
+                0.4564,
+                0.485,
+                0.4393,
+                0.4587,
+                0.4614,
+                0.5048
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 2.6166,
+              "min": 2.5081,
+              "max": 2.7852,
+              "spreadPct": 10.6,
+              "runs": [
+                2.7852,
+                2.5081,
+                2.6166,
+                2.6036,
+                2.5746,
+                2.6793,
+                2.6707
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0.0106,
+              "min": 0.0078,
+              "max": 0.014,
+              "spreadPct": 58.7,
+              "runs": [
+                0.0129,
+                0.0106,
+                0.0118,
+                0.0078,
+                0.014,
+                0.008,
+                0.0097
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 1.0743,
+              "min": 1.042,
+              "max": 1.1274,
+              "spreadPct": 7.9,
+              "runs": [
+                1.1274,
+                1.042,
+                1.0576,
+                1.0743,
+                1.0475,
+                1.1037,
+                1.0953
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 14.788,
+              "min": 14.1751,
+              "max": 15.7594,
+              "spreadPct": 10.7,
+              "runs": [
+                15.7594,
+                14.1751,
+                14.788,
+                14.7011,
+                14.5716,
+                15.1387,
+                15.1145
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.6,
+              "max": 17.7,
+              "spreadPct": 0.6,
+              "runs": [
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.7,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.1,
+              "min": 18.1,
+              "max": 18.3,
+              "spreadPct": 1.1,
+              "runs": [
+                18.1,
+                18.2,
+                18.1,
+                18.3,
+                18.1,
+                18.1,
+                18.1
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.5,
+              "min": 18.2,
+              "max": 18.6,
+              "spreadPct": 2.2,
+              "runs": [
+                18.5,
+                18.5,
+                18.2,
+                18.6,
+                18.5,
+                18.5,
+                18.2
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0,
+              "min": 0,
+              "max": 0.4739,
+              "spreadPct": null,
+              "runs": [
+                0.4739,
+                0,
+                0,
+                0.4739,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 1.0095,
+              "min": 1.0095,
+              "max": 1.0095,
+              "spreadPct": 0,
+              "runs": [
+                1.0095,
+                1.0095,
+                1.0095,
+                1.0095,
+                1.0095,
+                1.0095,
+                1.0095
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 53.3052,
+              "min": 53.2222,
+              "max": 53.4503,
+              "spreadPct": 0.4,
+              "runs": [
+                53.4503,
+                53.2222,
+                53.3992,
+                53.2931,
+                53.3052,
+                53.2249,
+                53.4126
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 2,
+              "min": 2,
+              "max": 2,
+              "spreadPct": 0,
+              "runs": [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.0867,
+              "min": 0.0694,
+              "max": 0.1401,
+              "spreadPct": 81.4,
+              "runs": [
+                0.0887,
+                0.0711,
+                0.0694,
+                0.0867,
+                0.1052,
+                0.1401,
+                0.0741
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1,
+              "window.scroll": 1,
+              "window.focusin": 1,
+              "window.resize": 1,
+              "window.__playwright_global_listeners_check__": 1,
+              "window.mousemove": 1,
+              "window.pointerdown": 1,
+              "window.pointerup": 1,
+              "window.touchstart": 1,
+              "window.touchend": 1,
+              "window.touchcancel": 1,
+              "window.mousedown": 1,
+              "window.mouseup": 1,
+              "window.click": 1,
+              "window.auxclick": 1,
+              "window.dblclick": 1,
+              "window.contextmenu": 1
+            },
+            "errors": [],
+            "hasEngine": true
+          }
+        },
+        "n5": {
+          "about": "5 instances (leak cycles run here)",
+          "runs": 7,
+          "metrics": {
+            "load.fcpMs": {
+              "median": 748,
+              "min": 728,
+              "max": 748,
+              "spreadPct": 2.7,
+              "runs": [
+                748,
+                744,
+                748,
+                728,
+                748,
+                748,
+                740
+              ]
+            },
+            "load.lcpMs": {
+              "median": 748,
+              "min": 728,
+              "max": 748,
+              "spreadPct": 2.7,
+              "runs": [
+                748,
+                744,
+                748,
+                728,
+                748,
+                748,
+                740
+              ]
+            },
+            "load.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.scriptMs": {
+              "median": 21.661,
+              "min": 18.308,
+              "max": 26.284,
+              "spreadPct": 36.8,
+              "runs": [
+                25.059,
+                26.284,
+                19.408,
+                19.053,
+                21.661,
+                18.308,
+                25.454
+              ]
+            },
+            "load.taskMs": {
+              "median": 180.556,
+              "min": 165.506,
+              "max": 194.965,
+              "spreadPct": 16.3,
+              "runs": [
+                194.965,
+                186.07,
+                165.506,
+                171.823,
+                175.513,
+                180.556,
+                181.242
+              ]
+            },
+            "load.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.tbtMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "load.transferKB": {
+              "median": 137.3887,
+              "min": 137.3887,
+              "max": 137.3887,
+              "spreadPct": 0,
+              "runs": [
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887,
+                137.3887
+              ]
+            },
+            "load.heapMB": {
+              "median": 2.0788,
+              "min": 2.0786,
+              "max": 2.0788,
+              "spreadPct": 0,
+              "runs": [
+                2.0788,
+                2.0788,
+                2.0788,
+                2.0788,
+                2.0788,
+                2.0786,
+                2.0788
+              ]
+            },
+            "load.nodes": {
+              "median": 137,
+              "min": 137,
+              "max": 137,
+              "spreadPct": 0,
+              "runs": [
+                137,
+                137,
+                137,
+                137,
+                137,
+                137,
+                137
+              ]
+            },
+            "instances.atLoad": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "instances.roots": {
+              "median": 5,
+              "min": 5,
+              "max": 5,
+              "spreadPct": 0,
+              "runs": [
+                5,
+                5,
+                5,
+                5,
+                5,
+                5,
+                5
+              ]
+            },
+            "instances.ready": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowScroll": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.windowResize": {
+              "median": 1,
+              "min": 1,
+              "max": 1,
+              "spreadPct": 0,
+              "runs": [
+                1,
+                1,
+                1,
+                1,
+                1,
+                1,
+                1
+              ]
+            },
+            "listeners.documentScroll": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowPointermove": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowTotal": {
+              "median": 8,
+              "min": 8,
+              "max": 8,
+              "spreadPct": 0,
+              "runs": [
+                8,
+                8,
+                8,
+                8,
+                8,
+                8,
+                8
+              ]
+            },
+            "listeners.cdpJSEventListeners": {
+              "median": 18,
+              "min": 18,
+              "max": 18,
+              "spreadPct": 0,
+              "runs": [
+                18,
+                18,
+                18,
+                18,
+                18,
+                18,
+                18
+              ]
+            },
+            "observers.intersection": {
+              "median": 3,
+              "min": 3,
+              "max": 3,
+              "spreadPct": 0,
+              "runs": [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ]
+            },
+            "observers.resize": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "errors.count": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "listeners.windowScrollPerInstance": {
+              "median": 0.2,
+              "min": 0.2,
+              "max": 0.2,
+              "spreadPct": 0,
+              "runs": [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2
+              ]
+            },
+            "listeners.windowResizePerInstance": {
+              "median": 0.2,
+              "min": 0.2,
+              "max": 0.2,
+              "spreadPct": 0,
+              "runs": [
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2,
+                0.2
+              ]
+            },
+            "media.videoAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "media.posterAtLoad": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idle.busyPct": {
+              "median": 0.2087,
+              "min": 0.1035,
+              "max": 0.2507,
+              "spreadPct": 70.5,
+              "runs": [
+                0.2507,
+                0.2502,
+                0.1035,
+                0.2087,
+                0.2105,
+                0.1555,
+                0.192
+              ]
+            },
+            "idle.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frames": {
+              "median": 210,
+              "min": 210,
+              "max": 210,
+              "spreadPct": 0,
+              "runs": [
+                210,
+                210,
+                210,
+                210,
+                210,
+                210,
+                210
+              ]
+            },
+            "scroll.distancePx": {
+              "median": 6752,
+              "min": 6752,
+              "max": 6752,
+              "spreadPct": 0,
+              "runs": [
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752,
+                6752
+              ]
+            },
+            "scroll.scriptMsPerFrame": {
+              "median": 0.465,
+              "min": 0.4226,
+              "max": 0.4875,
+              "spreadPct": 13.9,
+              "runs": [
+                0.4875,
+                0.4686,
+                0.4226,
+                0.4391,
+                0.464,
+                0.4679,
+                0.465
+              ]
+            },
+            "scroll.taskMsPerFrame": {
+              "median": 1.9088,
+              "min": 1.831,
+              "max": 2.0138,
+              "spreadPct": 9.6,
+              "runs": [
+                1.9792,
+                1.9088,
+                1.8605,
+                1.8942,
+                1.831,
+                1.9651,
+                2.0138
+              ]
+            },
+            "scroll.layoutMsPerFrame": {
+              "median": 0.0213,
+              "min": 0.0186,
+              "max": 0.033,
+              "spreadPct": 67.8,
+              "runs": [
+                0.0232,
+                0.0213,
+                0.0186,
+                0.0282,
+                0.033,
+                0.0195,
+                0.0196
+              ]
+            },
+            "scroll.styleMsPerFrame": {
+              "median": 0.6233,
+              "min": 0.5795,
+              "max": 0.6794,
+              "spreadPct": 16,
+              "runs": [
+                0.6192,
+                0.6168,
+                0.6274,
+                0.6233,
+                0.5795,
+                0.6257,
+                0.6794
+              ]
+            },
+            "scroll.busyPct": {
+              "median": 10.7651,
+              "min": 10.3463,
+              "max": 11.4035,
+              "spreadPct": 9.8,
+              "runs": [
+                11.2117,
+                10.7642,
+                10.5326,
+                10.7651,
+                10.3463,
+                11.1072,
+                11.4035
+              ]
+            },
+            "scroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.longTaskMaxMs": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.frameP50Ms": {
+              "median": 17.6,
+              "min": 17.6,
+              "max": 17.7,
+              "spreadPct": 0.6,
+              "runs": [
+                17.6,
+                17.7,
+                17.6,
+                17.6,
+                17.6,
+                17.6,
+                17.6
+              ]
+            },
+            "scroll.frameP95Ms": {
+              "median": 18.1,
+              "min": 18.1,
+              "max": 18.2,
+              "spreadPct": 0.6,
+              "runs": [
+                18.1,
+                18.1,
+                18.1,
+                18.2,
+                18.2,
+                18.2,
+                18.1
+              ]
+            },
+            "scroll.frameP99Ms": {
+              "median": 18.5,
+              "min": 18.4,
+              "max": 18.6,
+              "spreadPct": 1.1,
+              "runs": [
+                18.5,
+                18.5,
+                18.6,
+                18.5,
+                18.6,
+                18.6,
+                18.4
+              ]
+            },
+            "scroll.droppedPct": {
+              "median": 0,
+              "min": 0,
+              "max": 0.4739,
+              "spreadPct": null,
+              "runs": [
+                0,
+                0,
+                0,
+                0.4739,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "scroll.rafPerFrame": {
+              "median": 1.019,
+              "min": 1.019,
+              "max": 1.019,
+              "spreadPct": 0,
+              "runs": [
+                1.019,
+                1.019,
+                1.019,
+                1.019,
+                1.019,
+                1.019,
+                1.019
+              ]
+            },
+            "scroll.rafPerSec": {
+              "median": 53.9138,
+              "min": 53.6327,
+              "max": 54.0336,
+              "spreadPct": 0.7,
+              "runs": [
+                53.8663,
+                53.6327,
+                53.9478,
+                54.0336,
+                53.9138,
+                53.8487,
+                54.0268
+              ]
+            },
+            "total.cls": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "instances.afterScroll": {
+              "median": 4,
+              "min": 4,
+              "max": 4,
+              "spreadPct": 0,
+              "runs": [
+                4,
+                4,
+                4,
+                4,
+                4,
+                4,
+                4
+              ]
+            },
+            "idleAfterScroll.rafPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.scriptMsPerSec": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "idleAfterScroll.busyPct": {
+              "median": 0.0746,
+              "min": 0.0561,
+              "max": 0.0841,
+              "spreadPct": 37.5,
+              "runs": [
+                0.0735,
+                0.0697,
+                0.0561,
+                0.075,
+                0.0746,
+                0.0809,
+                0.0841
+              ]
+            },
+            "idleAfterScroll.longTasks": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.cycles": {
+              "median": 20,
+              "min": 20,
+              "max": 20,
+              "spreadPct": 0,
+              "runs": [
+                20,
+                20,
+                20,
+                20,
+                20,
+                20,
+                20
+              ]
+            },
+            "leak.heapGrowthKBPerCycle": {
+              "median": 2.023,
+              "min": 2.0227,
+              "max": 2.2396,
+              "spreadPct": 10.7,
+              "runs": [
+                2.2396,
+                2.023,
+                2.023,
+                2.2396,
+                2.023,
+                2.023,
+                2.0227
+              ]
+            },
+            "leak.heapGrowthKB": {
+              "median": 40.4609,
+              "min": 40.4531,
+              "max": 44.793,
+              "spreadPct": 10.7,
+              "runs": [
+                44.793,
+                40.4609,
+                40.4609,
+                44.793,
+                40.4609,
+                40.4609,
+                40.4531
+              ]
+            },
+            "leak.listenersDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.nodesDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.instancesDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "leak.windowListenersDelta": {
+              "median": 0,
+              "min": 0,
+              "max": 0,
+              "spreadPct": 0,
+              "runs": [
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          "info": {
+            "liveListeners": {
+              "other.change": 1,
+              "document.click": 1,
+              "window.scroll": 1,
+              "window.focusin": 1,
+              "window.resize": 1,
+              "window.__playwright_global_listeners_check__": 1,
+              "window.mousemove": 1,
+              "window.pointerdown": 1,
+              "window.pointerup": 1,
+              "window.touchstart": 1,
+              "window.touchend": 1,
+              "window.touchcancel": 1,
+              "window.mousedown": 1,
+              "window.mouseup": 1,
+              "window.click": 1,
+              "window.auxclick": 1,
+              "window.dblclick": 1,
+              "window.contextmenu": 1
+            },
+            "errors": [],
+            "hasEngine": true
+          }
+        }
+      },
+      "derived": {}
+    }
+  }
+}

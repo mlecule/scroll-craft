@@ -37,7 +37,7 @@ const selected = MUTATIONS.filter((m) => !only || only.includes(m.id) || only.in
 if (!selected.length) { console.error("no mutation matches --only"); process.exit(2); }
 
 // ---------------------------------------------------------------- temp tree
-const COPY = ["wordpress/scroll-craft-wp", "plugins", "packages", "tests", "tools", "docs", "node_modules/playwright-core", "package.json", "LICENSE", "README.md", "EXAMPLES.md", "ROADMAP.md", "CLAUDE.md"];
+const COPY = ["wordpress/scroll-craft-wp", "wordpress/scroll-craft-ai", "plugins", "packages", "tests", "tools", "docs", "node_modules/playwright-core", "package.json", "LICENSE", "README.md", "EXAMPLES.md", "ROADMAP.md", "CLAUDE.md"];
 const SKIP = (p) => /[\\/](\.artifacts|\.git)([\\/]|$)/.test(p);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), "sc-mutation-"));
 if (path.resolve(root) === REAL || !path.resolve(root).startsWith(path.resolve(os.tmpdir()))) throw new Error("refusing to run outside a temp directory");

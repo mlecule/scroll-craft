@@ -23,7 +23,12 @@
     "perf:bench": "node tests/perf/bench.mjs",
     "perf:check": "node tools/perf-check.mjs",
     "perf:lhci": "node tools/perf-lhci.mjs",
-    "perf:profile": "node tests/perf/profile.mjs"
+    "perf:profile": "node tests/perf/profile.mjs",
+    "sbom": "node tools/sbom.mjs",
+    "sbom:check": "node tools/sbom.mjs --check",
+    "package:html": "node tools/build-html-zip.mjs",
+    "release:manifest": "node tools/release-manifest.mjs build",
+    "release:verify": "node tools/release-manifest.mjs verify"
   },
   "devDependencies": {
     "axe-core": "4.14.1",

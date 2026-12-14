@@ -122,10 +122,10 @@ test("version consistency: a version bump on one side only is an error with a cl
   const dir = repoCopy();
   const pj = path.join(dir, "packages/engine/package.json");
   const j = JSON.parse(fs.readFileSync(pj, "utf8"));
-  fs.writeFileSync(pj, JSON.stringify({ ...j, version: "1.0.1" }, null, 2));
+  fs.writeFileSync(pj, JSON.stringify({ ...j, version: "9.9.9" }, null, 2));
   const p = versionProblems(dir);
   assert.equal(p.length, 1);
-  assert.match(p[0], /engine version mismatch: src\/scrollcraft\.js says 1\.0\.0, packages\/engine\/package\.json says 1\.0\.1/);
+  assert.match(p[0], new RegExp(`engine version mismatch: src/scrollcraft\\.js says ${j.version.replace(/\./g, "\\.")}, packages/engine/package\\.json says 9\\.9\\.9`));
   assert.ok(check(dir).length >= 1);
   assert.throws(() => build(dir), /inconsistent/);
   fs.writeFileSync(pj, JSON.stringify({ ...j, private: false }, null, 2));

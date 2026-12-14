@@ -14,11 +14,11 @@ $GLOBALS['sc_hooks'] = array();
 require dirname( __DIR__, 2 ) . '/scroll-craft-ai.php';
 ok( array( 'plugins_loaded' ) === array_keys( $GLOBALS['sc_hooks'] ), 'loading the plugin file hooks only plugins_loaded', json_encode( array_keys( $GLOBALS['sc_hooks'] ) ) );
 ok( 1 === count( $GLOBALS['sc_activation'] ?? array() ) && 'scroll_craft_ai_activate' === $GLOBALS['sc_activation'][0][1], 'one activation hook' );
-ok( '0.4.0' === SCROLL_CRAFT_AI_VERSION && '8.2' === SCROLL_CRAFT_AI_MIN_PHP && '6.6' === SCROLL_CRAFT_AI_MIN_WP, 'version and minimums match the core plugin' );
+ok( '0.5.0-rc.1' === SCROLL_CRAFT_AI_VERSION && '8.2' === SCROLL_CRAFT_AI_MIN_PHP && '6.6' === SCROLL_CRAFT_AI_MIN_WP, 'version and minimums match the core plugin' );
 ok( '' === scroll_craft_ai_requirements_error(), 'requirements are met on this PHP' );
 preg_match( '/^\s*\*\s*Version:\s*(\S+)/m', (string) file_get_contents( dirname( __DIR__, 2 ) . '/scroll-craft-ai.php' ), $v );
 preg_match( '/^Stable tag:\s*(\S+)/m', (string) file_get_contents( dirname( __DIR__, 2 ) . '/readme.txt' ), $rt );
-ok( ( $v[1] ?? '' ) === '0.4.0' && ( $rt[1] ?? '' ) === '0.4.0', 'plugin header and readme.txt both say 0.4.0' );
+ok( ( $v[1] ?? '' ) === '0.5.0-rc.1' && ( $rt[1] ?? '' ) === '0.5.0-rc.1', 'plugin header and readme.txt both say 0.5.0-rc.1' );
 $header = (string) file_get_contents( dirname( __DIR__, 2 ) . '/scroll-craft-ai.php' );
 ok( str_contains( $header, 'Text Domain:       scroll-craft-ai' ) && str_contains( $header, 'Requires PHP:      8.2' ) && str_contains( $header, 'Requires at least: 6.6' ), 'header: text domain, PHP and WordPress minimums' );
 

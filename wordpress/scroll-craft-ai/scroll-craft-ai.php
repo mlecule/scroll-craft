@@ -3,7 +3,7 @@
  * Plugin Name:       Scroll Craft AI (optional add-on)
  * Plugin URI:        https://github.com/mlecule/scroll-craft
  * Description:       Optional add-on for Scroll Craft. Off by default. Lets an administrator-approved AI provider or an MCP client suggest, create and edit scenes through the same validation as human input. Sends nothing anywhere until you press Send on a preview.
- * Version:           0.4.0
+ * Version:           0.5.0-rc.1
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Scroll Craft contributors
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SCROLL_CRAFT_AI_VERSION', '0.4.0' );
+define( 'SCROLL_CRAFT_AI_VERSION', '0.5.0-rc.1' );
 define( 'SCROLL_CRAFT_AI_FILE', __FILE__ );
 define( 'SCROLL_CRAFT_AI_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SCROLL_CRAFT_AI_MIN_PHP', '8.2' );

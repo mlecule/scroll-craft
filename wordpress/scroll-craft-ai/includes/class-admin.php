@@ -80,6 +80,7 @@ final class Admin {
 		}
 		$html .= self::privacy();
 		$html .= self::settings_form();
+		$html .= self::usage();
 		$html .= '' !== $step ? $step : self::tool_form();
 		return $html . '</div>';
 	}
@@ -111,6 +112,39 @@ final class Admin {
 			$h .= '<li>' . esc_html( $line ) . '</li>';
 		}
 		return $h . '</ul>';
+	}
+
+	/**
+	 * Read-only usage and audit view: this month's counted spend and the most recent requests.
+	 * Shows only counters (who, what kind, which provider, estimated and counted cost, basis, outcome); never prompts, replies, keys or tokens.
+	 */
+	private static function usage(): string {
+		$s   = Settings::all();
+		$cap = (float) $s['monthly_cost_cap'];
+		$h   = '<h2>' . esc_html__( 'Usage and spending safeguards', 'scroll-craft-ai' ) . '</h2>';
+		$h  .= '<p>' . esc_html(
+			sprintf(
+				/* translators: 1: month 2: amount counted 3: cap text */
+				__( 'Counted this month (%1$s, UTC): %2$s. %3$s', 'scroll-craft-ai' ),
+				gmdate( 'Y-m', Clock::now() ),
+				number_format_i18n( Limits::spent(), 4 ),
+				$cap > 0 ? sprintf( /* translators: %s: amount */ __( 'Monthly cap: %s.', 'scroll-craft-ai' ), number_format_i18n( $cap, 2 ) ) : __( 'No monthly cap is set, so spending is not limited by money (the request-count limits still apply).', 'scroll-craft-ai' )
+			)
+		) . '</p>';
+		$h  .= '<p class="description">' . esc_html__( 'These amounts are estimates in the currency you entered your prices in. A row marked "estimate" uses your per-request figure; "usage_priced" multiplies provider-reported token counts by your prices; "reported" is a cost the provider itself returned. Your provider invoice is the authority, not this page.', 'scroll-craft-ai' ) . '</p>';
+		$rows = Limits::audit( 20 );
+		if ( array() === $rows ) {
+			return $h . '<p>' . esc_html__( 'No requests have been counted yet.', 'scroll-craft-ai' ) . '</p>';
+		}
+		$h .= '<table class="widefat striped" style="max-width:60rem"><thead><tr>';
+		foreach ( array( __( 'When (UTC)', 'scroll-craft-ai' ), __( 'User', 'scroll-craft-ai' ), __( 'Action', 'scroll-craft-ai' ), __( 'Provider', 'scroll-craft-ai' ), __( 'Estimated', 'scroll-craft-ai' ), __( 'Counted', 'scroll-craft-ai' ), __( 'Basis', 'scroll-craft-ai' ), __( 'Outcome', 'scroll-craft-ai' ) ) as $th ) {
+			$h .= '<th scope="col">' . esc_html( $th ) . '</th>';
+		}
+		$h .= '</tr></thead><tbody>';
+		foreach ( $rows as $r ) {
+			$h .= '<tr><td>' . esc_html( gmdate( 'Y-m-d H:i', (int) $r['ts'] ) ) . '</td><td>' . esc_html( (string) (int) $r['user_id'] ) . '</td><td>' . esc_html( (string) $r['op'] ) . '</td><td>' . esc_html( (string) $r['provider'] ) . '</td><td>' . esc_html( number_format_i18n( (int) $r['est_micro'] / Limits::MICRO, 4 ) ) . '</td><td>' . esc_html( number_format_i18n( (int) $r['actual_micro'] / Limits::MICRO, 4 ) ) . '</td><td>' . esc_html( (string) $r['source'] ) . '</td><td>' . esc_html( (string) $r['status'] ) . '</td></tr>';
+		}
+		return $h . '</tbody></table>';
 	}
 
 	/**

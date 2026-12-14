@@ -135,6 +135,25 @@ Ledger::backend()->fail_in = 5; // 4 rate counters and the budget succeed; the a
 $svc->ai_run( 'create_scene', array( 'brief' => 'a' ), $pv['authorisation_token'] ?? '' );
 ok( 1 === array_sum( array_map( static fn( $r ) => $r[0], Ledger::backend()->rows ) ) && 0.0 === Limits::spent() && 0 === count( Ledger::backend()->audit ), 'a half-made reservation is rolled back completely', json_encode( Ledger::backend()->rows ) );
 
+// The budget write itself fails (4 rate counters succeed, the 5th write errors): refuse, send nothing, give the counters back.
+list( $svc, $t ) = $fresh( $http + array( 'monthly_cost_cap' => 5.0 ) );
+$pv = $svc->ai_preview( 'create_scene', array( 'brief' => 'a' ) );
+Ledger::backend()->fail_in = 4;
+$r = $svc->ai_run( 'create_scene', array( 'brief' => 'a' ), $pv['authorisation_token'] );
+ok( 'ledger_unavailable' === ( $r['code'] ?? '' ) && 0 === count( $t->requests ) && 1 === array_sum( array_map( static fn( $x ) => $x[0], Ledger::backend()->rows ) ), 'a failing budget write refuses the request and rolls the rate counters back', json_encode( array( $r['code'] ?? $r, Ledger::backend()->rows ) ) );
+
+// A budget refusal (cap reached) also gives the rate counters back, so a refused request does not use up the hourly allowance.
+list( $svc, $t ) = $fresh( $http + array( 'monthly_cost_cap' => 0.3 ) );
+$pv = $svc->ai_preview( 'create_scene', array( 'brief' => 'a' ) );
+$r  = $svc->ai_run( 'create_scene', array( 'brief' => 'a' ), $pv['authorisation_token'] );
+ok( 'budget_exhausted' === ( $r['code'] ?? '' ) && 1 === array_sum( array_map( static fn( $x ) => $x[0], Ledger::backend()->rows ) ), 'a budget refusal leaves the rate counters untouched (only the preview counter remains)', json_encode( Ledger::backend()->rows ) );
+
+// No token can be handed out when it could not be stored (the second write of a preview is the token itself).
+list( $svc, $t ) = $fresh( $http );
+Ledger::backend()->fail_in = 1;
+$pv = $svc->ai_preview( 'create_scene', array( 'brief' => 'a' ) );
+ok( empty( $pv['ok'] ) && 'ledger_unavailable' === ( $pv['code'] ?? '' ) && ! isset( $pv['authorisation_token'] ), 'a preview whose token could not be stored reports failure and returns no token', json_encode( $pv['code'] ?? $pv ) );
+
 // ---- cap race: only as many reservations as fit ------------------------------------------------------------------
 sc_reset();
 $s  = array( 'user_hour' => 100, 'user_day' => 100, 'site_hour' => 100, 'site_day' => 100, 'monthly_cost_cap' => 1.0 );

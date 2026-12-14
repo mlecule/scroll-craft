@@ -112,6 +112,14 @@ ok( str_contains( $again, 'already used' ) && ! str_contains( $again, 'checked p
 $hostile = Admin::render( array_merge( $post, array( 'sc_ai_action' => 'send', 'token' => '' ) ) );
 ok( str_contains( $hostile, 'press Send to authorise' ) && ! str_contains( $hostile, '<script>alert' ), 'send without a token is refused and escaped' );
 
+// Usage view: counters only, escaped, never secrets.
+$GLOBALS['sc_none'] = 0;
+\ScrollCraftAI\Ledger::backend()->audit_add( array( 'ts' => 1700000000, 'user_id' => 7, 'op' => '<b>create_scene</b>', 'provider' => 'http', 'month' => '202311', 'est_micro' => 20000, 'source' => 'usage_priced', 'status' => 'ok' ) );
+$use = Admin::render( array() );
+ok( str_contains( $use, 'Usage and spending safeguards' ) && str_contains( $use, 'usage_priced' ) && str_contains( $use, '0.0200' ), 'the usage view lists counted requests with their basis' );
+ok( ! str_contains( $use, '<b>create_scene</b>' ) && str_contains( $use, '&lt;b&gt;create_scene' ), 'audit text is escaped in the usage view' );
+ok( ! str_contains( $use, $canary ), 'the usage view never shows credentials' );
+
 // Kill switch is announced.
 putenv( 'SCROLL_CRAFT_AI_DISABLED=true' );
 ok( str_contains( Admin::render( array() ), 'switched off by the SCROLL_CRAFT_AI_DISABLED' ), 'the kill switch is shown on the settings page' );

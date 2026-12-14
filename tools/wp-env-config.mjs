@@ -2,6 +2,8 @@
 // Writes wordpress/.wp-env.json for one matrix cell.
 //   node tools/wp-env-config.mjs --core 6.6.2 --php 8.2      (minimum supported)
 //   node tools/wp-env-config.mjs --core latest --php 8.3     (current stable)
+//   node tools/wp-env-config.mjs --core latest --php 8.4 --elementor latest   (Elementor Free: a pinned version such as 3.28.4, or "latest")
+//   --extra-plugins "slug:version,slug:version"   optional third-party plugins for compatibility cells (WordPress.org downloads)
 // The plugin under test is NOT mapped into plugins/: it is installed from the built ZIP (tests/wp).
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +13,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (n, d) => { const i = process.argv.indexOf("--" + n); return i > 0 ? process.argv[i + 1] : d; };
 const core = arg("core", "latest");
 const php = arg("php", "8.2");
+const elementorArg = arg("elementor", "3.28.4");
+const extra = arg("extra-plugins", "").split(",").filter(Boolean).map((e) => { const [slug, ver] = e.split(":"); if (!/^[a-z0-9-]+$/.test(slug) || !/^(latest|\d+(\.\d+)*)$/.test(ver || "latest")) throw new Error("bad --extra-plugins entry " + e); return !ver || ver === "latest" ? `https://downloads.wordpress.org/plugin/${slug}.latest-stable.zip` : `https://downloads.wordpress.org/plugin/${slug}.${ver}.zip`; });
 // Third-party versions are pinned exactly; the versions that actually ran are printed by the CI job and recorded in dist/wp-findings.json.
 export const PINS = {
   elementor: "https://downloads.wordpress.org/plugin/elementor.3.28.4.zip",
@@ -22,7 +26,7 @@ export const PINS = {
 const cfg = {
   core: core === "latest" ? null : `WordPress/WordPress#${core}`,
   phpVersion: php,
-  plugins: [PINS.elementor, PINS["plugin-check"]],
+  plugins: [elementorArg === "latest" ? "https://downloads.wordpress.org/plugin/elementor.latest-stable.zip" : `https://downloads.wordpress.org/plugin/elementor.${elementorArg}.zip`, PINS["plugin-check"], ...extra],
   themes: [PINS.twentytwentyfour, PINS.twentytwentyone, PINS["hello-elementor"]],
   port: 8888,
   testsPort: 8889,
@@ -36,4 +40,4 @@ const cfg = {
   },
 };
 fs.writeFileSync(path.join(ROOT, "wordpress", ".wp-env.json"), JSON.stringify(cfg, null, 2) + "\n");
-console.log(`wrote wordpress/.wp-env.json (core ${core}, PHP ${php})`);
+console.log(`wrote wordpress/.wp-env.json (core ${core}, PHP ${php}, Elementor ${elementorArg}${extra.length ? ", extra plugins " + extra.length : ""})`);

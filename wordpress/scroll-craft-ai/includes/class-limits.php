@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Limits {
 
-	private const MICRO = 1000000;
+	public const MICRO = 1000000;
 
 	/**
 	 * Convert a cost in budget units to micro-units.

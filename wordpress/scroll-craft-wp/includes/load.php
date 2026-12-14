@@ -22,6 +22,7 @@ require_once __DIR__ . '/class-html-export.php';
 require_once __DIR__ . '/class-library.php';
 require_once __DIR__ . '/class-library-rest.php';
 require_once __DIR__ . '/class-admin.php';
+require_once __DIR__ . '/class-welcome.php';
 require_once __DIR__ . '/class-elementor-scene.php';
 require_once __DIR__ . '/class-elementor.php';
 require_once __DIR__ . '/class-plugin.php';

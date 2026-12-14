@@ -17,6 +17,7 @@ export const COMMANDS = {
   "engine-browser": { name: "node --test tests/engine-browser.test.mjs", bin: "node", args: ["--test", "--test-timeout=60000", "tests/engine-browser.test.mjs"], env: BROWSER, timeout: 150000 },
   "preview-frame": { name: "node --test tests/wp-preview-frame.test.mjs", bin: "node", args: ["--test", "--test-timeout=60000", "tests/wp-preview-frame.test.mjs"], env: { ...PHP, ...BROWSER }, timeout: 180000 },
   "layouts": { name: "node --test tests/wp-layouts.test.mjs", bin: "node", args: ["--test", "--test-timeout=60000", "tests/wp-layouts.test.mjs"], env: { ...PHP, ...BROWSER }, timeout: 300000 },
+  "ai-php": { name: "php scroll-craft-ai/tests/php/run.php", bin: "php", args: ["wordpress/scroll-craft-ai/tests/php/run.php"], env: PHP, timeout: 180000 },
   "wp-renderer": { name: "node --test tests/wp-renderer.test.mjs", bin: "node", args: ["--test", "tests/wp-renderer.test.mjs"], env: { ...PHP, ...BROWSER } },
 };
 
@@ -26,6 +27,7 @@ const LIBREST = INC + "class-library-rest.php", LIB = INC + "class-library.php";
 const LIBDIR = "plugins/nateherk-design/skills/scroll-craft/scripts/lib/";
 const ENGINES = ["plugins/nateherk-design/skills/scroll-craft/engine/scrollcraft.js", "wordpress/scroll-craft-wp/assets/engine/scrollcraft.js"];
 
+const AI = "wordpress/scroll-craft-ai/includes/";
 const M = (id, area, file, search, replace, what, extra = {}) => ({ id, area, file, search, replace, what, existing: ["php-suite"], added: area === "scene validator" || area === "scene exchange" ? ["guards"] : [], ...extra });
 
 export const MUTATIONS = [
@@ -110,4 +112,24 @@ export const MUTATIONS = [
   M("preview-frame-source", "preview frame", "wordpress/scroll-craft-wp/assets/preview-inner.js", "if ( e.source !== parent ) { return; }", "", "the preview frame obeys messages from any window", { existing: [], added: ["preview-frame"] }),
   M("preview-frame-sandbox", "preview frame", "wordpress/scroll-craft-wp/assets/preview.js", "frame.setAttribute( 'sandbox', 'allow-scripts' );", "frame.setAttribute( 'sandbox', 'allow-scripts allow-same-origin' );", "the preview frame gets same-origin access to the editor", { existing: [], added: ["preview-frame"] }),
   M("motion-pause-stops", "accessibility", "wordpress/scroll-craft-wp/assets/frontend.js", "window.sessionStorage.setItem( MOTION_KEY", "window.sessionStorage.setItem( MOTION_KEYX", "the Pause animations choice is no longer remembered", { existing: [], added: ["layouts"] }),
+  // ---- Phase 6: AI add-on durable ledger, authorisation, spending limits, pinned transport
+  M("ai-auth-payload-bound", "ai authorisation", AI + "class-authorisation.php", "|| ! hash_equals( (string) $data['hash'], $payload_hash ) ) {", ") {", "a token authorises a different payload", { existing: ["ai-php"], added: [] }),
+  M("ai-auth-user-bound", "ai authorisation", AI + "class-authorisation.php", "if ( (int) $data['user'] !== $user_id ||", "if (", "a token authorises another user", { existing: ["ai-php"], added: [] }),
+  M("ai-auth-expiry", "ai authorisation", AI + "class-authorisation.php", "|| Clock::now() > (int) $data['exp'] ) {", ") {", "an expired token is accepted", { existing: ["ai-php"], added: [] }),
+  M("ai-auth-fail-closed-issue", "ai authorisation", AI + "class-authorisation.php", "if ( ! $ledger->put_once( self::key( $token ), $value, $now + self::TTL + 30 ) ) {\n\t\t\treturn '';\n\t\t}", "$ledger->put_once( self::key( $token ), $value, $now + self::TTL + 30 );", "a token is handed out even though it could not be stored", { existing: ["ai-php"], added: [] }),
+  M("ai-auth-ready-check", "ai authorisation", AI + "class-authorisation.php", "if ( ! $ledger->ready() ) {\n\t\t\treturn $fail( 'ledger_unavailable'", "if ( false ) {\n\t\t\treturn $fail( 'ledger_unavailable'", "redeeming does not fail closed when the ledger is unavailable", { existing: ["ai-php"], added: [] }),
+  M("ai-limits-null-is-ok", "ai limits", AI + "class-limits.php", "$r   = $ledger->add_below( $key, 1, $t[3], Clock::now() + $t[2] + 60 );\n\t\t\tif ( true !== $r ) {", "$r   = $ledger->add_below( $key, 1, $t[3], Clock::now() + $t[2] + 60 );\n\t\t\tif ( false === $r ) {", "a ledger error counts as 'limit passed' (fails open)", { existing: ["ai-php"], added: [] }),
+  M("ai-limits-budget-null-ok", "ai limits", AI + "class-limits.php", "$r = $ledger->add_below( $skey, $micro, $cap, Clock::now() + 60 * DAY_IN_SECONDS );\n\t\t\tif ( true !== $r ) {", "$r = $ledger->add_below( $skey, $micro, $cap, Clock::now() + 60 * DAY_IN_SECONDS );\n\t\t\tif ( false === $r ) {", "a budget ledger error counts as 'budget passed' (fails open)", { existing: ["ai-php"], added: [] }),
+  M("ai-limits-rollback", "ai limits", AI + "class-limits.php", "$undo();\n\t\t\t\treturn null === $r\n\t\t\t\t\t? $deny( 'ledger_unavailable', __( 'The add-on\\'s budget", "return null === $r\n\t\t\t\t\t? $deny( 'ledger_unavailable', __( 'The add-on\\'s budget", "a refused budget leaves the rate counters incremented", { existing: ["ai-php"], added: [] }),
+  M("ai-limits-audit-required", "ai limits", AI + "class-limits.php", "if ( $audit <= 0 ) {", "if ( false ) {", "a request may be sent without an audit record", { existing: ["ai-php"], added: [] }),
+  M("ai-limits-unsent-refund", "ai limits", AI + "class-limits.php", "if ( ! $sent ) {\n\t\t\tif ( $micro > 0 ) {\n\t\t\t\t$ledger->add( $skey, -$micro, 0 );\n\t\t\t}", "if ( ! $sent ) {\n\t\t\tif ( false ) {\n\t\t\t\t$ledger->add( $skey, -$micro, 0 );\n\t\t\t}", "a request that never left the server still costs budget", { existing: ["ai-php"], added: [] }),
+  M("ai-limits-actual-settle", "ai limits", AI + "class-limits.php", "$ledger->add( $skey, $actual_micro - $micro, 0 );", "", "provider-reported usage is not applied to the month's total", { existing: ["ai-php"], added: [] }),
+  M("ai-service-reserve-before-send", "ai service", AI + "class-service.php", "if ( ! $lim['ok'] || ! isset( $lim['reservation'] ) ) {", "if ( false ) {", "a refused reservation does not stop the request", { existing: ["ai-php"], added: [] }),
+  M("ai-service-token-required", "ai service", AI + "class-service.php", "if ( '' === $token ) {\n\t\t\treturn self::fail( 'ledger_unavailable'", "if ( false ) {\n\t\t\treturn self::fail( 'ledger_unavailable'", "a preview without a stored token still reports success", { existing: ["ai-php"], added: [] }),
+  M("ai-transport-ip-check", "ai transport", AI + "class-wp-transport.php", "if ( ! (bool) ( $this->ip_ok )( $ip ) ) {", "if ( false ) {", "resolved addresses are not checked before connecting", { existing: ["ai-php"], added: [] }),
+  M("ai-transport-pin-applied", "ai transport", AI + "class-wp-transport.php", "if ( ! $applied ) {", "if ( false ) {", "an unpinned request is accepted", { existing: ["ai-php"], added: [] }),
+  M("ai-transport-no-redirect", "ai transport", AI + "class-wp-transport.php", "'redirection'         => 0,", "'redirection'         => 5,", "the transport follows redirects by itself", { existing: ["ai-php"], added: [] }),
+  M("ai-transport-sslverify", "ai transport", AI + "class-wp-transport.php", "'sslverify'           => true,", "'sslverify'           => false,", "TLS certificates are not verified", { existing: ["ai-php"], added: [] }),
+  M("ai-urlguard-private", "ai url guard", AI + "class-url-guard.php", "if ( ! self::public_ip( $ip ) ) {\n\t\t\t\treturn $fail( 'private_ip'", "if ( false ) {\n\t\t\t\treturn $fail( 'private_ip'", "private addresses are accepted by the URL guard", { existing: ["ai-php"], added: [] }),
+  M("ai-urlguard-allowlist", "ai url guard", AI + "class-url-guard.php", "if ( ! self::host_allowed( $host, $allowed ) ) {", "if ( false ) {", "the host allow-list is not enforced", { existing: ["ai-php"], added: [] }),
 ];

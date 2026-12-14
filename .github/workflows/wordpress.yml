@@ -83,11 +83,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: "WP 6.6.2 (minimum) + PHP 8.2", core: "6.6.2", php: "8.2", expect: "6.6" }
-          - { name: "WP latest stable + PHP 8.3", core: "latest", php: "8.3", expect: "" }
-          # A middle point between the minimum and latest: the last 6.8 release on PHP 8.4 (8.4 is the newest PHP
-          # the plugin header allows testing against that WordPress 6.8 supports). Same assertions as the others.
-          - { name: "WP 6.8.13 + PHP 8.4", core: "6.8.13", php: "8.4", expect: "6.8" }
+          # elementor: the Elementor Free version installed into the cell ("latest" = current stable at run time).
+          - { name: "WP 6.6.2 (minimum) + PHP 8.2 + Elementor 3.28.4", core: "6.6.2", php: "8.2", expect: "6.6", elementor: "3.28.4" }
+          - { name: "WP latest stable + PHP 8.3 + Elementor 3.28.4", core: "latest", php: "8.3", expect: "", elementor: "3.28.4" }
+          # A middle point between the minimum and latest: the last 6.8 release on PHP 8.4. Same assertions as the others.
+          - { name: "WP 6.8.13 + PHP 8.4 + Elementor 3.28.4", core: "6.8.13", php: "8.4", expect: "6.8", elementor: "3.28.4" }
+          # CURRENT Elementor Free (resolved at run time; the version that ran is printed and recorded in wp-findings.json),
+          # on PHP 8.3 and PHP 8.4. The older-Elementor-on-8.4 first-request problem (docs/COMPATIBILITY.md) is NOT hidden by
+          # a warm-up request in these cells: the suite's first request is the first request.
+          - { name: "WP latest + PHP 8.3 + Elementor current", core: "latest", php: "8.3", expect: "", elementor: "latest" }
+          - { name: "WP latest + PHP 8.4 + Elementor current", core: "latest", php: "8.4", expect: "", elementor: "latest" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -109,7 +114,7 @@ jobs:
       - name: Build the installable ZIP
         run: npm run wp:zip
       - name: Write the wp-env config for this matrix cell
-        run: node tools/wp-env-config.mjs --core "${{ matrix.core }}" --php "${{ matrix.php }}"
+        run: node tools/wp-env-config.mjs --core "${{ matrix.core }}" --php "${{ matrix.php }}" --elementor "${{ matrix.elementor }}"
       - name: Start WordPress
         working-directory: wordpress
         run: npx wp-env start
@@ -130,6 +135,38 @@ jobs:
           SCROLLCRAFT_REQUIRE_WP: "1"
           SCROLLCRAFT_REQUIRE_BROWSER: "1"
           SCROLLCRAFT_EXPECT_WP: ${{ matrix.expect }}
+      - name: Build and install the optional AI add-on ZIP
+        run: |
+          npm run package:ai
+          cd wordpress
+          # The real-WordPress suite above ends with the core plugin uninstalled (it tests uninstall): put it back first.
+          zip_wp="$(ls ../dist/scroll-craft-wp-*.zip | head -n1 | xargs basename)"
+          zip_ai="$(ls ../dist/scroll-craft-ai-*.zip | head -n1 | xargs basename)"
+          npx wp-env run cli wp plugin install "wp-content/sc/dist/$zip_wp" --activate --force
+          npx wp-env run cli wp plugin install "wp-content/sc/dist/$zip_ai" --activate --force
+      - name: AI add-on PHP unit tests inside the container (PHP ${{ matrix.php }})
+        working-directory: wordpress
+        run: npx wp-env run cli php wp-content/sc/wordpress/scroll-craft-ai/tests/php/run.php
+      - name: AI add-on on real WordPress (mock provider only; no network)
+        working-directory: wordpress
+        run: |
+          npx wp-env run cli wp eval-file wp-content/sc/seed/test-ai-addon.php | tee "$RUNNER_TEMP/ai.txt"
+          grep -q 'AI-ADDON:' "$RUNNER_TEMP/ai.txt" && ! grep -q '"failed":[1-9]' "$RUNNER_TEMP/ai.txt"
+      - name: "AI ledger, real database, parallel processes (tokens, caps, budget; destructive step allowed: disposable site)"
+        working-directory: wordpress
+        run: |
+          SC_ALLOW_DESTRUCTIVE=1 npx wp-env run cli wp eval-file wp-content/sc/seed/test-ai-ledger.php | tee "$RUNNER_TEMP/ledger.txt"
+          grep -q '"failed":0' "$RUNNER_TEMP/ledger.txt"
+      - name: AI transport against the local TLS fixture (pinned connections; no external request)
+        working-directory: wordpress
+        run: |
+          npx wp-env run cli wp eval-file wp-content/sc/seed/test-ai-transport.php | tee "$RUNNER_TEMP/transport.txt"
+          grep -q '"failed":0' "$RUNNER_TEMP/transport.txt"
+      - name: Library security suite (synthetic users)
+        working-directory: wordpress
+        run: |
+          npx wp-env run cli wp eval-file wp-content/sc/seed/test-library-security.php | tee "$RUNNER_TEMP/sec.txt"
+          grep -q '"failed":0' "$RUNNER_TEMP/sec.txt"
       - name: Keep editor screenshots when the suite fails
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -149,6 +186,12 @@ jobs:
           #   trademarked_term             the slug contains "wp"; only matters for a WordPress.org submission
           npx wp-env run cli wp plugin check scroll-craft-wp --format=table --exclude-directories=assets/engine --ignore-codes=outdated_tested_upto_header,trademarked_term | tee "$RUNNER_TEMP/plugin-check.txt"
           if grep -qP '\t(ERROR|WARNING)\t' "$RUNNER_TEMP/plugin-check.txt"; then echo "Plugin Check reported findings"; exit 1; fi
+      - name: Plugin Check for the optional AI add-on (same rules; the AI add-on has no engine directory and no ignored codes except the two above)
+        if: success() || failure()
+        working-directory: wordpress
+        run: |
+          npx wp-env run cli wp plugin check scroll-craft-ai --format=table --ignore-codes=outdated_tested_upto_header,trademarked_term | tee "$RUNNER_TEMP/plugin-check-ai.txt"
+          if grep -qP '\t(ERROR|WARNING)\t' "$RUNNER_TEMP/plugin-check-ai.txt"; then echo "Plugin Check reported findings for scroll-craft-ai"; exit 1; fi
       - name: Container logs on failure
         if: failure()
         working-directory: wordpress

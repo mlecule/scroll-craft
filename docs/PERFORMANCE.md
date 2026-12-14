@@ -335,3 +335,51 @@ The clearest timing gains are on the throttled mobile profile at scale: main-thr
 - The `hero` case (section at the top of the page) still fetches its clip during load, competing with the poster. The off-screen lazy mount does not help a section that is on screen at load.
 - A 5-run comparison cannot show differences under about 30%; use `--runs 9` for anything closer.
 - Lighthouse CI was not re-run for 0.4.0 here (baseline was already 1.00 in all four categories); the CI job exists but has not executed on GitHub.
+
+## 10. Phase 6 closeout (engine 1.1.0, label `eq-after-1.1.0`)
+
+**What changed.** Engine 1.1.0 (plugin 1.0.0-rc.1) holds scroll-video clip downloads until the visitor first scrolls, or until 3 seconds after the window `load` event, whichever comes first (`clipGate` / `openClipGate` in `packages/engine/src/scrollcraft.js`). Nothing else in the render path changed. Reduced-motion, Save-Data, 2G and `prefers-reduced-data` visitors still never fetch the clip, as before.
+
+**Method.** Equivalent configurations, same machine, same browser build, one after the other with nothing else running: engine 1.0.0 (extracted from commit `847f28c` with `git archive`) against engine 1.1.0, cases `hero`, `media`, `large`, `n5`, both profiles, 7 runs each (`docs/perf/eq-before-1.0.0.{json,md}`, `docs/perf/eq-after-1.1.0.{json,md}`; command: `node tests/perf/bench.mjs --label <label> --engine <engine dir> --cases hero,media,large,n5 --runs 7`). Medians are reported; spreads are in the JSON.
+
+### Deterministic results (not noise)
+
+| Check | 1.0.0 | 1.1.0 |
+|---|---:|---:|
+| `hero`: clip requested before the visitor scrolls (desktop and mobile) | 1 | **0** |
+| `hero`: bytes transferred at load, desktop | 232 KB | **138 KB** |
+| `hero`: poster requested before the clip | yes | yes |
+| `media`: clip lead below the fold (viewports) | 1.98 | 1.98 |
+| Listeners, leak (heap, nodes, instances) after 20 mount/destroy cycles | 0 growth | 0 growth |
+
+`hero-video-at-load` was the only absolute-budget violation in `after-1.0.0.json`; it is now a hard invariant and passes. `node tools/perf-check.mjs docs/perf/eq-after-1.1.0.json --invariants-only`: 56 checks, 0 violations. Full absolute budgets for the four cases pass too.
+
+### The two violations carried over from 0.4.0
+
+Both are *relative to the 0.3.0 baseline* (`--relative-to baseline-0.3.0.json`), and neither is a regression introduced since 1.0.0.
+
+| Metric | 0.3.0 | 1.0.0 (same-session) | 1.1.0 | Spread across runs |
+|---|---:|---:|---:|---|
+| desktop `large` busy % while scrolling | 4.0 | 6.63 | 6.62 | 11% and 18% |
+| desktop `large` style recalculation ms/frame | 0.24 | 0.49 | 0.49 | |
+| desktop `large` script ms/frame | 0.14 | 0.18 | 0.18 | |
+| desktop `large` rAF callbacks per frame | 8.3 | 1.0 | 1.0 | |
+| mobile `media` dropped frames % | 0 | 1.41 | 0.94 | 290% and 480% (1 to 3 frames in about 210) |
+
+- **Desktop `large` busy %** is real and stable (spread 11 to 18%, so outside the noise): 4.0% to 6.6% is the cost of the 1.0.0 design (about 0.25 ms more browser style recalculation per frame with 48 layers, in return for 8 times fewer animation-frame callbacks, sections that sleep off-screen, and a 2.3x better mobile result at 50 sections). It is identical in 1.0.0 and 1.1.0, so the clip gate did not cause it. The absolute budget (15% desktop) passes with wide margin. I did not find a cheap engine change that removes the style cost without touching the per-layer write path, which is covered by 74 mutation tests and the engine browser suites, and I judged the risk not worth 0.25 ms on a 14900KF. **Status: understood and accepted, not fixed.** Retire the relative-to-0.3.0 comparison; CI compares the base branch with the head on the same runner instead (`quality.yml`).
+- **Mobile `media` dropped frames** is one to three frames in a 7-run median of about 210, with a spread above 290%. 1.0.0 and 1.1.0 are not distinguishable and neither is distinguishable from zero reliably. **Status: not reproducible as a regression; closed as noise-level.** The deterministic fact is that clip fetching now happens after the first scroll, so it can overlap the scroll start; that is the intended trade.
+
+### A cost the change adds
+
+Idle script time in the 3 s window at the top of the page rose from about 0 to 0.1 to 0.2 ms/s on every case (hero desktop 0.03 to 0.67 ms/s because the gate opens at 3 s after load, inside the window, and starts the clip request). Idle script time after the visitor has scrolled is 0 in all cases, so this is a one-time cost of about 2 ms, not a recurring one. It shows up as the only relative violation (`idle-script`, desktop hero 0.668 ms/s against a limit of 0.536) and is reported, not hidden: the limit is a 1.3x + 0.5 ms/s relative rule for a quantity that was 0.03.
+
+### Other items in the assignment
+
+| Item | Status |
+|---|---|
+| Hero video competing with the poster | Fixed (above), deterministic. |
+| Mobile-specific video or image selection | The engine supports `data-sc-src-mobile` (HTML Edition). The WordPress scene schema has no field for it, and adding one needs a schema version bump and editor work in both editors; **not done**. Documented in the user guide so authors know to keep videos small. |
+| Reduced data / slow connection | Already in the engine (Save-Data, 2G-class `effectiveType`, `prefers-reduced-data`: clip never fetched); covered by `tests/engine-runtime.test.mjs`. No new measurement. |
+| Animation memory | 20 mount/destroy cycles of 5 sections: 40 KB heap total (2 KB per cycle), 0 listener, node and instance growth, desktop and mobile. |
+| Editor responsiveness with large scenes | **Not measured.** No frame-time or interaction benchmark of the timeline or canvas with a maximum-size scene exists. Scene size is bounded by the validator (100 000 bytes, a fixed layer maximum), which limits the worst case but is not a measurement. |
+| Lighthouse | CI job `lighthouse` in `quality.yml` (3 runs per page, assertions in `lighthouserc.cjs`); see the CI results section of `ROADMAP.md` for its first GitHub run. |

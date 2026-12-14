@@ -25,6 +25,7 @@ final class Plugin {
 		Elementor::init();
 		Library_REST::init();
 		Admin::init();
+		Welcome::init();
 		add_action( 'wp_enqueue_scripts', array( Assets::class, 'maybe_enqueue_for_request' ) );
 		add_action( 'admin_notices', array( self::class, 'activation_notice' ) );
 	}
@@ -64,6 +65,7 @@ final class Plugin {
 		delete_transient( self::NOTICE );
 		echo '<div class="notice notice-success is-dismissible"><p>' .
 			esc_html__( 'Scroll Craft is ready. Edit any page, add the "Scroll Craft Section" block and change its text in the sidebar. No code needed.', 'scroll-craft-wp' ) .
+			' <a href="' . esc_url( admin_url( 'edit.php?post_type=' . Scenes::POST_TYPE . '&page=' . Welcome::PAGE ) ) . '">' . esc_html__( 'Start here', 'scroll-craft-wp' ) . '</a>' .
 			'</p></div>';
 	}
 }

@@ -27,7 +27,7 @@ test("AI ZIP: reproducible, identical from an LF and a CRLF checkout, --store de
   build(["--out", outA]);
   build(["--out", outB]); // second build of the same tree
   const name = fs.readdirSync(outA)[0];
-  assert.equal(name, "scroll-craft-ai-0.4.0.zip");
+  assert.equal(name, "scroll-craft-ai-0.5.0-rc.1.zip");
   assert.equal(sha(path.join(outB, name)), sha(path.join(outA, name)), "building twice must give identical bytes");
   build(["--src", crlf, "--out", outC]);
   assert.equal(sha(path.join(outC, name)), sha(path.join(outA, name)), "a CRLF checkout must give the same archive");
@@ -40,7 +40,7 @@ test("AI ZIP: reproducible, identical from an LF and a CRLF checkout, --store de
 test("AI ZIP: contents are only the add-on; no tests or dev files; versions agree", () => {
   const out = tmp("aizip-");
   build(["--out", out]);
-  const zip = path.join(out, "scroll-craft-ai-0.4.0.zip");
+  const zip = path.join(out, "scroll-craft-ai-0.5.0-rc.1.zip");
   const entries = readZip(fs.readFileSync(zip));
   const names = entries.map((e) => e.name);
   assert.ok(names.every((n) => n.startsWith("scroll-craft-ai/")), "exactly one top folder named like the slug");
@@ -52,23 +52,31 @@ test("AI ZIP: contents are only the add-on; no tests or dev files; versions agre
   }
   const text = (n) => entries.find((e) => e.name === n).data.toString("utf8");
   const main = text("scroll-craft-ai/scroll-craft-ai.php");
-  assert.match(main, /Version:\s+0\.4\.0/); assert.match(main, /Text Domain:\s+scroll-craft-ai/); assert.match(main, /Requires PHP:\s+8\.2/); assert.match(main, /Requires at least:\s+6\.6/);
-  assert.match(text("scroll-craft-ai/readme.txt"), /Stable tag: 0\.4\.0/);
-  assert.match(main, /define\( 'SCROLL_CRAFT_AI_VERSION', '0\.4\.0' \)/);
+  assert.match(main, /Version:\s+0\.5\.0-rc\.1/); assert.match(main, /Text Domain:\s+scroll-craft-ai/); assert.match(main, /Requires PHP:\s+8\.2/); assert.match(main, /Requires at least:\s+6\.6/);
+  assert.match(text("scroll-craft-ai/readme.txt"), /Stable tag: 0\.5\.0-rc\.1/);
+  assert.match(main, /define\( 'SCROLL_CRAFT_AI_VERSION', '0\.5\.0-rc\.1' \)/);
   for (const e of entries) assert.ok(!e.data.toString("utf8").includes("\r"), "LF line endings only: " + e.name);
 });
 
 test("AI ZIP: no network code other than the one documented transport, no hard-coded services, no secrets", () => {
   const out = tmp("aizip-net-");
   build(["--out", out]);
-  const entries = readZip(fs.readFileSync(path.join(out, "scroll-craft-ai-0.4.0.zip")));
+  const entries = readZip(fs.readFileSync(path.join(out, "scroll-craft-ai-0.5.0-rc.1.zip")));
   const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
   let transportCalls = 0;
   for (const e of entries) {
     if (!e.name.endsWith(".php")) continue;
     const code = strip(e.data.toString("utf8"));
-    const net = /\b(wp_remote_\w+|wp_safe_remote_\w+|curl_\w+|fsockopen|pfsockopen|stream_socket_client|file_get_contents|fopen|download_url|WP_Http|get_headers)\s*\(/.exec(code);
-    if (e.name.endsWith("includes/class-wp-transport.php")) { transportCalls += (code.match(/\bwp_remote_request\s*\(/g) || []).length; assert.ok(net && net[1] === "wp_remote_request", "the transport uses wp_remote_request"); }
+    const NET = /\b(wp_remote_\w+|wp_safe_remote_\w+|curl_\w+|fsockopen|pfsockopen|stream_socket_client|file_get_contents|fopen|download_url|WP_Http|get_headers)\s*\(/g;
+    const found = [...code.matchAll(NET)].map((m) => m[1]);
+    const net = found[0] ? [null, found[0]] : null;
+    if (e.name.endsWith("includes/class-wp-transport.php")) {
+      // Exactly one request call. The only other calls allowed are curl_setopt (once, inside the http_api_curl hook, to pin the validated address) and the wp_remote_retrieve_* readers of the response.
+      transportCalls += found.filter((f) => f === "wp_remote_request").length;
+      const other = found.filter((f) => f !== "wp_remote_request" && f !== "curl_setopt" && !/^wp_remote_retrieve_(response_code|header|body)$/.test(f));
+      assert.deepEqual(other, [], "the transport makes no network call other than wp_remote_request");
+      assert.equal(found.filter((f) => f === "curl_setopt").length, 1, "curl_setopt is used once, to pin the address");
+    }
     else assert.ok(!net, `${e.name} contains a network call: ${net && net[1]}`);
     assert.ok(!/https?:\/\/[a-z0-9.-]+\.[a-z]{2,}/i.test(code), `${e.name} has a hard-coded URL`);
     assert.ok(!/\b(eval|shell_exec|passthru|proc_open|unserialize)\s*\(/.test(code), `${e.name} uses a dangerous function`);
