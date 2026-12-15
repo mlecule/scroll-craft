@@ -283,6 +283,10 @@ final class Scene {
 	public static function strip_media( array $input ): array {
 		$overlay = isset( $input['background']['overlay'] ) ? $input['background']['overlay'] : 0.35;
 		$was     = isset( $input['background']['type'] ) ? $input['background']['type'] : 'color';
+		if ( 'color' === $was && isset( $input['background']['want'] ) && in_array( $input['background']['want'], array( 'image', 'video' ), true ) ) {
+			// Already waiting for media (it came from an export that had none): a second export must keep asking for it.
+			$was = $input['background']['want'];
+		}
 		$bg      = array(
 			'type'    => 'color',
 			'overlay' => $overlay,

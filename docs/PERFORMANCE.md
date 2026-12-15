@@ -383,3 +383,20 @@ Idle script time in the 3 s window at the top of the page rose from about 0 to 0
 | Animation memory | 20 mount/destroy cycles of 5 sections: 40 KB heap total (2 KB per cycle), 0 listener, node and instance growth, desktop and mobile. |
 | Editor responsiveness with large scenes | **Not measured.** No frame-time or interaction benchmark of the timeline or canvas with a maximum-size scene exists. Scene size is bounded by the validator (100 000 bytes, a fixed layer maximum), which limits the worst case but is not a measurement. |
 | Lighthouse | CI job `lighthouse` in `quality.yml` (3 runs per page, assertions in `lighthouserc.cjs`); see the CI results section of `ROADMAP.md` for its first GitHub run. |
+
+## 11. rc.2 check (engine 1.1.0-rc.2, label `eq-after-1.1.0-rc2`)
+
+**What changed in the engine:** one CSS rule (centred copy at 860 px and narrower). No JavaScript, scheduler, listener or render-path change, so the scheduler gains of sections 9 and 10 are untouched. The plugin gained CSS custom properties and classes that are written only when a scene uses the new options; a scene that uses none of them produces the same markup as rc.1 (`tests/wp-design.test.mjs`, "without the new options the markup and layout are unchanged").
+
+**Method:** the same cases and method as section 10 (`hero`, `media`, `large`, `n5`, both profiles, 7 runs, medians; Windows, Edge/Chromium, nothing else running during the run; `docs/perf/eq-after-1.1.0-rc2.{json,md}`).
+
+**Results:** `node tools/perf-check.mjs docs/perf/eq-after-1.1.0-rc2.json`: 158 checks, 0 violations; with `--relative-to docs/perf/eq-after-1.1.0.json`: 0 violations; with `--relative-to docs/perf/baseline-0.3.0.json --warn-only`: 0 violations (the two violations carried since 0.4.0 are not present in this run).
+
+| Metric | 0.3.0 | 1.1.0 | rc.2 (this run) |
+|---|---:|---:|---:|
+| desktop `large` busy % while scrolling | 4.0 | 6.62 | **5.0** |
+| desktop `large` task ms/frame | 0.67 | 1.11 (0.4.0 run) | **0.89** |
+| mobile `media` dropped frames % | 0 | 0.94 | **0.0** |
+| rAF callbacks per frame, `large` | 8.3 | 1.0 | 1.0 |
+
+**Honest reading:** the two items the brief asked to investigate did not reproduce as regressions on this run, but both are timing metrics with a 10 to 30 % run-to-run spread (sections 5 and 10), so this is "not distinguishable from the 0.3.0 baseline", not proof of an improvement. The deterministic invariants (no clip fetch before the first scroll, poster first, no leak after mount and destroy cycles, CLS 0) all pass. The earlier analysis stands: the higher desktop `large` figure of 1.0.0 to 1.1.0 was the cost of the scheduler design (about 0.25 ms/frame more style recalculation with 48 layers in exchange for eight times fewer animation-frame callbacks), and it is not worth giving up the scheduler gains for. No code change was made for performance in rc.2.

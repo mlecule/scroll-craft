@@ -1,4 +1,4 @@
-# Scroll Craft for WordPress: developer guide (1.0.0-rc.1)
+# Scroll Craft for WordPress: developer guide (1.0.0-rc.2)
 
 ## One pipeline
 
@@ -59,3 +59,12 @@ Not stable: PHP class names and methods under `includes/` (internal), CSS class 
 | `node tests/wp/widget-matrix.mjs` | front end across themes, viewports, reduced motion, no-JS |
 
 Mutation checks: the security suite was run against seven deliberate breaks of the permission, ownership, media and draft protections; each is caught (and one initially survived, which added the MIME cases).
+
+## rc.2 notes: scene format 4
+
+- **Where it lives:** `Scene` (PHP) and `packages/scene-schema/validate.mjs` (JS) accept version 4 and are held to identical behaviour by `packages/scene-schema/fixtures/` (4 valid and 18 invalid v4 fixtures) plus `scene.schema.json`. New root key `design`; typography keys on text pieces; `background.want`; layer keys `together`, `x`, `y`, `w`, `textSize`, `align`, stat `prefix`. `Scene::minimal_version()` saves the lowest version that can express a scene, so a scene that uses none of it stays version 3 or lower and older plugins keep opening it.
+- **Renderer:** `Renderer::design_attrs()` writes `scroll-craft--*` classes and custom properties (`--sc-copy-w`, `--sc-scale`, `--sc-split-a/b`, `--sc-ratio`, `--sc-media-h`, `--sc-stat-cols`, `--sc-h-*`, `--sc-b-*`) only for options a scene sets, re-checking every value against the validator's limits. Fonts are emitted as quoted family names with a generic fallback; no font is ever requested.
+- **CSS:** one block at the end of `assets/scroll-craft-wp.css` (marked rc.2). Plugin CSS loads after the scoped engine CSS. Do not put layout rules in the engine for these options: the engine stays shared with the HTML Edition.
+- **Elementor:** `Elementor_Scene::from_settings()/to_settings()` map the new controls (px converted to rem at a 1440 px reference, lh and letter spacing to em; global typography and unsafe fonts produce notes). Per-piece options are read only when the repeater row's **More options** switch is on. The editor still view is the `scroll-craft--frame` class set by `assets/elementor.js` when the animation is not playing; the preview choice is `localStorage['scroll-craft-editor-live']`.
+- **Exchange:** `Scene_Exchange::parse()` returns `fonts` (names only) and synthesises a media requirement for `background.want`; `strip_media()` keeps `want` across repeated exports. The REST import response carries `missing` and `fonts`.
+- **Tests to run when touching any of this:** `node --test tests/scene-schema.test.mjs tests/wp-design.test.mjs tests/engine-copy-position.test.mjs tests/wp-layouts.test.mjs tests/wp-html-export.test.mjs tests/a11y.test.mjs`, `php wordpress/scroll-craft-wp/tests/php/run.php`, and the lab suites (`tests/wp/*.mjs`). `tests/wp-design.test.mjs` takes minutes; use `--test-name-pattern`.

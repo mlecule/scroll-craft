@@ -404,7 +404,13 @@
 		var imp = el( 'button', { type: 'button', class: 'elementor-button', text: t.import } );
 		imp.addEventListener( 'click', function () {
 			if ( ! paste.value.trim() ) { return; }
-			rest( '/scenes/import', 'POST', { json: paste.value } ).then( function ( r ) { paste.value = ''; say( r.shortcode ); refresh(); } ).catch( fail );
+			rest( '/scenes/import', 'POST', { json: paste.value } ).then( function ( r ) {
+				paste.value = '';
+				var todo = ( r.missing || [] ).map( function ( n ) { return n.label || ( n.filename ? n.role + ' (' + n.filename + ')' : n.role ); } );
+				var fonts = r.fonts || [];
+				say( r.shortcode + ( todo.length ? ' | ' + t.stillChoose + ' ' + todo.join( '; ' ) : '' ) + ( fonts.length ? ' | ' + t.fontsNamed + ' ' + fonts.join( ', ' ) : '' ) );
+				refresh();
+			} ).catch( fail );
 		} );
 
 		host.appendChild( msg );

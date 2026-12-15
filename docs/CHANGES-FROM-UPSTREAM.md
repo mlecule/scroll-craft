@@ -125,6 +125,12 @@ Canonical engine 1.0.0 (`packages/engine`): shared scheduler and listener hub, l
 - Workflows: `ci.yml` (now requires browser and PHP where expected) and new `wordpress.yml` (PHPCS, PHPStan, wp-env on WordPress 6.6.2/PHP 8.2 and latest/PHP 8.3, Elementor Free, Plugin Check). Actions are SHA-pinned.
 - Dev tooling pins: `@wordpress/env` 12.3.0 (needs Node 22.13+), PHPCS 3.13.6, WPCS 3.4.1, PHPStan 2.1.17 (older PHPCS/WPCS releases are blocked by Composer security advisories).
 
+## rc.2 (2026-12-14): showcase findings
+
+- **Engine CSS (the only change to upstream's classic stylesheet):** inside `@media (max-width: 860px)` one rule, `.sc-copy--center { translate: 0 -50%; }`, so centred copy no longer keeps its horizontal half-width shift while the same media query sets both inline edges. Everything else in the stylesheet is byte-identical to upstream 0.3.1; `tests/engine.test.mjs` checks both facts (the rule is present, and the stylesheet without it hashes to upstream's) and `tests/engine-copy-position.test.mjs` proves the bug is detected by real text rectangles. Engine version `1.1.0-rc.2`, HTML Edition `0.4.0-rc.2`.
+- **WordPress plugin only (not in the HTML Edition or the engine):** scene format 4 (design, typography, background intent, grouping, placement, stat prefix), the renderer and plugin stylesheet rules for it, the Elementor controls, block-editor panels, exchange fidelity, the Elementor still view and preview button, video guidance. These add no animation engine and no library; they are CSS classes and custom properties written only when a scene sets an option.
+- **Tooling:** `tools/optimise-scroll-video.sh`, `showcase/tools/measure-video-seek.mjs`, `showcase/tests/clip-check.mjs`; WCAG text-spacing, target-size and reflow tests; ZIP hygiene test.
+
 ## Staying in sync with upstream
 
 ```bash

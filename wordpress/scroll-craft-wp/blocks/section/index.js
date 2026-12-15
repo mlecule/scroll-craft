@@ -333,7 +333,11 @@
 			el( c.Button, { variant: 'secondary', disabled: ! paste[ 0 ].trim(), onClick: function () {
 				api( { path: NS + '/scenes/import', method: 'POST', data: { json: paste[ 0 ] } } ).then( function ( r ) {
 					paste[ 1 ]( '' );
-					info[ 1 ]( sprintf( /* translators: %s: shortcode */ __( 'Imported as a draft scene (%s). Choose it above to use it here.', 'scroll-craft-wp' ), r.shortcode ) );
+					var todo = ( r.missing || [] ).map( function ( n ) { return n.label || ( n.filename ? n.role + ' (' + n.filename + ')' : n.role ); } );
+					var fonts = r.fonts || [];
+					info[ 1 ]( sprintf( /* translators: %s: shortcode */ __( 'Imported as a draft scene (%s). Choose it above to use it here.', 'scroll-craft-wp' ), r.shortcode ) +
+						( todo.length ? ' ' + __( 'Still to choose: ', 'scroll-craft-wp' ) + todo.join( '; ' ) + '.' : '' ) +
+						( fonts.length ? ' ' + __( 'Fonts named in this scene (install them yourself; none are downloaded): ', 'scroll-craft-wp' ) + fonts.join( ', ' ) + '.' : '' ) );
 				} ).catch( fail );
 			} }, __( 'Import', 'scroll-craft-wp' ) ),
 			info[ 0 ] ? el( 'p', { role: 'status', className: 'scroll-craft-note' }, info[ 0 ] ) : null

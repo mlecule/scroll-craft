@@ -157,6 +157,8 @@ final class Elementor {
 			'loadFailed'    => __( 'The list could not be loaded. Reload the editor to try again.', 'scroll-craft-wp' ),
 			'confirmDelete' => __( 'Delete this preset? Sections already made from it are not affected.', 'scroll-craft-wp' ),
 			'applied'       => __( 'Applied. Undo brings your previous version back.', 'scroll-craft-wp' ),
+			'stillChoose'   => __( 'Still to choose:', 'scroll-craft-wp' ),
+			'fontsNamed'    => __( 'Fonts named in this scene (install them yourself; none are downloaded):', 'scroll-craft-wp' ),
 			'exportNote'    => __( 'JSON can be imported on another site. HTML is a standalone page that needs no WordPress. Pictures and videos are listed, not included.', 'scroll-craft-wp' ),
 		);
 	}

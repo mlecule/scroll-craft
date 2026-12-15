@@ -19,7 +19,9 @@ jobs:
     name: test (node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # macOS runners are slower to start and to run the browser suites: a wider job limit, while the step limits below
-    # still make a hang fail by name (the cancelled macOS jobs of 2026-12-13 and 2026-12-15 left no log at all).
+    # still make a hang fail by name. The macOS jobs cancelled on 2026-12-13 and 2026-12-15 never received a runner (no runner name,
+    # no steps, cancelled 15 minutes after creation) while one other macOS job per run did start and pass; CI therefore asks for
+    # a single macOS runner here (WebKit on macOS runs inside this job).
     timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 30 || 15 }}
     strategy:
       fail-fast: false
@@ -66,6 +68,16 @@ jobs:
           SCROLLCRAFT_REQUIRE_BROWSER: ${{ matrix.node >= 20 && '1' || '' }}
           # PHP 8.3 and zip are preinstalled on Ubuntu runners; the PHP renderer tests and ZIP test must run there.
           SCROLLCRAFT_REQUIRE_PHP: ${{ startsWith(matrix.os, 'ubuntu') && '1' || '' }}
+      - name: WebKit on macOS (Playwright build; the same suites as the cross-browser job, run in this job so only one macOS runner is requested)
+        if: startsWith(matrix.os, 'macos')
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          npx playwright-core install webkit
+          npm test -- --test-timeout=240000 tests/browser-required.test.mjs tests/engine-browser.test.mjs tests/engine-cleanup.test.mjs tests/engine-copy-position.test.mjs tests/timeline.test.mjs tests/wp-renderer.test.mjs tests/wp-html-export.test.mjs tests/mutation-guards.test.mjs
+        env:
+          SCROLLCRAFT_BROWSER: webkit
+          SCROLLCRAFT_REQUIRE_BROWSER: "1"
       - name: Build the plugin ZIP and record its checksum
         shell: bash
         run: |
@@ -126,7 +138,6 @@ jobs:
         include:
           - { os: ubuntu-latest, browser: firefox }
           - { os: ubuntu-latest, browser: webkit }
-          - { os: macos-latest, browser: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

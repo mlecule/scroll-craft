@@ -386,6 +386,21 @@ Local packages (`dist/release/`, gitignored): `scroll-craft-wp-1.0.0-rc.1.zip` s
 
 Acceptance not met (stated, not hidden): clean-room install passes on wp-env and CI but real-device, Safari, screen-reader and live-provider checks were not possible here; legal sign-off, naming, channel and pricing are owner decisions.
 
+### Phase 6C: rc.2, resolving the showcase findings (2026-12-14, `development`; not merged, not released)
+
+Scroll Craft 1.0.0-rc.2, engine 1.1.0-rc.2, HTML Edition 0.4.0-rc.2 (AI add-on unchanged at 0.5.0-rc.1). All eleven findings below were addressed in one pass; evidence per finding is in `docs/RELEASE-READINESS-1.0.0-rc.2.md`, user-facing summary in `docs/RELEASE-NOTES-1.0.0-rc.2.md`, showcase re-evaluation in `showcase/docs/FINDINGS.md` (second half).
+
+| ID | Outcome |
+|---|---|
+| SC-S1 | **Resolved.** One CSS rule in the shared engine (`.sc-copy--center { translate: 0 -50% }` at 860 px and narrower); 26 browser tests on real text rectangles with a mutation self-check; 0 clipped text in 477 showcase measurements |
+| SC-S2, SC-S10 | **Resolved.** Elementor still view that matches the live layout plus a visible, remembered **Preview the animation** button; the three failed lifecycle checks were the test aiming at Elementor 4's bottom promo bar, not a widget defect; lifecycle 24/24, visual 21/21 |
+| SC-S3 to SC-S7 | **Resolved.** Scene format 4: text height per device, statistics row or grid, split share, picture shape and height, per-picture parallax placement, product collision prevention, several pieces per sequence step; no new engine or library; old scenes render identically |
+| SC-S8 | **Resolved for the data, documented limits for Elementor-only styling.** Typography, layout, colours, overlay, timing and a missing-media marker survive export and import; import lists required media and font names; nothing is fetched. One gap found and fixed during the work: a scene still waiting for media lost the marker on a second export |
+| SC-S9 | **Resolved (basic) / evaluated (inheritance).** Relative text scale, per-piece size, stat prefix, layer summaries, advanced switch. A cross-layer "inherit settings" feature was evaluated and not built: the section-level scale and typography groups already cover the common case |
+| SC-S11 | **Resolved.** Guidance beside the field; `-g 8` measured (4.4 ms against 33.7 ms for a normal encode, +7 % size); local optimiser script; phone-specific media evaluated and deferred |
+
+Release validation: full Node suite, PHP suite (917), PHPCS and PHPStan clean, lab suites (block editor 18/18, widget matrix 41/41, library security 65/65), full mutation re-run (96: 94 killed, 0 survived, 2 equivalent; the rc.1 arithmetic error is corrected), Firefox and WebKit (Playwright builds) on the position, renderer, export, design and accessibility suites, WCAG text-spacing, target-size and reflow tests, isolated backup-restore rehearsal, ZIP hygiene test. **Open:** macOS jobs in the CI workflow did not receive a runner on four attempts (see `docs/RELEASE-READINESS-1.0.0-rc.2.md` section 11). **Not tested:** real Safari or iOS, physical devices, screen readers, any live AI provider, PRO Elements.
+
 ### Phase 6B: product showcase and evaluation (2026-12-14, `development`; plugin code unchanged)
 
 A ten-page showcase (six concept sites, 53 Scroll Craft sections, native controls only) lives in `showcase/` and runs in the shared lab (`showcase/README.md`, `showcase/docs/DEMO-URLS.md`). Verdict, measurements and evidence: `showcase/docs/FINDINGS.md`. Results: 0 console errors, 0 failed requests and 0 horizontal overflow across 10 pages x 3 viewports; widget matrix 41/41 and library security 65/65 on Hello Elementor; editor lifecycle 27/27 on `ipsum` but **24/27 on Hello Elementor with the showcase** (SC-S10 below). Not tested: Firefox, Safari, real devices, screen readers, Elementor Pro / PRO Elements.

@@ -20,3 +20,11 @@ The **Scroll Craft, Start here** page runs a self-check (versions, engine file, 
 ## Collecting information for a bug report
 
 Include: Scroll Craft version, WordPress and PHP versions, theme name, active caching plugins, whether Elementor is used, the browser, and a short description. Do **not** post your AI provider key, and do not paste exported scene files that contain private text.
+
+## The scroll-controlled video is choppy (rc.2)
+
+A video that is scrubbed by scrolling needs a keyframe every few frames. Re-encode it with `sh tools/optimise-scroll-video.sh clip.mov` (or the ffmpeg command in `docs/VIDEO-GUIDE.md`: `-g 8`, no audio, about 1280 px wide) and set a cover picture. Measured: a normal encode seeks in about 34 ms, a keyframe every 8 frames in about 4 ms, at nearly the same file size.
+
+## Centred text is cut off on a phone (rc.1 only)
+
+Fixed in 1.0.0-rc.2 (engine 1.1.0-rc.2). On rc.1 use the **Left** text position for tablets and phones.

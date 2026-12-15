@@ -184,7 +184,7 @@ final class Library {
 	 * @param string            $json      File contents.
 	 * @param array<string,int> $media_map Role => attachment ID chosen by the person.
 	 * @param string            $title     Optional title override.
-	 * @return array{ok:bool,errors:array<int,array{path:string,code:string,message:string}>,id?:int,missing?:array<int,array<string,mixed>>,name?:string}
+	 * @return array{ok:bool,errors:array<int,array{path:string,code:string,message:string}>,id?:int,missing?:array<int,array<string,mixed>>,fonts?:array<int,string>,name?:string}
 	 */
 	public static function import( string $json, array $media_map = array(), string $title = '' ): array {
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -220,6 +220,7 @@ final class Library {
 			'errors'  => array(),
 			'id'      => $id,
 			'missing' => $applied['missing'],
+			'fonts'   => $parsed['fonts'],
 			'name'    => $name,
 		);
 	}

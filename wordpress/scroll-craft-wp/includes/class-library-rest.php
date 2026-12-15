@@ -421,6 +421,7 @@ final class Library_REST {
 				'ok'        => true,
 				'id'        => $res['id'] ?? 0,
 				'missing'   => $res['missing'] ?? array(),
+				'fonts'     => $res['fonts'] ?? array(),
 				'shortcode' => '[scroll_craft id="' . ( $res['id'] ?? 0 ) . '"]',
 				'edit_url'  => get_edit_post_link( (int) ( $res['id'] ?? 0 ), 'raw' ),
 			),

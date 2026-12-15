@@ -121,3 +121,41 @@ For one section: yes. Pick a layout, add pieces, drag their bars, choose a backg
 3. Add a vertical position for text (D2) and a picture size control for split and gallery (D3).
 4. Show the video keyframe guidance in the editor next to the video field (it is only in the docs now).
 5. Include typography and text width in scene files (D7), or say plainly in the import dialog that styling is not included.
+
+---
+
+# rc.2 re-evaluation (2026-12-14, Scroll Craft 1.0.0-rc.2, engine 1.1.0-rc.2)
+
+All eleven findings were addressed in rc.2 (status per finding: `docs/RELEASE-READINESS-1.0.0-rc.2.md`). The showcase was then rebuilt with the new controls and re-measured. Design language, palettes, fonts, photographs and copy are unchanged.
+
+## What changed in the showcase
+
+- **Centred positions restored (SC-S1):** the heroes and calls to action use `text_position: center` again (the rc.1 workaround `left` is gone; `SC_SHOWCASE_LEFT=1` rebuilds it for comparison).
+- **Aurelio (automotive):** the statistics section is a 2x2 grid in the middle of the screen (`text_vpos: middle`, `stats_layout: grid`), the cabin split uses a 56 % picture share with a 3:4 picture, the detail gallery uses 4:3 pictures, and the "How an Aurelio is made" sequence now carries a paragraph in the first step (`layer_together`), which rc.1 could not do without overlap.
+- **Halden (technology):** the specification numbers sit in a row in the middle of the screen instead of a stack at the bottom.
+- The other four concepts take the centred positions; their layouts did not need other changes.
+
+Each of these was a workaround or a limitation in rc.1 and is now a native setting.
+
+## Measurements (shared lab, Hello Elementor, Edge/Chromium, 2026-12-14)
+
+| Check | rc.1 | rc.2 |
+|---|---|---|
+| Text clipped at tablet/mobile with centred text | every centred hero and call to action (D1) | **0 in 477 measurements** (10 pages x 3 viewports x sections x 3 animation positions; `tests/clip-check.mjs`, real text rectangles; `screenshots/rc2/reports/clip-check.json`) |
+| Visible text of two pieces overlapping | not measured | **0** (same run; ink-sized boxes) |
+| Horizontal overflow | 0 | 0 (10 pages x 3 viewports; `screenshots/rc2/reports/*-report.json`) |
+| Console errors / failed requests | 0 / 0 | 0 / 0 (same reports; the home page's first capture timed out once under load and was re-measured by the clip checker) |
+| Animation progress | pinned and ready at every position | unchanged (each section pinned at 0.1 / 0.5 / 0.9; `pins` in the reports) |
+| Elementor editor preview vs live (hero) | very different until "Play" was on | still view matches the live hero (position, picture, overlay, Cormorant typography): `screenshots/rc2/editor-aurelio-static.jpg` |
+
+Screenshots: before (rc.1) `screenshots/*-desktop|tablet|mobile.jpg`; after (rc.2) `screenshots/rc2/aurelio-rc2-key-views.jpg` (hero at three widths, stats grid, cabin split, gallery, sequence) plus per-section captures kept locally under `screenshots/rc2-sections/` (about 300 JPEGs, git-ignored) and the JSON reports. A side-by-side of every page was not produced; the hero (centred again), the statistics (grid), the cabin (56 % share) and the sequence (paragraph in step one) are the visible differences on Aurelio, and the other concepts differ only in the centred hero and call to action.
+
+## Also verified on the rebuilt site
+
+- Reduced motion, JavaScript failure, and export/import fidelity: covered by the automated suites on the same renderer and CSS (`tests/wp-layouts`, `tests/wp-renderer`, `tests/a11y`, `tests/wp-html-export`, PHP exchange tests: design, typography, media requirement and fonts survive a round trip), not re-run page by page on the six lab pages.
+- Firefox and WebKit (Playwright builds; **not** real Safari): engine position tests, engine browser tests, renderer, HTML export and the new layout and accessibility tests pass (68/68 and 15/15). The six showcase pages themselves were captured in Chromium (Edge) only.
+- Lab content: the ten showcase pages were rebuilt in place by their own idempotent seed (only pages tagged `_sc_showcase`); the regression fixtures, other projects' content and the resting theme (Hello Elementor) are unchanged. Snapshot taken first: `backups/09-pre-1.0.0-rc.2-2026-12-14/`.
+
+## Per-finding outcome (details in the readiness report)
+
+D1/SC-S1 fixed. D2/SC-S3 fixed (vertical position, stat rows and grids). D3/SC-S4 fixed (split share, picture shape and height). D4/SC-S5 fixed (per-picture placement). D5/SC-S6 fixed (product collisions). D6/SC-S7 fixed (several pieces per step). D7/SC-S8 fixed for the data, with documented limits for Elementor-only styling. D8/SC-S2 fixed (still view plus a visible preview button). D9/D10/SC-S9 addressed (relative text scale, per-piece size, prefix, layer summaries, advanced switch). SC-S10 explained: the test, not the widget (Elementor 4's bottom promo bar overlays the drop point); test corrected without weakening an assertion. SC-S11 fixed (guidance next to the field; `-g 8` measured).

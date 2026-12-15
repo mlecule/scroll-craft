@@ -73,3 +73,9 @@ Lessons recorded while building it: Elementor **replaces the global script and s
 | CI wp-env, Elementor 3.28.4 and WordPress 6.6.2 / latest | see the Phase 4B section of ROADMAP.md for the run |
 
 Not tested: Elementor Pro, PRO Elements, Elementor experiments toggled away from their defaults, Elementor versions other than 3.28.4 and 4.4.3 (the previous major is covered by 3.28.4), Firefox and Safari, touch devices, screen readers.
+
+## rc.2 (Elementor 4.4.3 in the lab)
+
+- **Editor overlays:** Elementor 4 draws a promotional bar along the bottom of the editor and a floating Structure panel above the canvas. A drag-and-drop test (or a person) must drop where the preview is the topmost element; `tests/wp/editor-lifecycle.mjs` now probes for such a point instead of aiming 40 px from the window's bottom edge. (This, not the widget, was the cause of the three failures recorded in the showcase, SC-S10.)
+- **Preview:** the canvas shows a still view that matches the live layout; **Preview the animation** (button on the canvas, remembered per browser; Esc stops) runs the real engine. The older "Play the animation in this editor" control still works.
+- **New controls:** responsive text height, statistics layout, split share, picture shape and height, type scale, per-piece options behind a switch. All are optional and convert to scene format 4; see `docs/SCENE-EXCHANGE.md` for what an export keeps and what it cannot.

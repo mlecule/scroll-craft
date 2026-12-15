@@ -83,7 +83,7 @@ wp elementor flush-css
 SC_SHOWCASE_SCENES=<repo>/showcase/scenes wp eval-file showcase/seed/export-scenes.php
 ```
 
-`SC_SHOWCASE_ONLY=auto,arch` rebuilds only some pages. `SC_SHOWCASE_CENTER=1` builds the heroes and CTAs with the **Centre** text position, which reproduces defect D1 (see FINDINGS).
+`SC_SHOWCASE_ONLY=auto,arch` rebuilds only some pages. Since rc.2 the heroes and calls to action use the centred text position they were designed with (defect D1 is fixed); `SC_SHOWCASE_LEFT=1` rebuilds them with the rc.1 bottom-left workaround for comparison.
 
 Regenerating assets: the photos are committed. `tools/refetch-photos.mjs` re-downloads them from the sources listed in `assets/CREDITS.md`. The three videos are not committed; create them with
 

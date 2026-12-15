@@ -185,3 +185,8 @@ $evil = json_decode( $json, true ); $evil['scene']['design']['heading']['font'] 
 ok( ! Scene_Exchange::parse( wp_json_encode( $evil ) )['ok'], 'SEC: an import with an unsafe font name is refused' );
 $evil = json_decode( $json, true ); $evil['scene']['design']['heading']['font'] = 'url(//evil.test/f.woff)';
 ok( ! Scene_Exchange::parse( wp_json_encode( $evil ) )['ok'], 'SEC: a font URL is refused (nothing is ever fetched)' );
+// A scene that is still waiting for its media keeps asking after being exported again (site A to B to C): the requirement must not be lost on the second hop.
+$hop1 = Scene::validate( array( 'version' => 4, 'title' => 'hop', 'span' => 3, 'background' => array( 'type' => 'color', 'want' => 'video' ), 'layers' => array( array( 'type' => 'heading', 'text' => 'S' ) ) ) );
+$hop2 = Scene_Exchange::parse( wp_json_encode( Scene_Exchange::export( $hop1['scene'], 'hop' ) ) );
+ok( $hop2['ok'] && 'video' === ( $hop2['scene']['background']['want'] ?? '' ), 'REMAP: a scene already waiting for a video still wants it after another export and import' );
+ok( in_array( 'background.video', array_column( $hop2['needs'], 'role' ), true ), 'REMAP: and the second import lists the video as required' );
