@@ -19,9 +19,10 @@ jobs:
     name: test (node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     # macOS runners are slower to start and to run the browser suites: a wider job limit, while the step limits below
-    # still make a hang fail by name. The macOS jobs cancelled on 2026-12-13 and 2026-12-15 never received a runner (no runner name,
-    # no steps, cancelled 15 minutes after creation) while one other macOS job per run did start and pass; CI therefore asks for
-    # a single macOS runner here (WebKit on macOS runs inside this job).
+    # still make a hang fail by name. The macOS jobs cancelled on 2026-12-13 and 2026-12-15 never ran: GitHub's own annotation on
+    # each reads "The job was not acquired by Runner of type hosted even after multiple attempts. Due to capacity constraints, jobs
+    # targeting macOS arm64 runners may experience longer queue times." (macos-14 is "not supported"). The Intel pool is separate,
+    # so this leg uses macos-15-intel; CI asks for a single macOS runner (WebKit on macOS runs inside this job).
     timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 30 || 15 }}
     strategy:
       fail-fast: false
@@ -35,7 +36,7 @@ jobs:
           - { os: ubuntu-latest, node: 24 }
           # The original author only ever ran this on Windows, so keep it covered.
           - { os: windows-latest, node: 22 }
-          - { os: macos-14, node: 22 }
+          - { os: macos-15-intel, node: 22 }
     steps:
       # Actions are pinned to full commit SHAs. Dependabot keeps them current.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
