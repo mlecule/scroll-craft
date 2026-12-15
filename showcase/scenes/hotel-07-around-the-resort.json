@@ -1,0 +1,104 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Casa Lumina: High-end hospitality 07: Around the resort",
+    "description": "Showcase scene from the page \"Casa Lumina: High-end hospitality\".",
+    "scene": {
+        "version": 3,
+        "title": "Around the resort",
+        "span": 5,
+        "align": "left",
+        "layout": "gallery",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#17130f",
+            "ink": "#f6efe4",
+            "accent": "#e0b87a"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Around the resort.",
+                "effect": "rise",
+                "from": 0,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "A slow walk, sideways.",
+                "effect": "rise",
+                "from": 0
+            },
+            {
+                "type": "image",
+                "text": "The Great Hall",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A grand empty hotel hall with tall windows",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "The Terrace Bar",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Cocktails on a restaurant table",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "The Sunset Pool",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A beach resort pool and palms silhouetted at sunset",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "The Sea Pool",
+                "effect": "rise",
+                "from": 0,
+                "alt": "An infinity pool built into the edge of the sea",
+                "hidden": true
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-hall.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1269
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-bar.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1440
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-sunset.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.5",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-sea.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1920
+        }
+    ]
+}

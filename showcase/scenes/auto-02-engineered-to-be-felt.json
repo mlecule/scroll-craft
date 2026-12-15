@@ -1,0 +1,84 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 02: Engineered to be felt",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 2,
+        "title": "Engineered to be felt",
+        "span": 5,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.28
+        },
+        "palette": {
+            "canvas": "#09090a",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Engineered to be felt.",
+                "effect": "reveal",
+                "from": 0.03,
+                "to": 0.33,
+                "level": 2,
+                "name": "Beat 1"
+            },
+            {
+                "type": "text",
+                "text": "From first light to the last mile, every surface is shaped by the air that meets it.",
+                "effect": "rise",
+                "from": 0.08,
+                "to": 0.33,
+                "name": "Beat 1 copy"
+            },
+            {
+                "type": "heading",
+                "text": "Pure momentum.",
+                "effect": "kinetic",
+                "from": 0.38,
+                "to": 0.68,
+                "level": 2,
+                "name": "Beat 2"
+            },
+            {
+                "type": "text",
+                "text": "A 4.0 litre twin-turbo V8 that answers before you finish the thought.",
+                "effect": "rise",
+                "from": 0.43,
+                "to": 0.68,
+                "name": "Beat 2 copy"
+            },
+            {
+                "type": "heading",
+                "text": "Never loud. Always there.",
+                "effect": "rise",
+                "from": 0.72,
+                "level": 2,
+                "name": "Beat 3"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.video",
+            "kind": "video",
+            "filename": "sc-showcase-auto-dolly.mp4",
+            "mime": "video/mp4",
+            "width": 960,
+            "height": 540
+        },
+        {
+            "role": "background.poster",
+            "kind": "image",
+            "filename": "sc-showcase-auto-dolly-poster.jpg",
+            "mime": "image/jpeg",
+            "width": 960,
+            "height": 540
+        }
+    ]
+}

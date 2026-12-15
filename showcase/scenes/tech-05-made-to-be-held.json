@@ -1,0 +1,58 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 05: Made to be held",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Made to be held",
+        "span": 4,
+        "align": "left",
+        "layout": "split",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#101013",
+            "ink": "#f5f5f2",
+            "accent": "#5ad1ff"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "text": "Machined aluminium, 250 g",
+                "effect": "reveal",
+                "from": 0.03,
+                "alt": "A hand holding a pair of open-back headphones",
+                "direction": "iris",
+                "ease": "out",
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "Made to be held.",
+                "effect": "rise",
+                "from": 0.18,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Aluminium arms, memory-foam cushions and a headband that spreads 250 grams like they are nothing at all.",
+                "effect": "rise",
+                "from": 0.42
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-tech-hand.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

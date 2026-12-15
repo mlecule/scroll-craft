@@ -1,0 +1,59 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 04: Three listening modes",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Three listening modes",
+        "span": 5,
+        "align": "left",
+        "layout": "sequence",
+        "background": {
+            "type": "color",
+            "overlay": 0.52
+        },
+        "palette": {
+            "canvas": "#0a0a0c",
+            "ink": "#f5f5f2",
+            "accent": "#5ad1ff"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Focus.",
+                "effect": "kinetic",
+                "from": 0.03,
+                "to": 0.32,
+                "level": 2
+            },
+            {
+                "type": "heading",
+                "text": "Flow.",
+                "effect": "kinetic",
+                "from": 0.36,
+                "to": 0.64,
+                "level": 2
+            },
+            {
+                "type": "heading",
+                "text": "Free.",
+                "effect": "kinetic",
+                "from": 0.68,
+                "level": 2
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-tech-macro.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "Macro view of headphone cup beside a laptop"
+        }
+    ]
+}

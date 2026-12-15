@@ -1,0 +1,67 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 01: Northbound Expeditions",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 3,
+        "title": "Northbound Expeditions",
+        "span": 6,
+        "align": "left",
+        "layout": "hero",
+        "background": {
+            "type": "color",
+            "overlay": 0.3
+        },
+        "palette": {
+            "canvas": "#0c1512",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Above the cloud line.",
+                "effect": "kinetic",
+                "from": 0.03,
+                "to": 0.6,
+                "level": 2,
+                "name": "Headline"
+            },
+            {
+                "type": "text",
+                "text": "Guided ascents in the Alps, the Rockies and the Dolomites. Small groups. Real summits.",
+                "effect": "rise",
+                "from": 0.22,
+                "to": 0.6
+            },
+            {
+                "type": "heading",
+                "text": "Keep climbing.",
+                "effect": "rise",
+                "from": 0.66,
+                "level": 2,
+                "name": "Second line"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.video",
+            "kind": "video",
+            "filename": "sc-showcase-summit-ascent.mp4",
+            "mime": "video/mp4",
+            "width": 960,
+            "height": 540
+        },
+        {
+            "role": "background.poster",
+            "kind": "image",
+            "filename": "sc-showcase-summit-ascent-poster.jpg",
+            "mime": "image/jpeg",
+            "width": 960,
+            "height": 540
+        }
+    ]
+}

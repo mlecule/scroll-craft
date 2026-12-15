@@ -1,0 +1,118 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Casa Lumina: High-end hospitality 03: Seven pools",
+    "description": "Showcase scene from the page \"Casa Lumina: High-end hospitality\".",
+    "scene": {
+        "version": 3,
+        "title": "Seven pools",
+        "span": 5,
+        "align": "left",
+        "layout": "parallax",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#14110f",
+            "ink": "#f6efe4",
+            "accent": "#e0b87a"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.02,
+                "alt": "A resort pool at dusk lit under tall palm trees",
+                "depth": 0.3,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.08,
+                "alt": "An infinity pool built into the edge of the sea",
+                "direction": "left",
+                "depth": -0.24,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.14,
+                "alt": "An aerial view of a pool deck with sun loungers",
+                "direction": "right",
+                "depth": 0.5,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.2,
+                "alt": "A swimmer in a calm pool at dusk",
+                "direction": "down",
+                "depth": -0.42,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.26,
+                "alt": "A quiet mountain pool house in green hills",
+                "direction": "iris",
+                "depth": 0.16,
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "Seven pools. No hurry.",
+                "effect": "kinetic",
+                "from": 0.42,
+                "level": 2
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-palms.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1538
+        },
+        {
+            "role": "layer.image.1",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-sea.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1920
+        },
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-deck.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1282
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-dusk.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-mountain.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1186
+        }
+    ]
+}

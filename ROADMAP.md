@@ -386,6 +386,26 @@ Local packages (`dist/release/`, gitignored): `scroll-craft-wp-1.0.0-rc.1.zip` s
 
 Acceptance not met (stated, not hidden): clean-room install passes on wp-env and CI but real-device, Safari, screen-reader and live-provider checks were not possible here; legal sign-off, naming, channel and pricing are owner decisions.
 
+### Phase 6B: product showcase and evaluation (2026-12-14, `development`; plugin code unchanged)
+
+A ten-page showcase (six concept sites, 53 Scroll Craft sections, native controls only) lives in `showcase/` and runs in the shared lab (`showcase/README.md`, `showcase/docs/DEMO-URLS.md`). Verdict, measurements and evidence: `showcase/docs/FINDINGS.md`. Results: 0 console errors, 0 failed requests and 0 horizontal overflow across 10 pages x 3 viewports; widget matrix 41/41 and library security 65/65 on Hello Elementor; editor lifecycle 27/27 on `ipsum` but **24/27 on Hello Elementor with the showcase** (SC-S10 below). Not tested: Firefox, Safari, real devices, screen readers, Elementor Pro / PRO Elements.
+
+Open defects found (none fixed: the plugin was deliberately not changed; IDs match `FINDINGS.md`):
+
+| ID | Severity | Defect | Proposed action |
+|---|---|---|---|
+| SC-S1 (D1) | High | "Centre" text position is shifted half its width to the left at 860 px and below (`.sc-copy--center` keeps `translate:-50% -50%` while the mobile rule sets `inset-inline`); headlines and buttons are clipped on tablet and mobile | Reset `translate` (or use `left:50%`) in the `max-width:860px` rule; add a mobile regression test. Candidate for a fix before 1.0.0 |
+| SC-S2 (D8) | Medium | Elementor static editor preview differs strongly from the front end until "Play the animation in this editor" is on | Default the preview on, or make the static preview faithful |
+| SC-S3 (D2) | Medium | Text position is left, centre or right at the bottom edge only; no vertical position, no row of statistics | Add vertical position and a stat-row option |
+| SC-S4 (D3) | Medium | Split and gallery pictures have fixed proportions and cannot be enlarged | Picture size or aspect control |
+| SC-S5 (D4) | Medium | Parallax picture slots are fixed by index; headline can overlap pictures | Per-layer position or safer slots |
+| SC-S6 (D5) | Medium | Product layout: feature text collides with landscape pictures, also at 390 px | Layout rules for landscape pictures |
+| SC-S7 (D6) | Medium | Sequence allows one piece per step (heading and paragraph overlap) | Stack pieces that share a step |
+| SC-S8 (D7) | Medium | Scene exports omit typography and text width and reset image or video backgrounds to colour | Include them, or say so in the import dialog |
+| SC-S9 (D9, D10) | Low | Typography size overrides replace the layout's responsive sizes (hand-stepped `vw`); no stat prefix; many per-layer controls with no summary | Relative size option; prefix field |
+| SC-S10 | Medium, unattributed | `editor-lifecycle.mjs` drag-onto-page step (and the duplicate and delete checks that follow) fail under Hello Elementor with the showcase site (24/27); 27/27 on `ipsum` | Diagnose: test drop aiming versus real editor issue |
+| SC-S11 | Low | Video guidance (dense keyframes, `-g 8`) is only in the docs; the editor field says only "Short MP4 or WebM clips work best". Measured: all-keyframe seeks 2.9 ms mean versus 30.9 ms for a normal encode | Show the guidance beside the field |
+
 ## 4. Dependencies
 
 | Item | Needed by | Notes |

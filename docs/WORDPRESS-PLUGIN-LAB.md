@@ -175,3 +175,11 @@ A test defect found in `test-ai-addon.php` (a direct SQL delete bypassed the in-
 
 ### Resting state restored
 The add-on was deactivated and **uninstalled** (its two tables, option and capability removed; checked with a table query), leaving: theme `ipsum`, Elementor and Scroll Craft (1.0.0-rc.1) active, Wordfence installed but inactive. The lab keeps core 1.0.0-rc.1 (the previous resting state had 0.4.0): roll back with `backups/07-pre-1.0.0-rc.1-2026-12-14/RESTORE.md` if the owner prefers. PRO Elements not installed. Other LocalWP sites untouched.
+
+## Plugin Lab showcase site (2026-12-14)
+
+- Snapshot before the work: `backups/08-pre-showcase-2026-12-14/` (database dump, wp-content archive, SHA256SUMS, RESTORE.md). The dump was not test-imported.
+- Resting state changed: theme **Hello Elementor** (was `ipsum`), front page "Plugin Lab", permalinks post-name, two menus, Elementor kit colours and fonts, Additional CSS for the Hello header/footer, 60 imported photos and 3 videos in the Media Library (tagged `_sc_showcase_asset`), 10 pages tagged `_sc_showcase`. Regression fixtures untouched.
+- Build, URLs, findings: `showcase/README.md`, `showcase/docs/DEMO-URLS.md`, `showcase/docs/FINDINGS.md`. Evidence images outside Git: `showcase-evidence/2026-12-14/`.
+- Results: 30 page/viewport runs, 0 console errors, 0 failed requests, 0 horizontal overflow; `widget-matrix.mjs` 41/41 and `test-library-security.php` 65/65 on Hello Elementor; `editor-lifecycle.mjs` 27/27 on `ipsum` but 24/27 on Hello Elementor with the showcase (drag step; unattributed, run on throwaway copies of fixture pages that were deleted afterwards). Editor-lifecycle tests that need a clean editor should activate `ipsum` and then restore Hello Elementor.
+- Rollback: `wp db import database.sql`, extract the tar, `wp theme activate ipsum` (see RESTORE.md). Or just delete pages with meta `_sc_showcase` and activate `ipsum`.

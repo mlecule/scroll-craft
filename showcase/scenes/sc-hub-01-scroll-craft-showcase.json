@@ -1,0 +1,60 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Scroll Craft 01: Scroll Craft showcase",
+    "description": "Showcase scene from the page \"Scroll Craft\".",
+    "scene": {
+        "version": 3,
+        "title": "Scroll Craft showcase",
+        "span": 3,
+        "align": "left",
+        "layout": "hero",
+        "background": {
+            "type": "color",
+            "overlay": 0.4
+        },
+        "palette": {
+            "canvas": "#0e1116",
+            "ink": "#ffffff",
+            "accent": "#d8ff3e"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Scroll Craft.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "to": 0.88,
+                "level": 2,
+                "name": "Title"
+            },
+            {
+                "type": "text",
+                "text": "Scroll-driven storytelling for WordPress. Six concept sites, built only with the plugin.",
+                "effect": "rise",
+                "from": 0.34,
+                "to": 0.88
+            },
+            {
+                "type": "button",
+                "text": "See the concepts",
+                "effect": "rise",
+                "from": 0.54,
+                "to": 0.92,
+                "url": "#concepts"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-adv-ridge.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "A hiker on a golden mountain ridge at sunrise"
+        }
+    ]
+}

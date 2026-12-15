@@ -1,0 +1,56 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 08: Reserve",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "Reserve",
+        "span": 2.5,
+        "align": "left",
+        "layout": "cta",
+        "background": {
+            "type": "color",
+            "overlay": 0.62
+        },
+        "palette": {
+            "canvas": "#09090a",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Your allocation is waiting.",
+                "effect": "rise",
+                "from": 0.06,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Allocations for the 2027 build year close on 31 March.",
+                "effect": "rise",
+                "from": 0.36
+            },
+            {
+                "type": "button",
+                "text": "Reserve your Aurelio",
+                "effect": "rise",
+                "from": 0.58,
+                "url": "#reserve"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-auto-grille.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1080,
+            "alt": "The chrome grille of a vintage British sports car"
+        }
+    ]
+}

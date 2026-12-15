@@ -1,0 +1,59 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Atelier Nord: Architecture and interiors 07: Our method",
+    "description": "Showcase scene from the page \"Atelier Nord: Architecture and interiors\".",
+    "scene": {
+        "version": 3,
+        "title": "Our method",
+        "span": 5,
+        "align": "left",
+        "layout": "sequence",
+        "background": {
+            "type": "color",
+            "overlay": 0.48
+        },
+        "palette": {
+            "canvas": "#ecebe6",
+            "ink": "#ffffff",
+            "accent": "#b4532a"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "We begin with the light.",
+                "effect": "rise",
+                "from": 0.03,
+                "to": 0.32,
+                "level": 2
+            },
+            {
+                "type": "heading",
+                "text": "We borrow from the landscape.",
+                "effect": "rise",
+                "from": 0.36,
+                "to": 0.64,
+                "level": 2
+            },
+            {
+                "type": "heading",
+                "text": "We end with the silence.",
+                "effect": "rise",
+                "from": 0.68,
+                "level": 2
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-int-airy.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1282,
+            "alt": "A bright room with tall windows, sheer curtains and a leather chair"
+        }
+    ]
+}

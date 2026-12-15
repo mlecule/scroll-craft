@@ -1,0 +1,120 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 05: Details",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "Details",
+        "span": 5,
+        "align": "left",
+        "layout": "gallery",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#09090a",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "In the details.",
+                "effect": "rise",
+                "from": 0,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Keep scrolling. The gallery travels sideways.",
+                "effect": "rise",
+                "from": 0
+            },
+            {
+                "type": "image",
+                "text": "Forged centre-lock wheels",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Close view of a pearl-white sports car wheel with yellow brake caliper",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "The grille, 1961 and today",
+                "effect": "rise",
+                "from": 0,
+                "alt": "The chrome grille of a vintage British sports car",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Heritage Edition in Ice Blue",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A pale blue classic roadster seen from the front, headlights glowing",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Collection day, Modena",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A silver performance car in a dark showroom",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Corsa: the track-only edition",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A white and red race car inside a dark garage",
+                "hidden": true
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-auto-wheel.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 889
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-auto-grille.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1080
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-auto-classic.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1282
+        },
+        {
+            "role": "layer.image.5",
+            "kind": "image",
+            "filename": "sc-showcase-auto-garage.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1134
+        },
+        {
+            "role": "layer.image.6",
+            "kind": "image",
+            "filename": "sc-showcase-auto-white.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1144
+        }
+    ]
+}

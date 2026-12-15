@@ -1,0 +1,91 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 02: Nine days on the Haute Route",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 2,
+        "title": "Nine days on the Haute Route",
+        "span": 8,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.38
+        },
+        "palette": {
+            "canvas": "#0c1512",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Day 1. The trailhead.",
+                "effect": "reveal",
+                "from": 0.02,
+                "to": 0.24,
+                "level": 2,
+                "name": "Day 1"
+            },
+            {
+                "type": "text",
+                "text": "Boots laced at 4 a.m. The valley is still asleep.",
+                "effect": "rise",
+                "from": 0.06,
+                "to": 0.24
+            },
+            {
+                "type": "heading",
+                "text": "Day 4. The col.",
+                "effect": "reveal",
+                "from": 0.28,
+                "to": 0.52,
+                "level": 2,
+                "name": "Day 4"
+            },
+            {
+                "type": "text",
+                "text": "Three hours of switchbacks to a gap in the ridge and the first sight of the glacier.",
+                "effect": "rise",
+                "from": 0.32,
+                "to": 0.52
+            },
+            {
+                "type": "heading",
+                "text": "Day 7. The ridge.",
+                "effect": "reveal",
+                "from": 0.56,
+                "to": 0.8,
+                "level": 2,
+                "name": "Day 7"
+            },
+            {
+                "type": "text",
+                "text": "Crampons on. Roped up. One step, one breath, one step.",
+                "effect": "rise",
+                "from": 0.6,
+                "to": 0.8
+            },
+            {
+                "type": "heading",
+                "text": "Day 9. The summit.",
+                "effect": "kinetic",
+                "from": 0.84,
+                "level": 2,
+                "name": "Day 9"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-adv-sunrise.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "A silhouetted hiker against a pink and orange sunrise"
+        }
+    ]
+}

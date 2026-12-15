@@ -1,0 +1,62 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 06: How an Aurelio is made",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "How an Aurelio is made",
+        "span": 5,
+        "align": "left",
+        "layout": "sequence",
+        "background": {
+            "type": "color",
+            "overlay": 0.5
+        },
+        "palette": {
+            "canvas": "#09090a",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Drawn by hand.",
+                "effect": "reveal",
+                "from": 0.03,
+                "to": 0.32,
+                "level": 2,
+                "name": "Step 1"
+            },
+            {
+                "type": "heading",
+                "text": "Built by twelve.",
+                "effect": "reveal",
+                "from": 0.36,
+                "to": 0.64,
+                "level": 2,
+                "name": "Step 2"
+            },
+            {
+                "type": "heading",
+                "text": "Delivered by you.",
+                "effect": "reveal",
+                "from": 0.68,
+                "level": 2,
+                "name": "Step 3"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-auto-white.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1144,
+            "alt": "A white and red race car inside a dark garage"
+        }
+    ]
+}

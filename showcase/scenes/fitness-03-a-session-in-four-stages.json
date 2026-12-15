@@ -1,0 +1,104 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Tempo: Fitness and lifestyle 03: A session in four stages",
+    "description": "Showcase scene from the page \"Tempo: Fitness and lifestyle\".",
+    "scene": {
+        "version": 3,
+        "title": "A session in four stages",
+        "span": 7,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.4
+        },
+        "palette": {
+            "canvas": "#0e0e10",
+            "ink": "#f6f3ec",
+            "accent": "#ffd23f"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Warm up.",
+                "effect": "rise",
+                "from": 0.02,
+                "to": 0.24,
+                "level": 2,
+                "ease": "linear",
+                "fx": "fade",
+                "name": "Stage 1"
+            },
+            {
+                "type": "text",
+                "text": "Ten easy minutes. Heart rate up, shoulders down.",
+                "effect": "rise",
+                "from": 0.06,
+                "to": 0.24,
+                "ease": "linear",
+                "fx": "fade"
+            },
+            {
+                "type": "heading",
+                "text": "Push.",
+                "effect": "rise",
+                "from": 0.27,
+                "to": 0.5,
+                "level": 2,
+                "ease": "expo",
+                "fx": "zoom",
+                "name": "Stage 2"
+            },
+            {
+                "type": "text",
+                "text": "Intervals that make the hill feel small.",
+                "effect": "rise",
+                "from": 0.31,
+                "to": 0.5,
+                "ease": "expo",
+                "fx": "zoom"
+            },
+            {
+                "type": "heading",
+                "text": "Hold.",
+                "effect": "rise",
+                "from": 0.53,
+                "to": 0.76,
+                "level": 2,
+                "ease": "back",
+                "fx": "slide-right",
+                "name": "Stage 3"
+            },
+            {
+                "type": "text",
+                "text": "Sixty seconds of stillness while everything burns.",
+                "effect": "rise",
+                "from": 0.57,
+                "to": 0.76,
+                "ease": "back",
+                "fx": "slide-right"
+            },
+            {
+                "type": "heading",
+                "text": "Release.",
+                "effect": "kinetic",
+                "from": 0.79,
+                "level": 2,
+                "ease": "in-out",
+                "name": "Stage 4"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-fit-road.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1276,
+            "alt": "A cyclist on an empty road through rolling hills"
+        }
+    ]
+}

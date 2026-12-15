@@ -1,0 +1,120 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 05: 2027 expeditions",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 3,
+        "title": "2027 expeditions",
+        "span": 5.5,
+        "align": "left",
+        "layout": "gallery",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#101c18",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "2027 expeditions.",
+                "effect": "rise",
+                "from": 0,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Scroll sideways through next season.",
+                "effect": "rise",
+                "from": 0
+            },
+            {
+                "type": "image",
+                "text": "Bernese Ridge. 7 days.",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A hiker on a golden mountain ridge at sunrise",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Rocky Mountain Traverse. 9 days.",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A silhouette of a person looking out over layered mountains",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Glacier Skills Week. 5 days.",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A lone hiker crossing a snowy mountain ridge",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Dolomites Via Ferrata. 6 days.",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Two hikers on a mountain path above the clouds",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Icefields Parkway. 8 days.",
+                "effect": "rise",
+                "from": 0,
+                "alt": "A turquoise glacial lake below snowy peaks at sunrise",
+                "hidden": true
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-adv-ridge.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-adv-silhouette.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1080
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-adv-snow.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1240
+        },
+        {
+            "role": "layer.image.5",
+            "kind": "image",
+            "filename": "sc-showcase-adv-tall.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.6",
+            "kind": "image",
+            "filename": "sc-showcase-adv-peyto.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1536
+        }
+    ]
+}

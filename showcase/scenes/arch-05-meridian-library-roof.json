@@ -1,0 +1,45 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Atelier Nord: Architecture and interiors 05: Meridian Library roof",
+    "description": "Showcase scene from the page \"Atelier Nord: Architecture and interiors\".",
+    "scene": {
+        "version": 3,
+        "title": "Meridian Library roof",
+        "span": 3.5,
+        "align": "left",
+        "layout": "reveal",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#191919",
+            "ink": "#ecebe6",
+            "accent": "#b4532a"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "text": "Meridian Library: the reading room roof",
+                "effect": "reveal",
+                "from": 0.02,
+                "alt": "A white vaulted ceiling with a long skylight",
+                "direction": "iris",
+                "ease": "in-out",
+                "hidden": true
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-arch-ceiling.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

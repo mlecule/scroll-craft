@@ -1,0 +1,71 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 04: Eighteen seasons in numbers",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 3,
+        "title": "Eighteen seasons in numbers",
+        "span": 3.5,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.52
+        },
+        "palette": {
+            "canvas": "#0c1512",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Eighteen seasons.",
+                "effect": "rise",
+                "from": 0.02,
+                "level": 2
+            },
+            {
+                "type": "stat",
+                "text": "Summits reached with guests",
+                "effect": "rise",
+                "from": 0.16,
+                "value": 1840
+            },
+            {
+                "type": "stat",
+                "text": "Metres climbed, all trips",
+                "effect": "rise",
+                "from": 0.38,
+                "value": 312000
+            },
+            {
+                "type": "stat",
+                "text": "Certified mountain guides",
+                "effect": "rise",
+                "from": 0.58,
+                "value": 36
+            },
+            {
+                "type": "stat",
+                "text": "Of guests who come back",
+                "effect": "rise",
+                "from": 0.78,
+                "value": 74,
+                "suffix": "%"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-adv-summit.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1082,
+            "alt": "A hiker standing on a rocky summit above a wide valley"
+        }
+    ]
+}

@@ -1,0 +1,67 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Plugin Lab 01: Plugin Lab",
+    "description": "Showcase scene from the page \"Plugin Lab\".",
+    "scene": {
+        "version": 3,
+        "title": "Plugin Lab",
+        "span": 4,
+        "align": "left",
+        "layout": "hero",
+        "background": {
+            "type": "color",
+            "overlay": 0.48
+        },
+        "palette": {
+            "canvas": "#0e1116",
+            "ink": "#f6f4ef",
+            "accent": "#d8ff3e"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Plugins, in motion.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "to": 0.9,
+                "level": 2,
+                "name": "Headline"
+            },
+            {
+                "type": "text",
+                "text": "A working demonstration site for our WordPress plugins. Scroll to see what they do.",
+                "effect": "rise",
+                "from": 0.34,
+                "to": 0.9
+            },
+            {
+                "type": "button",
+                "text": "Explore Scroll Craft",
+                "effect": "rise",
+                "from": 0.54,
+                "to": 0.95,
+                "url": "http://wordpress-plugin-lab.local/plugins/scroll-craft/"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.video",
+            "kind": "video",
+            "filename": "sc-showcase-auto-dolly.mp4",
+            "mime": "video/mp4",
+            "width": 960,
+            "height": 540
+        },
+        {
+            "role": "background.poster",
+            "kind": "image",
+            "filename": "sc-showcase-auto-dolly-poster.jpg",
+            "mime": "image/jpeg",
+            "width": 960,
+            "height": 540
+        }
+    ]
+}

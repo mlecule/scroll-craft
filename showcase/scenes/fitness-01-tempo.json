@@ -1,0 +1,60 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Tempo: Fitness and lifestyle 01: Tempo",
+    "description": "Showcase scene from the page \"Tempo: Fitness and lifestyle\".",
+    "scene": {
+        "version": 3,
+        "title": "Tempo",
+        "span": 3,
+        "align": "left",
+        "layout": "hero",
+        "background": {
+            "type": "color",
+            "overlay": 0.3
+        },
+        "palette": {
+            "canvas": "#0e0e10",
+            "ink": "#f6f3ec",
+            "accent": "#ffd23f"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Train like it matters.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "to": 0.88,
+                "level": 2,
+                "name": "Headline"
+            },
+            {
+                "type": "text",
+                "text": "Strength, flow and endurance in one membership. Find your tempo.",
+                "effect": "rise",
+                "from": 0.36,
+                "to": 0.88
+            },
+            {
+                "type": "button",
+                "text": "Try a class free",
+                "effect": "rise",
+                "from": 0.56,
+                "to": 0.92,
+                "url": "#trial"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-fit-gym.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1275,
+            "alt": "A strong athlete in a sports top, side profile in a dark gym"
+        }
+    ]
+}

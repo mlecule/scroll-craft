@@ -1,0 +1,50 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Plugin Lab 03: See Scroll Craft in action",
+    "description": "Showcase scene from the page \"Plugin Lab\".",
+    "scene": {
+        "version": 3,
+        "title": "See Scroll Craft in action",
+        "span": 2.5,
+        "align": "left",
+        "layout": "cta",
+        "background": {
+            "type": "color",
+            "overlay": 0.4
+        },
+        "palette": {
+            "canvas": "#0e1116",
+            "ink": "#ffffff",
+            "accent": "#d8ff3e"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "See it move.",
+                "effect": "reveal",
+                "from": 0.06,
+                "level": 2
+            },
+            {
+                "type": "button",
+                "text": "Open the Scroll Craft showcase",
+                "effect": "rise",
+                "from": 0.4,
+                "url": "http://wordpress-plugin-lab.local/plugins/scroll-craft/"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-adv-peyto.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1536,
+            "alt": "A turquoise glacial lake below snowy peaks at sunrise"
+        }
+    ]
+}

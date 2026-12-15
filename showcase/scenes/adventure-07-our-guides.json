@@ -1,0 +1,57 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 07: Our guides",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 3,
+        "title": "Our guides",
+        "span": 4,
+        "align": "left",
+        "layout": "split",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#0c1512",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "text": "Guide Marta Keller, 412 summits",
+                "effect": "reveal",
+                "from": 0.03,
+                "alt": "A silhouette of a person looking out over layered mountains",
+                "direction": "iris",
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "Guides who have done it four hundred times.",
+                "effect": "reveal",
+                "from": 0.18,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Marta has stood on the Matterhorn 211 times. She still checks the weather twice and your harness three times.",
+                "effect": "rise",
+                "from": 0.42
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-adv-silhouette.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1080
+        }
+    ]
+}

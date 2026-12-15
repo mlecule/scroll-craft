@@ -18,7 +18,7 @@ Key rules (the standard is authoritative if this summary differs):
 
 ## Local lab record (this workstation, no secrets)
 
-The lab exists: **WordPress Plugin Lab** at `http://wordpress-plugin-lab.local` (note: not `wp-plugin-lab.local`), path `~/Local Sites/wordpress-plugin-lab`, WordPress 7.2, PHP 8.3.17, MySQL 8.4.0. Resting state: theme `ipsum` active; Elementor and Scroll Craft active; Wordfence installed but inactive. Backups are in `~/Local Sites/wordpress-plugin-lab/backups/`.
+The lab exists: **WordPress Plugin Lab** at `http://wordpress-plugin-lab.local` (note: not `wp-plugin-lab.local`), path `~/Local Sites/wordpress-plugin-lab`, WordPress 7.2, PHP 8.3.17, MySQL 8.4.0. Resting state (since the showcase, 2026-12-14): theme **Hello Elementor** active with the Plugin Lab showcase site (front page, menus, six Scroll Craft concept pages; see `showcase/README.md`); Elementor and Scroll Craft active; Wordfence installed but inactive. Before 2026-12-14 the resting theme was `ipsum`; tests that switch themes must restore Hello Elementor afterwards. The regression fixtures are unchanged and simply not in the navigation. Backups are in `~/Local Sites/wordpress-plugin-lab/backups/`.
 
 Full record (versions, backups, tooling workarounds, fixtures, test results, open issues): `docs/WORDPRESS-PLUGIN-LAB.md`. Demo fixtures: `tests/wp/seed/seed-lab-demo.php`. Destructive, clean-install and minimum-version tests run in disposable `wp-env` (see `.github/workflows/wordpress.yml`), never in the shared lab. Do not touch the other LocalWP sites (AuthorSuite Testing, client sites).
 

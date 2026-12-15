@@ -1,0 +1,59 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Casa Lumina: High-end hospitality 05: A day at Casa Lumina",
+    "description": "Showcase scene from the page \"Casa Lumina: High-end hospitality\".",
+    "scene": {
+        "version": 3,
+        "title": "A day at Casa Lumina",
+        "span": 5.5,
+        "align": "left",
+        "layout": "sequence",
+        "background": {
+            "type": "color",
+            "overlay": 0.42
+        },
+        "palette": {
+            "canvas": "#14110f",
+            "ink": "#f6efe4",
+            "accent": "#e0b87a"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Morning: coffee on the terrace.",
+                "effect": "rise",
+                "from": 0.03,
+                "to": 0.32,
+                "level": 2
+            },
+            {
+                "type": "heading",
+                "text": "Afternoon: the water.",
+                "effect": "rise",
+                "from": 0.36,
+                "to": 0.64,
+                "level": 2
+            },
+            {
+                "type": "heading",
+                "text": "Evening: dinner, eventually.",
+                "effect": "rise",
+                "from": 0.68,
+                "level": 2
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-hotel-sunset.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "A beach resort pool and palms silhouetted at sunset"
+        }
+    ]
+}

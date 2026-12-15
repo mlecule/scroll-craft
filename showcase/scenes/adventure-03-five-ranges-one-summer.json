@@ -1,0 +1,118 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 03: Five ranges, one summer",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 3,
+        "title": "Five ranges, one summer",
+        "span": 5,
+        "align": "left",
+        "layout": "parallax",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#0c1512",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.02,
+                "alt": "A turquoise glacial lake below snowy peaks at sunrise",
+                "depth": 0.3,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.08,
+                "alt": "Mountain ridges glowing orange at sunset",
+                "direction": "left",
+                "depth": -0.26,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.14,
+                "alt": "Icy mountain peaks under a pale sky",
+                "direction": "right",
+                "depth": 0.5,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.2,
+                "alt": "Pale limestone peaks of the Dolomites in morning mist",
+                "direction": "down",
+                "depth": -0.44,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.26,
+                "alt": "A mountain peak breaking through white fog",
+                "direction": "iris",
+                "depth": 0.16,
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "Five ranges. One summer.",
+                "effect": "kinetic",
+                "from": 0.42,
+                "level": 2
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-adv-peyto.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1536
+        },
+        {
+            "role": "layer.image.1",
+            "kind": "image",
+            "filename": "sc-showcase-adv-sunset.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1284
+        },
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-adv-icy.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1134
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-adv-dolomites.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-adv-fog.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

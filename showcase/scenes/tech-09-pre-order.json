@@ -1,0 +1,50 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 09: Pre-order",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Pre-order",
+        "span": 2.5,
+        "align": "left",
+        "layout": "cta",
+        "background": {
+            "type": "color",
+            "overlay": 0.08
+        },
+        "palette": {
+            "canvas": "#f3f3ef",
+            "ink": "#0a0a0c",
+            "accent": "#0a0a0c"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Listen differently.",
+                "effect": "reveal",
+                "from": 0.06,
+                "level": 2
+            },
+            {
+                "type": "button",
+                "text": "Pre-order Halden One",
+                "effect": "rise",
+                "from": 0.4,
+                "url": "#preorder"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-tech-cream.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1137,
+            "alt": "Cream headphones on soft white linen"
+        }
+    ]
+}

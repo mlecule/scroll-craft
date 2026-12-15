@@ -1,0 +1,104 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 08: Colourways",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Colourways",
+        "span": 5,
+        "align": "left",
+        "layout": "gallery",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#f3f3ef",
+            "ink": "#0a0a0c",
+            "accent": "#0a0a0c"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Pick your finish.",
+                "effect": "rise",
+                "from": 0,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Four colourways. One sound.",
+                "effect": "rise",
+                "from": 0
+            },
+            {
+                "type": "image",
+                "text": "Graphite",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Silver headphones on a warm blurred table",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Walnut",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Brown leather headphones resting on a loudspeaker",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Pearl",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Cream headphones on soft white linen",
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "text": "Cognac",
+                "effect": "rise",
+                "from": 0,
+                "alt": "Brown headphones beside a tablet on a wooden table",
+                "hidden": true
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-tech-alphacolor.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-tech-brown.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-tech-cream.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1137
+        },
+        {
+            "role": "layer.image.5",
+            "kind": "image",
+            "filename": "sc-showcase-tech-ipad.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

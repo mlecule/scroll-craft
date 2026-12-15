@@ -1,0 +1,50 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Northbound: Outdoor adventure 08: Book a summit",
+    "description": "Showcase scene from the page \"Northbound: Outdoor adventure\".",
+    "scene": {
+        "version": 3,
+        "title": "Book a summit",
+        "span": 2.5,
+        "align": "left",
+        "layout": "cta",
+        "background": {
+            "type": "color",
+            "overlay": 0.45
+        },
+        "palette": {
+            "canvas": "#0c1512",
+            "ink": "#f4efe6",
+            "accent": "#ff6a2b"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Your summit season starts here.",
+                "effect": "rise",
+                "from": 0.06,
+                "level": 2
+            },
+            {
+                "type": "button",
+                "text": "See 2027 expeditions",
+                "effect": "rise",
+                "from": 0.4,
+                "url": "#expeditions"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-adv-sunset.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1284,
+            "alt": "Mountain ridges glowing orange at sunset"
+        }
+    ]
+}

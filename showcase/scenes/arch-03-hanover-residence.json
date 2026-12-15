@@ -1,0 +1,65 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Atelier Nord: Architecture and interiors 03: Hanover Residence",
+    "description": "Showcase scene from the page \"Atelier Nord: Architecture and interiors\".",
+    "scene": {
+        "version": 3,
+        "title": "Hanover Residence",
+        "span": 4,
+        "align": "left",
+        "layout": "split",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#ecebe6",
+            "ink": "#191919",
+            "accent": "#b4532a"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "text": "Hanover Residence, living room",
+                "effect": "reveal",
+                "from": 0.03,
+                "alt": "A timber-floored room with a yellow chair and a plant",
+                "direction": "left",
+                "ease": "out",
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "A house that follows the sun.",
+                "effect": "reveal",
+                "from": 0.18,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Every room in the Hanover Residence is placed to catch a particular hour. Breakfast faces east, the library holds the afternoon, and the long table sees the sunset.",
+                "effect": "rise",
+                "from": 0.42
+            },
+            {
+                "type": "button",
+                "text": "Read the project",
+                "effect": "rise",
+                "from": 0.66,
+                "url": "#hanover"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-int-hanover.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

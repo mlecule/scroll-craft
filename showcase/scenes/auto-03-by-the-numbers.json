@@ -1,0 +1,77 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 03: By the numbers",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "By the numbers",
+        "span": 3.5,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.55
+        },
+        "palette": {
+            "canvas": "#09090a",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "By the numbers.",
+                "effect": "rise",
+                "from": 0.02,
+                "level": 2,
+                "name": "Title"
+            },
+            {
+                "type": "stat",
+                "text": "Top speed, km/h",
+                "effect": "rise",
+                "from": 0.14,
+                "value": 340,
+                "name": "Speed"
+            },
+            {
+                "type": "stat",
+                "text": "Horsepower",
+                "effect": "rise",
+                "from": 0.34,
+                "value": 802,
+                "suffix": "hp",
+                "name": "Power"
+            },
+            {
+                "type": "stat",
+                "text": "Cars built each year",
+                "effect": "rise",
+                "from": 0.54,
+                "value": 640,
+                "name": "Units"
+            },
+            {
+                "type": "stat",
+                "text": "Hours of hand finishing",
+                "effect": "rise",
+                "from": 0.74,
+                "value": 2400,
+                "suffix": "+",
+                "name": "Hours"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-auto-streaks.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "Light trails from cars on a motorway at night"
+        }
+    ]
+}

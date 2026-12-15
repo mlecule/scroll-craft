@@ -1,0 +1,39 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 07: Speed is a feeling",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "Speed is a feeling",
+        "span": 3,
+        "align": "left",
+        "layout": "typographic",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#c8a45d",
+            "ink": "#09090a",
+            "accent": "#09090a"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Speed is not a number.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "It is what happens to your shoulders when the road opens up.",
+                "effect": "rise",
+                "from": 0.45
+            }
+        ]
+    },
+    "media": []
+}

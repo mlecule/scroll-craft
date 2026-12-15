@@ -1,0 +1,62 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 01: Aurelio Gran Turismo",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "Aurelio Gran Turismo",
+        "span": 3,
+        "align": "left",
+        "layout": "hero",
+        "background": {
+            "type": "color",
+            "overlay": 0.42
+        },
+        "palette": {
+            "canvas": "#09090a",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "The art of arrival.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "to": 0.88,
+                "level": 2,
+                "name": "Headline"
+            },
+            {
+                "type": "text",
+                "text": "Aurelio Gran Turismo. Hand-built in Modena. Limited to 640.",
+                "effect": "rise",
+                "from": 0.34,
+                "to": 0.88,
+                "name": "Sub-line"
+            },
+            {
+                "type": "button",
+                "text": "Reserve your allocation",
+                "effect": "rise",
+                "from": 0.52,
+                "to": 0.92,
+                "url": "#reserve",
+                "name": "Reserve button"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-auto-hero.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "A black coupe parked in low golden sunlight under trees"
+        }
+    ]
+}

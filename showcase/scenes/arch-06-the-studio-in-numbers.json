@@ -1,0 +1,70 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Atelier Nord: Architecture and interiors 06: The studio in numbers",
+    "description": "Showcase scene from the page \"Atelier Nord: Architecture and interiors\".",
+    "scene": {
+        "version": 3,
+        "title": "The studio in numbers",
+        "span": 3.5,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.72
+        },
+        "palette": {
+            "canvas": "#191919",
+            "ink": "#ecebe6",
+            "accent": "#b4532a"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Twenty-eight years, in numbers.",
+                "effect": "rise",
+                "from": 0.02,
+                "level": 2
+            },
+            {
+                "type": "stat",
+                "text": "Buildings completed",
+                "effect": "rise",
+                "from": 0.16,
+                "value": 128
+            },
+            {
+                "type": "stat",
+                "text": "Countries",
+                "effect": "rise",
+                "from": 0.36,
+                "value": 14
+            },
+            {
+                "type": "stat",
+                "text": "Design awards",
+                "effect": "rise",
+                "from": 0.56,
+                "value": 31
+            },
+            {
+                "type": "stat",
+                "text": "Square metres built",
+                "effect": "rise",
+                "from": 0.76,
+                "value": 410000
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-arch-tower.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "A curved tower photographed from below"
+        }
+    ]
+}

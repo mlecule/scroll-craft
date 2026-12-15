@@ -1,0 +1,65 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Aurelio: Luxury automotive 04: The cabin",
+    "description": "Showcase scene from the page \"Aurelio: Luxury automotive\".",
+    "scene": {
+        "version": 3,
+        "title": "The cabin",
+        "span": 4,
+        "align": "left",
+        "layout": "split",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#111112",
+            "ink": "#f2ede4",
+            "accent": "#c8a45d"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "text": "Hand-stitched in Connolly leather",
+                "effect": "reveal",
+                "from": 0.03,
+                "alt": "The leather cockpit and steering wheel of a classic grand tourer",
+                "direction": "right",
+                "ease": "out",
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "A cabin carved from silence.",
+                "effect": "kinetic",
+                "from": 0.18,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "Aluminium, open-pore walnut and leather from a single herd. Nothing in here is there for show, and everything is beautiful to touch.",
+                "effect": "rise",
+                "from": 0.42
+            },
+            {
+                "type": "button",
+                "text": "Explore the interior",
+                "effect": "rise",
+                "from": 0.66,
+                "url": "#interior"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-auto-cabin.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

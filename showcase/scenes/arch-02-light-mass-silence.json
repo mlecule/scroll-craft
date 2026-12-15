@@ -1,0 +1,119 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Atelier Nord: Architecture and interiors 02: Light, mass, silence",
+    "description": "Showcase scene from the page \"Atelier Nord: Architecture and interiors\".",
+    "scene": {
+        "version": 3,
+        "title": "Light, mass, silence",
+        "span": 5,
+        "align": "left",
+        "layout": "parallax",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#ecebe6",
+            "ink": "#191919",
+            "accent": "#b4532a"
+        },
+        "layers": [
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.02,
+                "alt": "The sharp white edge of a building against a clear sky",
+                "depth": 0.34,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.08,
+                "alt": "A white corridor opening onto a dark doorway",
+                "direction": "left",
+                "depth": -0.22,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.14,
+                "alt": "Angular glass and steel facade catching the sun",
+                "direction": "right",
+                "depth": 0.52,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.2,
+                "alt": "A bright room with tall windows, sheer curtains and a leather chair",
+                "direction": "down",
+                "depth": -0.4,
+                "hidden": true
+            },
+            {
+                "type": "image",
+                "effect": "reveal",
+                "from": 0.26,
+                "alt": "A white vaulted ceiling with a long skylight",
+                "direction": "iris",
+                "depth": 0.18,
+                "hidden": true
+            },
+            {
+                "type": "heading",
+                "text": "Light. Mass. Silence.",
+                "effect": "kinetic",
+                "from": 0.42,
+                "level": 2,
+                "name": "Title"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "layer.image.0",
+            "kind": "image",
+            "filename": "sc-showcase-arch-sky.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1242
+        },
+        {
+            "role": "layer.image.1",
+            "kind": "image",
+            "filename": "sc-showcase-arch-passage.jpg",
+            "mime": "image/jpeg",
+            "width": 1919,
+            "height": 1276
+        },
+        {
+            "role": "layer.image.2",
+            "kind": "image",
+            "filename": "sc-showcase-arch-angles.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        },
+        {
+            "role": "layer.image.3",
+            "kind": "image",
+            "filename": "sc-showcase-int-airy.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1282
+        },
+        {
+            "role": "layer.image.4",
+            "kind": "image",
+            "filename": "sc-showcase-arch-ceiling.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280
+        }
+    ]
+}

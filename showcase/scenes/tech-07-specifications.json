@@ -1,0 +1,72 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 07: Specifications",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Specifications",
+        "span": 3.5,
+        "align": "left",
+        "background": {
+            "type": "color",
+            "overlay": 0.62
+        },
+        "palette": {
+            "canvas": "#0a0a0c",
+            "ink": "#f5f5f2",
+            "accent": "#5ad1ff"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "The numbers.",
+                "effect": "rise",
+                "from": 0.02,
+                "level": 2
+            },
+            {
+                "type": "stat",
+                "text": "Hours of battery",
+                "effect": "rise",
+                "from": 0.16,
+                "value": 60
+            },
+            {
+                "type": "stat",
+                "text": "Millimetre beryllium drivers",
+                "effect": "rise",
+                "from": 0.36,
+                "value": 40
+            },
+            {
+                "type": "stat",
+                "text": "Decibels of noise removed",
+                "effect": "rise",
+                "from": 0.56,
+                "value": 38,
+                "suffix": "dB"
+            },
+            {
+                "type": "stat",
+                "text": "Grams on your head",
+                "effect": "rise",
+                "from": 0.76,
+                "value": 250,
+                "suffix": "g"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-tech-wood.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1282,
+            "alt": "Headphones on wood in black and white"
+        }
+    ]
+}

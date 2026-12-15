@@ -1,0 +1,60 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 01: Halden One",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Halden One",
+        "span": 3,
+        "align": "left",
+        "layout": "hero",
+        "background": {
+            "type": "color",
+            "overlay": 0.25
+        },
+        "palette": {
+            "canvas": "#0a0a0c",
+            "ink": "#f5f5f2",
+            "accent": "#5ad1ff"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "Hear everything.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "to": 0.88,
+                "level": 2,
+                "name": "Headline"
+            },
+            {
+                "type": "text",
+                "text": "Halden One. Wireless headphones with sixty hours of battery, and a silence you can hear.",
+                "effect": "rise",
+                "from": 0.34,
+                "to": 0.88
+            },
+            {
+                "type": "button",
+                "text": "Pre-order from $349",
+                "effect": "rise",
+                "from": 0.56,
+                "to": 0.92,
+                "url": "#preorder"
+            }
+        ]
+    },
+    "media": [
+        {
+            "role": "background.image",
+            "kind": "image",
+            "filename": "sc-showcase-tech-black.jpg",
+            "mime": "image/jpeg",
+            "width": 1920,
+            "height": 1280,
+            "alt": "Black over-ear headphones floating on a dark background"
+        }
+    ]
+}

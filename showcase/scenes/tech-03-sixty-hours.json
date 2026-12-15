@@ -1,0 +1,39 @@
+{
+    "format": "scroll-craft-scene",
+    "exchange_version": 1,
+    "generator": "scroll-craft-wp 1.0.0-rc.1",
+    "name": "Halden Audio: Premium technology 03: Sixty hours",
+    "description": "Showcase scene from the page \"Halden Audio: Premium technology\".",
+    "scene": {
+        "version": 3,
+        "title": "Sixty hours",
+        "span": 3,
+        "align": "left",
+        "layout": "typographic",
+        "background": {
+            "type": "color",
+            "overlay": 0.35
+        },
+        "palette": {
+            "canvas": "#f3f3ef",
+            "ink": "#0a0a0c",
+            "accent": "#0a0a0c"
+        },
+        "layers": [
+            {
+                "type": "heading",
+                "text": "60 hours.",
+                "effect": "kinetic",
+                "from": 0.04,
+                "level": 2
+            },
+            {
+                "type": "text",
+                "text": "One charge. Every commute for a week.",
+                "effect": "rise",
+                "from": 0.45
+            }
+        ]
+    },
+    "media": []
+}
