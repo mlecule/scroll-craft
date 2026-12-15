@@ -417,6 +417,12 @@ video[data-sc-scrub].sc-has-clip { opacity: 1; }
 @media (max-width: 860px) {
   .sc-copy { inset-inline: var(--sc-gutter); max-width: none; }
   .sc-copy--trail { text-align: left; }
+  /* SC-S1: the centred block is anchored at left:50% with translate:-50% -50% on wide screens.
+     The rule above gives every copy block BOTH edges (inset-inline), so the horizontal
+     half of that translate must go or the block is pulled half its width off-screen.
+     Keep the vertical half: the block stays centred vertically, and text-align keeps it
+     centred horizontally inside the full-width box. */
+  .sc-copy--center { translate: 0 -50%; }
   .sc-stage { height: 100svh; }
   /* .sc-copy--trail re-anchors to the left and spans the full width here, so a
      bottom-RIGHT corner gradient darkens the one corner the copy just left and

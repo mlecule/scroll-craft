@@ -389,6 +389,8 @@
 
   :where(.sc-root) .sc-copy--trail { text-align: left; }
 
+  :where(.sc-root) .sc-copy--center { translate: 0 -50%; }
+
   :where(.sc-root) .sc-stage { height: 100svh; }
 
   :where(.sc-root) .sc-scrim--trail {
