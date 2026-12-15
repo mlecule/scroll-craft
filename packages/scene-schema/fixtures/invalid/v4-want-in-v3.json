@@ -1,0 +1,24 @@
+{
+  "name": "v4-want-in-v3",
+  "input": {
+    "version": 3,
+    "background": {
+      "type": "color",
+      "want": "image"
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "background.want",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

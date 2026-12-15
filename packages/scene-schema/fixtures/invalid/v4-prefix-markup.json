@@ -1,0 +1,22 @@
+{
+  "name": "v4-prefix-markup",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "stat",
+        "text": "x",
+        "value": 1,
+        "prefix": "<b>"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].prefix",
+        "code": "markup_not_allowed"
+      }
+    ]
+  }
+}

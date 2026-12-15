@@ -1,13 +1,17 @@
 /**
- * Scroll Craft scene schema, version 3: the validator.
+ * Scroll Craft scene schema, version 4: the validator.
  *
  * Each version is a strict superset of the one before. Version 1 scenes (saved
- * by Scroll Craft 0.1.x and 0.2.0) and version 2 scenes (0.3.x) stay valid and
- * are normalised to version 3.
+ * by Scroll Craft 0.1.x and 0.2.0), version 2 (0.3.x) and version 3 (0.4.0 to 1.0.0-rc.1) scenes
+ * stay valid and are normalised to version 4.
  * New in 2: layer `name` and `hidden`, root `spans` (per-device scroll length).
  * New in 3: root `layout` and `motionControl`; layer `ease` and `fx`; layer
  * types `image` and `stat` with their own keys (`image`, `alt`, `decorative`,
  * `direction`, `depth`, `scaleTo`, `rotateTo`, `value`, `suffix`).
+ * New in 4 (1.0.0-rc.2): root `design` (vertical and responsive text position, text width, relative type
+ * scale, statistic layout, split proportion, picture ratio and height, portable heading and body typography),
+ * background `want` (a picture or video still to be attached after an import), layer `together` (share the
+ * previous piece's step), `x` `y` `w` (placement of a picture), `textSize`, `align` and stat `prefix`.
  * Keys from a newer version are refused in an older document, so a document can
  * never claim to be version 2 while needing a version 3 reader. `minimalVersion()`
  * returns the lowest version that can express a scene: editors save that, so
@@ -34,13 +38,22 @@
  * length, format, not_allowed, too_many, too_large, markup_not_allowed.
  */
 
-export const SCENE_VERSION = 3;
-export const SUPPORTED_VERSIONS = Object.freeze([1, 2, 3]);
+export const SCENE_VERSION = 4;
+export const SUPPORTED_VERSIONS = Object.freeze([1, 2, 3, 4]);
 export const LAYOUTS = Object.freeze(["stage", "hero", "cta", "split", "gallery", "horizontal", "sequence", "typographic", "parallax", "product", "reveal"]);
 export const EASES = Object.freeze(["smooth", "linear", "in", "out", "in-out", "expo", "back"]);
 export const FXS = Object.freeze(["rise", "fade", "scale", "zoom", "slide-left", "slide-right"]);
 export const DIRECTIONS = Object.freeze(["up", "down", "left", "right", "iris"]);
 export const LAYER_TYPES = Object.freeze(["heading", "text", "button", "image", "stat"]);
+export const VPOS = Object.freeze(["top", "middle", "bottom"]);
+export const HALIGN = Object.freeze(["left", "center", "right"]);
+export const STATS = Object.freeze(["stack", "row", "grid"]);
+export const RATIOS = Object.freeze(["auto", "1:1", "4:3", "3:2", "16:9", "3:4", "2:3", "21:9"]);
+export const FITS = Object.freeze(["cover", "contain"]);
+export const TRANSFORMS = Object.freeze(["none", "uppercase", "lowercase", "capitalize"]);
+export const SIZE_UNITS = Object.freeze(["rem", "vw"]);
+/** A font family NAME only: no quotes, URLs or anything that can end a CSS value. */
+export const FONT_RE = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$/;
 export const LIMITS = Object.freeze({
   maxJsonChars: 20000, maxLayers: 12,
   titleMax: 120, nameMax: 60, headingMax: 160, textMax: 600, buttonMax: 60, urlMax: 2048,
@@ -50,15 +63,17 @@ export const LIMITS = Object.freeze({
 });
 
 const DEFAULT_PALETTE = Object.freeze({ canvas: "#0b0c10", ink: "#f4f2ef", accent: "#d8ff3e" });
-export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl", "inlineFormat"], background: ["type", "image", "video", "poster", "overlay"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"], spans: ["tablet", "mobile"] };
+export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl", "inlineFormat", "design"], background: ["type", "image", "video", "poster", "overlay", "want"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix", "together", "x", "y", "w", "textSize", "align", "prefix"], spans: ["tablet", "mobile"], design: ["vpos", "vposTablet", "vposMobile", "alignTablet", "alignMobile", "measure", "scale", "stats", "statCols", "split", "ratio", "mediaHeight", "fit", "heading", "body"], type: ["font", "weight", "size", "sizeTablet", "sizeMobile", "unit", "lh", "ls", "transform"] };
+const V4_ROOT = ["design"];
+const V4_LAYER = ["together", "x", "y", "w", "textSize", "align", "prefix"];
 const V2_ROOT = ["spans"];
 const V2_LAYER = ["name", "hidden"];
 const V3_ROOT = ["layout", "motionControl", "inlineFormat"];
 const V3_LAYER = ["ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix"];
 const IMAGE_ONLY = ["image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo"];
-const STAT_ONLY = ["value", "suffix"];
+const STAT_ONLY = ["value", "suffix", "prefix"];
 const ROOT_KEYS = KEYS.root;
-const BG_KEYS = ["type", "image", "video", "poster", "overlay"];
+const BG_KEYS = KEYS.background;
 const PALETTE_KEYS = ["canvas", "ink", "accent"];
 const LAYER_KEYS = KEYS.layer;
 const SPANS_KEYS = KEYS.spans;
@@ -135,16 +150,62 @@ export function validateScene(input) {
     return v;
   };
 
+  const typeStyle = (t, path) => {
+    const out = Object.fromEntries(KEYS.type.map((k) => [k, null]));
+    if (!isObj(t)) { err(path, "type", "Must be an object."); return out; }
+    checkKeys(t, KEYS.type, path);
+    if (t.font !== undefined) {
+      if (typeof t.font !== "string") err(`${path}.font`, "type", "Must be a font family name.");
+      else if (!FONT_RE.test(t.font)) err(`${path}.font`, "format", "A font family name uses letters, digits, spaces, dots, dashes and underscores only (no quotes, URLs or CSS).");
+      else out.font = t.font;
+    }
+    if (t.weight !== undefined) {
+      if (!isInt(t.weight) || t.weight < 100 || t.weight > 900 || t.weight % 100 !== 0) err(`${path}.weight`, "range", "Must be 100, 200 ... 900.");
+      else out.weight = t.weight;
+    }
+    for (const k of ["size", "sizeTablet", "sizeMobile"]) out[k] = num(t[k], 0.5, 24, `${path}.${k}`, null);
+    if (t.unit !== undefined) out.unit = enumOf(t.unit, SIZE_UNITS, `${path}.unit`, "rem");
+    out.lh = num(t.lh, 0.8, 2.5, `${path}.lh`, null);
+    out.ls = num(t.ls, -0.1, 0.5, `${path}.ls`, null);
+    if (t.transform !== undefined) out.transform = enumOf(t.transform, TRANSFORMS, `${path}.transform`, "none");
+    return out;
+  };
+  const design = (d) => {
+    const out = emptyDesign();
+    if (!isObj(d)) { err("design", "type", "Must be an object."); return out; }
+    checkKeys(d, KEYS.design, "design");
+    for (const k of ["vpos", "vposTablet", "vposMobile"]) if (d[k] !== undefined) out[k] = enumOf(d[k], VPOS, `design.${k}`, "bottom");
+    for (const k of ["alignTablet", "alignMobile"]) if (d[k] !== undefined) out[k] = enumOf(d[k], HALIGN, `design.${k}`, "left");
+    out.measure = num(d.measure, 16, 80, "design.measure", null);
+    out.scale = num(d.scale, 0.5, 1.6, "design.scale", null);
+    out.split = num(d.split, 25, 75, "design.split", null);
+    out.mediaHeight = num(d.mediaHeight, 30, 90, "design.mediaHeight", null);
+    if (d.stats !== undefined) out.stats = enumOf(d.stats, STATS, "design.stats", "stack");
+    if (d.ratio !== undefined) out.ratio = enumOf(d.ratio, RATIOS, "design.ratio", "auto");
+    if (d.fit !== undefined) out.fit = enumOf(d.fit, FITS, "design.fit", "cover");
+    if (d.statCols !== undefined) {
+      if (!isInt(d.statCols)) err("design.statCols", "type", "Must be a whole number from 1 to 4.");
+      else if (d.statCols < 1 || d.statCols > 4) err("design.statCols", "range", "Must be between 1 and 4.");
+      else out.statCols = d.statCols;
+    }
+    for (const k of ["heading", "body"]) if (d[k] !== undefined) out[k] = typeStyle(d[k], `design.${k}`);
+    return out;
+  };
+
   checkKeys(input, ROOT_KEYS, "");
 
   if (input.version === undefined) err("version", "required", "version is required.");
   else if (!SUPPORTED_VERSIONS.includes(input.version)) err("version", "enum", `Unsupported scene version (this validator understands ${SUPPORTED_VERSIONS.join(" and ")}).`);
   const isV1 = input.version === 1;
-  const isV3 = input.version === 3;
+  const isV3 = input.version === 3 || input.version === 4;
+  const isV4 = input.version === 4;
   if (isV1) { for (const k of V2_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 2.`); }
   if (!isV3) { for (const k of V3_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 3.`); }
 
-  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", layout: "stage", motionControl: false, inlineFormat: false, background: null, palette: { ...DEFAULT_PALETTE }, layers: [] };
+  if (!isV4) { for (const k of V4_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 4.`); }
+
+  const scene = { version: SCENE_VERSION, title: "", span: 3, spans: { tablet: null, mobile: null }, align: "left", layout: "stage", motionControl: false, inlineFormat: false, background: null, palette: { ...DEFAULT_PALETTE }, design: emptyDesign(), layers: [] };
+  if (isV4 && input.design !== undefined) scene.design = design(input.design);
   if (isV3) {
     scene.layout = enumOf(input.layout, LAYOUTS, "layout", "stage");
     if (input.motionControl !== undefined) { if (typeof input.motionControl !== "boolean") err("motionControl", "type", "Must be true or false."); else scene.motionControl = input.motionControl; }
@@ -163,7 +224,7 @@ export function validateScene(input) {
   scene.align = enumOf(input.align, ["left", "center", "right"], "align", "left");
 
   // background
-  const bg = { type: "color", image: null, video: null, poster: null, overlay: 0.35 };
+  const bg = { type: "color", image: null, video: null, poster: null, overlay: 0.35, want: null };
   if (input.background !== undefined) {
     if (!isObj(input.background)) err("background", "type", "Must be an object.");
     else {
@@ -176,6 +237,13 @@ export function validateScene(input) {
       bg.overlay = num(b.overlay, 0, LIMITS.overlayMax, "background.overlay", 0.35);
       if (bg.type === "image" && b.image === undefined) err("background.image", "required", "An image is required when the background type is image.");
       if (bg.type === "video" && b.video === undefined) err("background.video", "required", "A video is required when the background type is video.");
+      if (b.want !== undefined) {
+        if (!isV4) err("background.want", "not_allowed", '"want" needs scene version 4.');
+        else {
+          bg.want = enumOf(b.want, ["image", "video"], "background.want", "image");
+          if (bg.type !== "color") err("background.want", "not_allowed", "Only used while the background is a plain colour waiting for media.");
+        }
+      }
       if (bg.type !== "image" && b.image !== undefined) err("background.image", "not_allowed", "Only allowed when the background type is image.");
       if (bg.type !== "video" && b.video !== undefined) err("background.video", "not_allowed", "Only allowed when the background type is video.");
       if (bg.type !== "video" && b.poster !== undefined) err("background.poster", "not_allowed", "Only allowed when the background type is video.");
@@ -205,7 +273,8 @@ export function validateScene(input) {
       const type = l.type === undefined ? (err(`${path}.type`, "required", "type is required."), "text") : enumOf(l.type, isV3 ? LAYER_TYPES : ["heading", "text", "button"], `${path}.type`, "text");
       const max = type === "heading" ? LIMITS.headingMax : type === "button" ? LIMITS.buttonMax : type === "image" ? LIMITS.captionMax : type === "stat" ? LIMITS.statLabelMax : LIMITS.textMax;
       const out = { type, text: "", effect: "rise", from: 0, to: null, level: null, url: null, name: "", hidden: false,
-        ease: "smooth", fx: "rise", image: null, alt: "", decorative: false, direction: "up", depth: 0, scaleTo: null, rotateTo: null, value: null, suffix: "" };
+        ease: "smooth", fx: "rise", image: null, alt: "", decorative: false, direction: "up", depth: 0, scaleTo: null, rotateTo: null, value: null, suffix: "",
+        prefix: "", together: false, x: null, y: null, w: null, textSize: null, align: null };
       if (isV1) {
         for (const k of V2_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" needs scene version 2.`);
       } else {
@@ -244,6 +313,20 @@ export function validateScene(input) {
           for (const k of STAT_ONLY) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Only stat layers have this.");
         }
       }
+      if (!isV4) {
+        for (const k of V4_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" needs scene version 4.`);
+      } else {
+        if (l.together !== undefined) { if (typeof l.together !== "boolean") err(`${path}.together`, "type", "Must be true or false."); else out.together = l.together; }
+        if (type === "image") {
+          out.x = num(l.x, 0, 100, `${path}.x`, null); out.y = num(l.y, 0, 100, `${path}.y`, null); out.w = num(l.w, 8, 100, `${path}.w`, null);
+          for (const k of ["textSize", "align"]) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Not available for pictures.");
+        } else {
+          for (const k of ["x", "y", "w"]) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Only image layers can be placed.");
+          out.textSize = num(l.textSize, 0.5, 2.5, `${path}.textSize`, null);
+          if (l.align !== undefined) out.align = enumOf(l.align, HALIGN, `${path}.align`, "left");
+        }
+        if (l.prefix !== undefined && type === "stat") out.prefix = plain(l.prefix, 0, LIMITS.suffixMax, `${path}.prefix`);
+      }
       if (l.text === undefined) { if (type !== "image") err(`${path}.text`, "required", "text is required."); }
       else out.text = plain(l.text, type === "image" ? 0 : 1, max, `${path}.text`, { multiline: type === "text" });
       out.effect = enumOf(l.effect, ["rise", "kinetic", "reveal"], `${path}.effect`, "rise");
@@ -278,6 +361,10 @@ export function validateScene(input) {
  * by Scroll Craft 0.3.x if the plugin is rolled back.
  */
 export function minimalVersion(scene) {
+  if (Object.keys(designInput(scene.design)).length || scene.background?.want) return 4;
+  for (const l of scene.layers) {
+    if (l.together || l.align || l.prefix || l.x != null || l.y != null || l.w != null || l.textSize != null) return 4;
+  }
   if (scene.layout !== "stage" || scene.motionControl || scene.inlineFormat) return 3;
   for (const l of scene.layers) {
     if (l.type === "image" || l.type === "stat" || l.ease !== "smooth" || l.fx !== "rise") return 3;
@@ -292,4 +379,22 @@ export function validateSceneJson(text) {
   let v;
   try { v = JSON.parse(text); } catch { return { ok: false, errors: [{ path: "", code: "type", message: "Not valid JSON." }], scene: null }; }
   return validateScene(v);
+}
+
+/** A design with nothing set. */
+export function emptyDesign() { return Object.fromEntries(KEYS.design.map((k) => [k, null])); }
+
+/** The compact form of a normalised design: only values that are set. */
+export function designInput(design) {
+  const out = {};
+  if (!design) return out;
+  for (const k of KEYS.design) {
+    const v = design[k];
+    if (v === null || v === undefined) continue;
+    if (k === "heading" || k === "body") {
+      const t = Object.fromEntries(KEYS.type.filter((tk) => v[tk] !== null && v[tk] !== undefined).map((tk) => [tk, v[tk]]));
+      if (Object.keys(t).length) out[k] = t;
+    } else out[k] = v;
+  }
+  return out;
 }

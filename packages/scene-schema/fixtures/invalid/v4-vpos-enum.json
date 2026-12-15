@@ -1,0 +1,23 @@
+{
+  "name": "v4-vpos-enum",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "vpos": "left"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.vpos",
+        "code": "enum"
+      }
+    ]
+  }
+}

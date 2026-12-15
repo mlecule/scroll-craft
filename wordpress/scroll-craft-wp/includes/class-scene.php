@@ -1,6 +1,6 @@
 <?php
 /**
- * Scene validation (scene schema v3; v1 and v2 documents are accepted and normalised).
+ * Scene validation (scene schema v4; v1, v2 and v3 documents are accepted and normalised).
  *
  * This is the PHP implementation of packages/scene-schema/validate.mjs. The two
  * are held to one specification by running the same fixtures through both
@@ -19,12 +19,13 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Scene {
 
-	public const VERSION = 3;
+	public const VERSION = 4;
 
 	/**
-	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content, 2 is 0.3.x.
+	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content, 2 is 0.3.x, 3 is 0.4.0 to 1.0.0-rc.1,
+	 * 4 adds the layout, typography and grouping controls of 1.0.0-rc.2.
 	 */
-	public const SUPPORTED_VERSIONS = array( 1, 2, 3 );
+	public const SUPPORTED_VERSIONS = array( 1, 2, 3, 4 );
 
 	public const LAYOUTS     = array( 'stage', 'hero', 'cta', 'split', 'gallery', 'horizontal', 'sequence', 'typographic', 'parallax', 'product', 'reveal' );
 	public const EASES       = array( 'smooth', 'linear', 'in', 'out', 'in-out', 'expo', 'back' );
@@ -42,6 +43,16 @@ final class Scene {
 	public const SCALE_MAX      = 2.5;
 	public const ROTATE_MAX     = 30;
 
+	public const VPOS      = array( 'top', 'middle', 'bottom' );
+	public const HALIGN    = array( 'left', 'center', 'right' );
+	public const STATS     = array( 'stack', 'row', 'grid' );
+	public const RATIOS    = array( 'auto', '1:1', '4:3', '3:2', '16:9', '3:4', '2:3', '21:9' );
+	public const FITS      = array( 'cover', 'contain' );
+	public const TRANSFORM = array( 'none', 'uppercase', 'lowercase', 'capitalize' );
+	public const SIZE_UNIT = array( 'rem', 'vw' );
+	/** A font family NAME only: letters, digits, spaces, dot, dash, underscore. No quotes, no URLs, nothing that can end a CSS value. */
+	public const FONT_RE = '/^[A-Za-z0-9][A-Za-z0-9 ._\-]{0,59}$/D';
+
 	public const MAX_JSON_CHARS = 20000;
 	public const MAX_LAYERS     = 12;
 	public const TITLE_MAX      = 120;
@@ -54,17 +65,21 @@ final class Scene {
 	public const SPAN_MAX       = 8;
 	public const OVERLAY_MAX    = 0.85;
 
-	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers', 'layout', 'motionControl', 'inlineFormat' );
+	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers', 'layout', 'motionControl', 'inlineFormat', 'design' );
+	private const V4_ROOT         = array( 'design' );
+	private const V4_LAYER        = array( 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' );
+	private const DESIGN_KEYS     = array( 'vpos', 'vposTablet', 'vposMobile', 'alignTablet', 'alignMobile', 'measure', 'scale', 'stats', 'statCols', 'split', 'ratio', 'mediaHeight', 'fit', 'heading', 'body' );
+	private const TYPE_KEYS       = array( 'font', 'weight', 'size', 'sizeTablet', 'sizeMobile', 'unit', 'lh', 'ls', 'transform' );
 	private const SPANS_KEYS      = array( 'tablet', 'mobile' );
 	private const V2_ROOT         = array( 'spans' );
 	private const V2_LAYER        = array( 'name', 'hidden' );
 	private const V3_ROOT         = array( 'layout', 'motionControl', 'inlineFormat' );
 	private const V3_LAYER        = array( 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix' );
 	private const IMAGE_ONLY      = array( 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo' );
-	private const STAT_ONLY       = array( 'value', 'suffix' );
-	private const BG_KEYS         = array( 'type', 'image', 'video', 'poster', 'overlay' );
+	private const STAT_ONLY       = array( 'value', 'suffix', 'prefix' );
+	private const BG_KEYS         = array( 'type', 'image', 'video', 'poster', 'overlay', 'want' );
 	private const PALETTE_KEYS    = array( 'canvas', 'ink', 'accent' );
-	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden', 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix' );
+	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden', 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix', 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' );
 	private const UNSUPPORTED     = array( 'mode', 'worldflight', 'html', 'rawhtml', 'css', 'customcss', 'style', 'class', 'classname', 'js', 'script', 'onclick', 'attributes', 'attrs', 'id', 'src', 'href', 'iframe', 'embed' );
 	private const DEFAULT_PALETTE = array(
 		'canvas' => '#0b0c10',
@@ -92,6 +107,13 @@ final class Scene {
 	 * @var bool
 	 */
 	private bool $v3 = false;
+
+	/**
+	 * Whether the document being validated says version 4.
+	 *
+	 * @var bool
+	 */
+	private bool $v4 = false;
 
 	/**
 	 * A starting scene that is valid, so a new block works immediately.
@@ -140,7 +162,7 @@ final class Scene {
 				'title'   => $scene['title'],
 			) + array_slice( $out, 1, null, true );
 		}
-		if ( 3 === $version ) {
+		if ( $version >= 3 ) {
 			if ( 'stage' !== ( $scene['layout'] ?? 'stage' ) ) {
 				$out['layout'] = $scene['layout'];
 			}
@@ -155,11 +177,18 @@ final class Scene {
 		if ( $spans ) {
 			$out['spans'] = $spans;
 		}
+		$design = self::design_input( $scene['design'] ?? null );
+		if ( $design ) {
+			$out['design'] = $design;
+		}
 		$bg = $scene['background'];
 		$b  = array(
 			'type'    => $bg['type'],
 			'overlay' => $bg['overlay'],
 		);
+		if ( 'color' === $bg['type'] && ! empty( $bg['want'] ) ) {
+			$b['want'] = $bg['want'];
+		}
 		foreach ( array( 'image', 'video', 'poster' ) as $k ) {
 			if ( ! empty( $bg[ $k ] ) ) {
 				$b[ $k ] = (int) $bg[ $k ];
@@ -210,6 +239,20 @@ final class Scene {
 				if ( '' !== $l['suffix'] ) {
 					$row['suffix'] = $l['suffix'];
 				}
+				if ( '' !== ( $l['prefix'] ?? '' ) ) {
+					$row['prefix'] = $l['prefix'];
+				}
+			}
+			if ( ! empty( $l['together'] ) ) {
+				$row['together'] = true;
+			}
+			foreach ( array( 'x', 'y', 'w', 'textSize' ) as $k ) {
+				if ( isset( $l[ $k ] ) ) {
+					$row[ $k ] = $l[ $k ];
+				}
+			}
+			if ( ! empty( $l['align'] ) ) {
+				$row['align'] = $l['align'];
 			}
 			if ( 'smooth' !== $l['ease'] ) {
 				$row['ease'] = $l['ease'];
@@ -238,11 +281,18 @@ final class Scene {
 	 * @return array<string,mixed>
 	 */
 	public static function strip_media( array $input ): array {
-		$overlay             = isset( $input['background']['overlay'] ) ? $input['background']['overlay'] : 0.35;
-		$input['background'] = array(
+		$overlay = isset( $input['background']['overlay'] ) ? $input['background']['overlay'] : 0.35;
+		$was     = isset( $input['background']['type'] ) ? $input['background']['type'] : 'color';
+		$bg      = array(
 			'type'    => 'color',
 			'overlay' => $overlay,
 		);
+		if ( 'image' === $was || 'video' === $was ) {
+			// Keep the intent: the importer is told a picture or video is still needed instead of quietly losing the choice.
+			$bg['want']       = $was;
+			$input['version'] = 4;
+		}
+		$input['background'] = $bg;
 		foreach ( $input['layers'] as $i => $row ) {
 			if ( 'image' === ( $row['type'] ?? '' ) ) {
 				unset( $input['layers'][ $i ]['image'] );
@@ -253,11 +303,19 @@ final class Scene {
 	}
 
 	/**
-	 * The lowest scene version that can express a normalised scene (2 or 3).
+	 * The lowest scene version that can express a normalised scene (2, 3 or 4).
 	 *
 	 * @param array<string,mixed> $scene Normalised scene.
 	 */
 	public static function minimal_version( array $scene ): int {
+		if ( self::design_input( $scene['design'] ?? null ) || ! empty( $scene['background']['want'] ) ) {
+			return 4;
+		}
+		foreach ( $scene['layers'] as $l ) {
+			if ( ! empty( $l['together'] ) || ! empty( $l['align'] ) || '' !== (string) ( $l['prefix'] ?? '' ) || isset( $l['x'] ) || isset( $l['y'] ) || isset( $l['w'] ) || isset( $l['textSize'] ) ) {
+				return 4;
+			}
+		}
 		if ( 'stage' !== ( $scene['layout'] ?? 'stage' ) || ! empty( $scene['motionControl'] ) || ! empty( $scene['inlineFormat'] ) ) {
 			return 3;
 		}
@@ -359,7 +417,8 @@ final class Scene {
 			$this->err( 'version', 'enum', 'Unsupported scene version (this validator understands ' . implode( ' and ', self::SUPPORTED_VERSIONS ) . ').' );
 		}
 		$this->v1 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 1 === (int) $input['version'];
-		$this->v3 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 3 === (int) $input['version'];
+		$this->v3 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && (int) $input['version'] >= 3;
+		$this->v4 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 4 === (int) $input['version'];
 		if ( $this->v1 ) {
 			foreach ( self::V2_ROOT as $k ) {
 				if ( array_key_exists( $k, $input ) ) {
@@ -371,6 +430,13 @@ final class Scene {
 			foreach ( self::V3_ROOT as $k ) {
 				if ( array_key_exists( $k, $input ) ) {
 					$this->err( $k, 'not_allowed', '"' . $k . '" needs scene version 3.' );
+				}
+			}
+		}
+		if ( ! $this->v4 ) {
+			foreach ( self::V4_ROOT as $k ) {
+				if ( array_key_exists( $k, $input ) ) {
+					$this->err( $k, 'not_allowed', '"' . $k . '" needs scene version 4.' );
 				}
 			}
 		}
@@ -389,8 +455,12 @@ final class Scene {
 			'inlineFormat'  => false,
 			'background'    => null,
 			'palette'       => self::DEFAULT_PALETTE,
+			'design'        => self::empty_design(),
 			'layers'        => array(),
 		);
+		if ( $this->v4 && array_key_exists( 'design', $input ) ) {
+			$scene['design'] = $this->design( $input['design'] );
+		}
 		if ( $this->v3 ) {
 			$scene['layout'] = $this->enum_of( $input, 'layout', self::LAYOUTS, 'layout', 'stage' );
 			if ( array_key_exists( 'motionControl', $input ) ) {
@@ -466,6 +536,7 @@ final class Scene {
 			'video'   => null,
 			'poster'  => null,
 			'overlay' => 0.35,
+			'want'    => null,
 		);
 		if ( ! array_key_exists( 'background', $input ) ) {
 			return $bg;
@@ -481,6 +552,16 @@ final class Scene {
 		$bg['video']   = $this->attachment( $b, 'video', 'background.video' );
 		$bg['poster']  = $this->attachment( $b, 'poster', 'background.poster' );
 		$bg['overlay'] = $this->num( $b, 'overlay', 0, self::OVERLAY_MAX, 'background.overlay', 0.35 );
+		if ( array_key_exists( 'want', $b ) ) {
+			if ( ! $this->v4 ) {
+				$this->err( 'background.want', 'not_allowed', '"want" needs scene version 4.' );
+			} else {
+				$bg['want'] = $this->enum_of( $b, 'want', array( 'image', 'video' ), 'background.want', 'image' );
+				if ( 'color' !== $bg['type'] ) {
+					$this->err( 'background.want', 'not_allowed', 'Only used while the background is a plain colour waiting for media.' );
+				}
+			}
+		}
 
 		if ( 'image' === $bg['type'] && ! array_key_exists( 'image', $b ) ) {
 			$this->err( 'background.image', 'required', 'An image is required when the background type is image.' );
@@ -583,6 +664,13 @@ final class Scene {
 				'rotateTo'   => null,
 				'value'      => null,
 				'suffix'     => '',
+				'prefix'     => '',
+				'together'   => false,
+				'x'          => null,
+				'y'          => null,
+				'w'          => null,
+				'textSize'   => null,
+				'align'      => null,
 			);
 			if ( $this->v1 ) {
 				foreach ( self::V2_LAYER as $k ) {
@@ -610,6 +698,15 @@ final class Scene {
 				}
 			} else {
 				$this->v3_layer( $l, $type, $path, $layer );
+			}
+			if ( ! $this->v4 ) {
+				foreach ( self::V4_LAYER as $k ) {
+					if ( array_key_exists( $k, $l ) ) {
+						$this->err( $path . '.' . $k, 'not_allowed', '"' . $k . '" needs scene version 4.' );
+					}
+				}
+			} else {
+				$this->v4_layer( $l, $type, $path, $layer );
 			}
 			if ( ! array_key_exists( 'text', $l ) ) {
 				if ( 'image' !== $type ) {
@@ -755,6 +852,195 @@ final class Scene {
 				}
 			}
 		}
+	}
+
+	/**
+	 * The version 4 layer keys: grouping, free placement, per-piece size and alignment, stat prefix.
+	 *
+	 * @param array<string,mixed> $l     Raw layer.
+	 * @param string              $type  Layer type.
+	 * @param string              $path  Path.
+	 * @param array<string,mixed> $layer Normalised layer (modified).
+	 */
+	private function v4_layer( array $l, string $type, string $path, array &$layer ): void {
+		if ( array_key_exists( 'together', $l ) ) {
+			if ( ! is_bool( $l['together'] ) ) {
+				$this->err( $path . '.together', 'type', 'Must be true or false.' );
+			} else {
+				$layer['together'] = $l['together'];
+			}
+		}
+		if ( 'image' === $type ) {
+			$layer['x'] = $this->num( $l, 'x', 0, 100, $path . '.x', null );
+			$layer['y'] = $this->num( $l, 'y', 0, 100, $path . '.y', null );
+			$layer['w'] = $this->num( $l, 'w', 8, 100, $path . '.w', null );
+		} else {
+			foreach ( array( 'x', 'y', 'w' ) as $k ) {
+				if ( array_key_exists( $k, $l ) ) {
+					$this->err( $path . '.' . $k, 'not_allowed', 'Only image layers can be placed.' );
+				}
+			}
+		}
+		if ( 'image' !== $type ) {
+			$layer['textSize'] = $this->num( $l, 'textSize', 0.5, 2.5, $path . '.textSize', null );
+			if ( array_key_exists( 'align', $l ) ) {
+				$layer['align'] = $this->enum_of( $l, 'align', self::HALIGN, $path . '.align', 'left' );
+			}
+		} else {
+			foreach ( array( 'textSize', 'align' ) as $k ) {
+				if ( array_key_exists( $k, $l ) ) {
+					$this->err( $path . '.' . $k, 'not_allowed', 'Not available for pictures.' );
+				}
+			}
+		}
+		if ( array_key_exists( 'prefix', $l ) && 'stat' === $type ) {
+			$layer['prefix'] = $this->plain( $l['prefix'], 0, self::SUFFIX_MAX, $path . '.prefix' );
+		}
+	}
+
+	/**
+	 * A design with nothing set.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function empty_design(): array {
+		$d = array();
+		foreach ( self::DESIGN_KEYS as $k ) {
+			$d[ $k ] = null;
+		}
+		return $d;
+	}
+
+	/**
+	 * The compact form of a design (set values only), or an empty array.
+	 *
+	 * @param mixed $design Normalised design.
+	 * @return array<string,mixed>
+	 */
+	public static function design_input( $design ): array {
+		if ( ! is_array( $design ) ) {
+			return array();
+		}
+		$out = array();
+		foreach ( self::DESIGN_KEYS as $k ) {
+			if ( ! isset( $design[ $k ] ) ) {
+				continue;
+			}
+			if ( 'heading' === $k || 'body' === $k ) {
+				$t = array();
+				foreach ( self::TYPE_KEYS as $tk ) {
+					if ( isset( $design[ $k ][ $tk ] ) ) {
+						$t[ $tk ] = $design[ $k ][ $tk ];
+					}
+				}
+				if ( $t ) {
+					$out[ $k ] = $t;
+				}
+				continue;
+			}
+			$out[ $k ] = $design[ $k ];
+		}
+		return $out;
+	}
+
+	/**
+	 * Validate the design object (version 4).
+	 *
+	 * @param mixed $d Raw design.
+	 * @return array<string,mixed>
+	 */
+	private function design( $d ): array {
+		$out = self::empty_design();
+		if ( ! self::is_obj( $d ) ) {
+			$this->err( 'design', 'type', 'Must be an object.' );
+			return $out;
+		}
+		$this->check_keys( $d, self::DESIGN_KEYS, 'design' );
+		foreach ( array( 'vpos', 'vposTablet', 'vposMobile' ) as $k ) {
+			if ( array_key_exists( $k, $d ) ) {
+				$out[ $k ] = $this->enum_of( $d, $k, self::VPOS, 'design.' . $k, 'bottom' );
+			}
+		}
+		foreach ( array( 'alignTablet', 'alignMobile' ) as $k ) {
+			if ( array_key_exists( $k, $d ) ) {
+				$out[ $k ] = $this->enum_of( $d, $k, self::HALIGN, 'design.' . $k, 'left' );
+			}
+		}
+		$out['measure']     = $this->num( $d, 'measure', 16, 80, 'design.measure', null );
+		$out['scale']       = $this->num( $d, 'scale', 0.5, 1.6, 'design.scale', null );
+		$out['split']       = $this->num( $d, 'split', 25, 75, 'design.split', null );
+		$out['mediaHeight'] = $this->num( $d, 'mediaHeight', 30, 90, 'design.mediaHeight', null );
+		if ( array_key_exists( 'stats', $d ) ) {
+			$out['stats'] = $this->enum_of( $d, 'stats', self::STATS, 'design.stats', 'stack' );
+		}
+		if ( array_key_exists( 'ratio', $d ) ) {
+			$out['ratio'] = $this->enum_of( $d, 'ratio', self::RATIOS, 'design.ratio', 'auto' );
+		}
+		if ( array_key_exists( 'fit', $d ) ) {
+			$out['fit'] = $this->enum_of( $d, 'fit', self::FITS, 'design.fit', 'cover' );
+		}
+		if ( array_key_exists( 'statCols', $d ) ) {
+			if ( ! self::is_whole( $d['statCols'] ) ) {
+				$this->err( 'design.statCols', 'type', 'Must be a whole number from 1 to 4.' );
+			} elseif ( $d['statCols'] < 1 || $d['statCols'] > 4 ) {
+				$this->err( 'design.statCols', 'range', 'Must be between 1 and 4.' );
+			} else {
+				$out['statCols'] = (int) $d['statCols'];
+			}
+		}
+		foreach ( array( 'heading', 'body' ) as $k ) {
+			if ( array_key_exists( $k, $d ) ) {
+				$out[ $k ] = $this->type_style( $d[ $k ], 'design.' . $k );
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * One typography block (portable: a family NAME, never a file or URL).
+	 *
+	 * @param mixed  $t    Raw object.
+	 * @param string $path Path.
+	 * @return array<string,mixed>
+	 */
+	private function type_style( $t, string $path ): array {
+		$out = array();
+		foreach ( self::TYPE_KEYS as $k ) {
+			$out[ $k ] = null;
+		}
+		if ( ! self::is_obj( $t ) ) {
+			$this->err( $path, 'type', 'Must be an object.' );
+			return $out;
+		}
+		$this->check_keys( $t, self::TYPE_KEYS, $path );
+		if ( array_key_exists( 'font', $t ) ) {
+			if ( ! is_string( $t['font'] ) ) {
+				$this->err( $path . '.font', 'type', 'Must be a font family name.' );
+			} elseif ( 1 !== preg_match( self::FONT_RE, $t['font'] ) ) {
+				$this->err( $path . '.font', 'format', 'A font family name uses letters, digits, spaces, dots, dashes and underscores only (no quotes, URLs or CSS).' );
+			} else {
+				$out['font'] = $t['font'];
+			}
+		}
+		if ( array_key_exists( 'weight', $t ) ) {
+			if ( ! self::is_whole( $t['weight'] ) || $t['weight'] < 100 || $t['weight'] > 900 || 0 !== (int) $t['weight'] % 100 ) {
+				$this->err( $path . '.weight', 'range', 'Must be 100, 200 ... 900.' );
+			} else {
+				$out['weight'] = (int) $t['weight'];
+			}
+		}
+		foreach ( array( 'size', 'sizeTablet', 'sizeMobile' ) as $k ) {
+			$out[ $k ] = $this->num( $t, $k, 0.5, 24, $path . '.' . $k, null );
+		}
+		if ( array_key_exists( 'unit', $t ) ) {
+			$out['unit'] = $this->enum_of( $t, 'unit', self::SIZE_UNIT, $path . '.unit', 'rem' );
+		}
+		$out['lh'] = $this->num( $t, 'lh', 0.8, 2.5, $path . '.lh', null );
+		$out['ls'] = $this->num( $t, 'ls', -0.1, 0.5, $path . '.ls', null );
+		if ( array_key_exists( 'transform', $t ) ) {
+			$out['transform'] = $this->enum_of( $t, 'transform', self::TRANSFORM, $path . '.transform', 'none' );
+		}
+		return $out;
 	}
 
 	// ------------------------------------------------------------------ helpers.

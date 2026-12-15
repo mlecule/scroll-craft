@@ -1,0 +1,21 @@
+{
+  "name": "v4-prefix-on-text",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "prefix": "$"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].prefix",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

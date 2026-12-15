@@ -1,0 +1,62 @@
+{
+  "name": "v4-design-full",
+  "input": {
+    "version": 4,
+    "layout": "split",
+    "design": {
+      "vpos": "middle",
+      "vposTablet": "top",
+      "vposMobile": "bottom",
+      "alignTablet": "center",
+      "alignMobile": "left",
+      "measure": 36,
+      "scale": 0.9,
+      "stats": "grid",
+      "statCols": 3,
+      "split": 60,
+      "ratio": "4:3",
+      "mediaHeight": 70,
+      "fit": "cover",
+      "heading": {
+        "font": "Playfair Display",
+        "weight": 700,
+        "size": 4.5,
+        "sizeTablet": 3,
+        "sizeMobile": 2.2,
+        "unit": "rem",
+        "lh": 1.05,
+        "ls": -0.02,
+        "transform": "uppercase"
+      },
+      "body": {
+        "font": "Inter",
+        "weight": 400,
+        "size": 1.1,
+        "unit": "rem",
+        "lh": 1.6
+      }
+    },
+    "layers": [
+      {
+        "type": "heading",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "version": 4,
+      "design.vpos": "middle",
+      "design.vposTablet": "top",
+      "design.statCols": 3,
+      "design.split": 60,
+      "design.ratio": "4:3",
+      "design.heading.font": "Playfair Display",
+      "design.heading.sizeMobile": 2.2,
+      "design.heading.unit": "rem",
+      "design.body.weight": 400,
+      "design.body.size": 1.1,
+      "design.body.transform": null
+    }
+  }
+}

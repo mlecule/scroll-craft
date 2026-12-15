@@ -1,0 +1,25 @@
+{
+  "name": "v4-weight-odd",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "heading": {
+        "weight": 450
+      }
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.heading.weight",
+        "code": "range"
+      }
+    ]
+  }
+}

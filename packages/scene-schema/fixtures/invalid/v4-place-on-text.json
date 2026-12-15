@@ -1,0 +1,21 @@
+{
+  "name": "v4-place-on-text",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "x": 10
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].x",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

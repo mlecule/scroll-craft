@@ -1,0 +1,23 @@
+{
+  "name": "v4-design-unknown-key",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "css": "x"
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.css",
+        "code": "unsupported_feature"
+      }
+    ]
+  }
+}

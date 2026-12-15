@@ -1,0 +1,22 @@
+{
+  "name": "v4-defaults-null",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "version": 4,
+      "design.vpos": null,
+      "design.heading": null,
+      "background.want": null,
+      "layers[0].prefix": "",
+      "layers[0].textSize": null
+    }
+  }
+}

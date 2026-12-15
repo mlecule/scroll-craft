@@ -23,7 +23,7 @@
   },
   "expect": {
     "values": {
-      "version": 3,
+      "version": 4,
       "spans.tablet": 3,
       "spans.mobile": 2.5,
       "layers[0].name": "Main headline",

@@ -1,0 +1,21 @@
+{
+  "name": "v4-together-string",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "together": "yes"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].together",
+        "code": "type"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "v4-font-quote",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "body": {
+        "font": "Arial\" , x"
+      }
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.body.font",
+        "code": "format"
+      }
+    ]
+  }
+}

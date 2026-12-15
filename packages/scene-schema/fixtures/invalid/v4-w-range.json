@@ -1,0 +1,23 @@
+{
+  "name": "v4-w-range",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "image",
+        "text": "",
+        "image": 3,
+        "alt": "a",
+        "w": 3
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].w",
+        "code": "range"
+      }
+    ]
+  }
+}

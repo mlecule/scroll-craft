@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mlecule/scroll-craft/packages/scene-schema/scene.schema.json",
-  "title": "Scroll Craft scene, version 3 (versions 1 and 2 are still accepted)",
+  "title": "Scroll Craft scene, version 4 (versions 1, 2 and 3 are still accepted)",
   "description": "Documentation and editor-tooling copy of the contract. The AUTHORITATIVE implementations are validate.mjs (JS) and the plugin's PHP validator; both are tested against fixtures/. Constraints JSON Schema cannot express (no HTML tags in text, link shape, cross-field rules) are described in README.md and enforced by the validators.",
   "type": "object",
   "additionalProperties": false,
@@ -14,9 +14,10 @@
       "enum": [
         1,
         2,
-        3
+        3,
+        4
       ],
-      "description": "3 is current. 1 documents (Scroll Craft 0.1.x, 0.2.0) and 2 documents (0.3.x) are accepted and normalised to 3. Keys marked v2 are refused in version 1; keys marked v3 are refused in versions 1 and 2. Editors save the lowest version that can express the scene (see minimalVersion in validate.mjs), so rolling the plugin back keeps content that does not use version 3 features."
+      "description": "4 is current. Older documents are accepted and normalised to 4. Keys marked v2, v3 or v4 are refused in older documents. Editors save the lowest version that can express the scene (see minimalVersion in validate.mjs), so rolling the plugin back keeps content that does not use newer features."
     },
     "title": {
       "type": "string",
@@ -88,6 +89,13 @@
           "minimum": 0,
           "maximum": 0.85,
           "default": 0.35
+        },
+        "want": {
+          "enum": [
+            "image",
+            "video"
+          ],
+          "description": "v4. Only with a colour background: a picture or video that was part of the design and still has to be attached (set by exports)."
         }
       }
     },
@@ -257,6 +265,47 @@
             "type": "string",
             "maxLength": 8,
             "description": "v3, stat layers."
+          },
+          "together": {
+            "type": "boolean",
+            "description": "v4. Share the previous piece's step (shown together in the sequence layout), with its own timing."
+          },
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "v4, pictures. Horizontal placement, percent (0 left edge, 100 right edge, the picture always stays inside)."
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "v4, pictures. Vertical placement, percent."
+          },
+          "w": {
+            "type": "number",
+            "minimum": 8,
+            "maximum": 100,
+            "description": "v4, pictures. Width, percent of the stage."
+          },
+          "textSize": {
+            "type": "number",
+            "minimum": 0.5,
+            "maximum": 2.5,
+            "description": "v4, text. Relative size of this piece."
+          },
+          "align": {
+            "enum": [
+              "left",
+              "center",
+              "right"
+            ],
+            "description": "v4, text. Alignment of this piece."
+          },
+          "prefix": {
+            "type": "string",
+            "maxLength": 8,
+            "description": "v4, stats. Text before the number, such as a currency sign."
           }
         }
       }
@@ -287,6 +336,214 @@
       "type": "boolean",
       "default": false,
       "description": "v3. Allow **bold** and *italic* marks in heading and paragraph text. Nothing else is ever allowed: the text stays plain, no HTML."
+    },
+    "design": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "v4. Layout and typography options. Every key is optional; absent means the layout's own default.",
+      "properties": {
+        "vpos": {
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "vposTablet": {
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "vposMobile": {
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ]
+        },
+        "alignTablet": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "alignMobile": {
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ]
+        },
+        "measure": {
+          "type": "number",
+          "minimum": 16,
+          "maximum": 80,
+          "description": "Text block width in rem."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1.6,
+          "description": "Relative type scale."
+        },
+        "stats": {
+          "enum": [
+            "stack",
+            "row",
+            "grid"
+          ]
+        },
+        "statCols": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4
+        },
+        "split": {
+          "type": "number",
+          "minimum": 25,
+          "maximum": 75,
+          "description": "Picture share of a split screen, percent."
+        },
+        "ratio": {
+          "enum": [
+            "auto",
+            "1:1",
+            "4:3",
+            "3:2",
+            "16:9",
+            "3:4",
+            "2:3",
+            "21:9"
+          ]
+        },
+        "mediaHeight": {
+          "type": "number",
+          "minimum": 30,
+          "maximum": 90,
+          "description": "Picture height, percent of the screen height."
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "contain"
+          ]
+        },
+        "heading": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "v4. Portable typography: a font family NAME (never a file or URL), weight, size in rem or vw with tablet and mobile overrides, line height, letter spacing in em, text transform.",
+          "properties": {
+            "font": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900,
+              "multipleOf": 100
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            },
+            "sizeTablet": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            },
+            "sizeMobile": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            },
+            "unit": {
+              "enum": [
+                "rem",
+                "vw"
+              ]
+            },
+            "lh": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 2.5
+            },
+            "ls": {
+              "type": "number",
+              "minimum": -0.1,
+              "maximum": 0.5
+            },
+            "transform": {
+              "enum": [
+                "none",
+                "uppercase",
+                "lowercase",
+                "capitalize"
+              ]
+            }
+          }
+        },
+        "body": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "v4. Portable typography: a font family NAME (never a file or URL), weight, size in rem or vw with tablet and mobile overrides, line height, letter spacing in em, text transform.",
+          "properties": {
+            "font": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 900,
+              "multipleOf": 100
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            },
+            "sizeTablet": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            },
+            "sizeMobile": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 24
+            },
+            "unit": {
+              "enum": [
+                "rem",
+                "vw"
+              ]
+            },
+            "lh": {
+              "type": "number",
+              "minimum": 0.8,
+              "maximum": 2.5
+            },
+            "ls": {
+              "type": "number",
+              "minimum": -0.1,
+              "maximum": 0.5
+            },
+            "transform": {
+              "enum": [
+                "none",
+                "uppercase",
+                "lowercase",
+                "capitalize"
+              ]
+            }
+          }
+        }
+      }
     }
   }
 }

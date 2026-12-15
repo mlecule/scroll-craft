@@ -1,0 +1,23 @@
+{
+  "name": "v4-design-in-v3",
+  "input": {
+    "version": 3,
+    "design": {
+      "vpos": "top"
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

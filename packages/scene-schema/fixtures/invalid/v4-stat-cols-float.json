@@ -1,0 +1,23 @@
+{
+  "name": "v4-stat-cols-float",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "statCols": 2.5
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.statCols",
+        "code": "type"
+      }
+    ]
+  }
+}

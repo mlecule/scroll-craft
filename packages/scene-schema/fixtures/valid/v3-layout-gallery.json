@@ -24,7 +24,7 @@
   },
   "expect": {
     "values": {
-      "version": 3,
+      "version": 4,
       "layout": "gallery",
       "motionControl": true,
       "layers[1].type": "image",

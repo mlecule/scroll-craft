@@ -1,0 +1,21 @@
+{
+  "name": "v4-layer-key-in-v3",
+  "input": {
+    "version": 3,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x",
+        "together": true
+      }
+    ]
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "layers[0].together",
+        "code": "not_allowed"
+      }
+    ]
+  }
+}

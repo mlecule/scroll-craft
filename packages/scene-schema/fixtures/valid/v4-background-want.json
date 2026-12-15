@@ -1,0 +1,24 @@
+{
+  "name": "v4-background-want",
+  "input": {
+    "version": 4,
+    "background": {
+      "type": "color",
+      "want": "video",
+      "overlay": 0.4
+    },
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "background.type": "color",
+      "background.want": "video",
+      "background.video": null
+    }
+  }
+}

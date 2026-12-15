@@ -1,0 +1,23 @@
+{
+  "name": "v4-split-range",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "split": 90
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.split",
+        "code": "range"
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "v4-font-injection",
+  "input": {
+    "version": 4,
+    "layers": [
+      {
+        "type": "text",
+        "text": "x"
+      }
+    ],
+    "design": {
+      "heading": {
+        "font": "Arial;}body{display:none"
+      }
+    }
+  },
+  "expect": {
+    "errors": [
+      {
+        "path": "design.heading.font",
+        "code": "format"
+      }
+    ]
+  }
+}

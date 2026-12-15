@@ -1,0 +1,51 @@
+{
+  "name": "v4-layer-keys",
+  "input": {
+    "version": 4,
+    "layout": "sequence",
+    "layers": [
+      {
+        "type": "heading",
+        "text": "One",
+        "textSize": 1.4,
+        "align": "center"
+      },
+      {
+        "type": "text",
+        "text": "Two",
+        "together": true,
+        "from": 0.2,
+        "fx": "fade"
+      },
+      {
+        "type": "stat",
+        "text": "Raised",
+        "value": 12,
+        "prefix": "$",
+        "suffix": "M"
+      },
+      {
+        "type": "image",
+        "text": "",
+        "image": 5,
+        "alt": "A",
+        "x": 10,
+        "y": 20,
+        "w": 40
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "layers[0].textSize": 1.4,
+      "layers[0].align": "center",
+      "layers[1].together": true,
+      "layers[2].prefix": "$",
+      "layers[3].x": 10,
+      "layers[3].y": 20,
+      "layers[3].w": 40,
+      "layers[0].together": false,
+      "layers[0].x": null
+    }
+  }
+}

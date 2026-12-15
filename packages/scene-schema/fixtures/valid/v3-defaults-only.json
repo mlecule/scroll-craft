@@ -11,7 +11,7 @@
   },
   "expect": {
     "values": {
-      "version": 3,
+      "version": 4,
       "layout": "stage",
       "motionControl": false,
       "layers[0].ease": "smooth",
