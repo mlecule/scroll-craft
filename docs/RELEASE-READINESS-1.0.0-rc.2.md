@@ -97,4 +97,4 @@ Real Safari and iOS; physical phones and tablets; screen readers and voice contr
 
 ## 12. Owner decisions outstanding
 
-Unchanged from rc.1 section 10 (product name and slug, trademark wording, legal review of flagged licences, distribution channel, support policy, PRO Elements, AI provider authorisation). In addition: whether to keep per-version CSS in `assets/scroll-craft-wp.css` or split it before 1.0.0 (it grew by about 350 lines).
+Unchanged from rc.1 section 10 (product name and slug, trademark wording, legal review of flagged licences, distribution channel, support policy, PRO Elements, AI provider authorisation). In addition: whether to keep per-version CSS in `assets/scroll-craft-wp.css` or split it before 1.0.0 (it grew from 340 to 516 lines).
