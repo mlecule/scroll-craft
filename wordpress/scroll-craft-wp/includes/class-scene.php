@@ -287,7 +287,7 @@ final class Scene {
 			// Already waiting for media (it came from an export that had none): a second export must keep asking for it.
 			$was = $input['background']['want'];
 		}
-		$bg      = array(
+		$bg = array(
 			'type'    => 'color',
 			'overlay' => $overlay,
 		);
