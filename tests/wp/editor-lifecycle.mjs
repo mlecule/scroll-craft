@@ -100,7 +100,7 @@ const state = (page) => page.evaluate(() => {
     liveInstances: inst.filter((i) => i.__root && i.__root.isConnected).length,
     detached: inst.filter((i) => i.__root && !i.__root.isConnected).length,
     ids: roots.map((r) => r.id),
-    text: roots.map((r) => r.textContent.replace(/\s+/g, " ").trim().slice(0, 120)),
+    text: roots.map((r) => [...r.childNodes].filter((n) => !(n.classList && n.classList.contains("scroll-craft__editor-toggle"))).map((n) => n.textContent).join("").replace(/\s+/g, " ").trim().slice(0, 120)),
     height: roots[0] ? Math.round(roots[0].getBoundingClientRect().height) : 0,
     vh: w.innerHeight,
     notice: roots.map((r) => (r.querySelector(".scroll-craft__notice--live") || {}).textContent || ""),
@@ -141,8 +141,15 @@ for (let attempt = 1; attempt <= 3 && w.length < before + 1; attempt++) {
   const tb = await target.boundingBox(); // already in page coordinates (Playwright resolves frame offsets)
   // Aim at the lower part of the widget that is actually visible in the viewport, never below the fold.
   const vh = page.viewportSize().height;
-  const aimY = Math.min(tb.y + tb.height - 24, vh - 40);
+  // SC-S10: Elementor 4 draws overlays over the canvas (a promotional bar along the bottom edge, the floating Structure panel).
+  // A drop aimed at an overlay never reaches the preview, so pick the lowest point of the widget whose topmost element,
+  // seen from the editor page itself, is the preview iframe. (The previous fixed offset of 40px from the window edge landed on that bar.)
   const aimX = tb.x + Math.min(tb.width / 2, 400);
+  let aimY = Math.min(tb.y + tb.height - 24, vh - 40);
+  for (let y = aimY; y > tb.y + 40; y -= 8) {
+    const top = await page.evaluate(([x, yy]) => { const e = document.elementFromPoint(x, yy); return e ? e.id : ""; }, [aimX, y]);
+    if (top === "elementor-preview-iframe") { aimY = y; break; }
+  }
   const dwell = 400 * attempt;
   await page.mouse.move(ib.x + ib.width / 2, ib.y + ib.height / 2);
   await page.mouse.down();
