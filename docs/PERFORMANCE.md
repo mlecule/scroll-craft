@@ -386,7 +386,7 @@ Idle script time in the 3 s window at the top of the page rose from about 0 to 0
 
 ## 11. rc.2 check (engine 1.1.0-rc.2, label `eq-after-1.1.0-rc2`)
 
-**What changed in the engine:** one CSS rule (centred copy at 860 px and narrower). No JavaScript, scheduler, listener or render-path change, so the scheduler gains of sections 9 and 10 are untouched. The plugin gained CSS custom properties and classes that are written only when a scene uses the new options; a scene that uses none of them produces the same markup as rc.1 (`tests/wp-design.test.mjs`, "without the new options the markup and layout are unchanged").
+**What changed in the engine:** one CSS rule (centred copy at 860 px and narrower). No JavaScript, scheduler, listener or render-path change, so the scheduler gains of sections 9 and 10 are untouched. The plugin gained CSS custom properties and classes that are written only when a scene uses the new options; a scene that uses none of them produces the same markup as rc.1 (`tests/wp-design.test.mjs`, "a scene without the new options the markup and layout are unchanged").
 
 **Method:** the same cases and method as section 10 (`hero`, `media`, `large`, `n5`, both profiles, 7 runs, medians; Windows, Edge/Chromium, nothing else running during the run; `docs/perf/eq-after-1.1.0-rc2.{json,md}`).
 

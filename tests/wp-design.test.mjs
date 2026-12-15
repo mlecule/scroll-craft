@@ -1,4 +1,5 @@
 // Scene version 4 layout controls, measured in a real browser on the REAL PHP renderer, plugin CSS and engine.
+// The 18-case vertical position matrix lives in wp-design-position.test.mjs (its own time budget).
 // Every assertion is about rectangles on screen (never about class names): vertical text position per device,
 // statistics in rows and grids, split proportion, picture ratio and height, free parallax placement, grouped sequence
 // steps, and "no picture under a callout" in the product layout for landscape and portrait media.
@@ -43,27 +44,6 @@ const textRects = (p) => p.evaluate(() => { const out = []; for (const e of docu
 const heading = { type: "heading", text: "A headline that is long enough to wrap on a phone", from: 0 };
 const para = { type: "text", text: "Supporting copy that explains the idea in a sentence or two.", from: 0 };
 const btn = { type: "button", text: "Get started now", url: "#end", from: 0 };
-
-// ------------------------------------------------------------------------------ vertical position (SC-S3)
-const DEVICES = [["desktop", 1440, 900], ["laptop", 1024, 768], ["tablet", 820, 1180], ["tablet-edge", 861, 900], ["mobile", 390, 844]];
-for (const align of ["left", "center", "right"]) for (const vpos of ["top", "middle", "bottom"]) for (const layout of ["stage", "hero"]) {
-  test(`SC-S3: ${layout} copy, ${align}, ${vpos}: sits where asked and is never clipped (all widths)`, { skip: SKIP_ALL }, async () => {
-    for (const [name, w, h] of DEVICES) {
-      const t = await open({ version: 4, layout: layout === "stage" ? undefined : layout, align, span: 3, design: { vpos }, layers: [heading, para, btn] }, { width: w, height: h });
-      await at(t.p, 0.5);
-      const b = await rect(t.p, ".sc-copy");
-      const mid = (b.t + b.b) / 2;
-      if (vpos === "top") assert.ok(b.t < h * 0.28, `${name}: top block starts at ${b.t}px of ${h}`);
-      if (vpos === "middle") assert.ok(Math.abs(mid - h / 2) < h * 0.04, `${name}: middle block centre ${mid} vs ${h / 2}`);
-      if (vpos === "bottom") assert.ok(b.b > h * 0.7, `${name}: bottom block ends at ${b.b}px of ${h}`);
-      const bad = (await textRects(t.p)).filter((q) => q.l < -0.5 || q.r > w + 0.5);
-      assert.deepEqual(bad, [], `${name}: clipped text`);
-      assert.equal(await t.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${name}: overflow`);
-      assert.deepEqual(t.errors, []);
-      await t.close();
-    }
-  });
-}
 
 test("SC-S3: vertical position and alignment can differ per device (desktop middle/centre, tablet top/left, mobile bottom/right)", { skip: SKIP_ALL }, async () => {
   const scene = { version: 4, align: "center", span: 3, design: { vpos: "middle", vposTablet: "top", vposMobile: "bottom", alignTablet: "left", alignMobile: "right" }, layers: [heading, para] };
