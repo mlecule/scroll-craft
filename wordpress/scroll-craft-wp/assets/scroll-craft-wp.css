@@ -40,7 +40,7 @@
  * The moment the engine adds .sc-ready these rules stop applying and the
  * animated layout takes over.
  */
-.scroll-craft:not(.sc-ready) .sc-stage {
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .sc-stage {
 	position: relative;
 	height: auto;
 	min-height: 60vh;
@@ -49,7 +49,7 @@
 	flex-direction: column;
 	justify-content: flex-end;
 }
-.scroll-craft:not(.sc-ready) .sc-copy {
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .sc-copy {
 	position: relative;
 	inset: auto;
 	translate: none;
@@ -60,8 +60,8 @@
 	gap: 1rem;
 	align-items: flex-start;
 }
-.scroll-craft:not(.sc-ready) .sc-copy--center { align-items: center; text-align: center; }
-.scroll-craft:not(.sc-ready) .sc-copy--trail { align-items: flex-end; text-align: right; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .sc-copy--center { align-items: center; text-align: center; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .sc-copy--trail { align-items: flex-end; text-align: right; }
 
 /* Messages for people who can edit (never rendered for visitors). */
 .scroll-craft__error,
@@ -291,8 +291,8 @@
 .scroll-craft__motion:hover { background: var(--sc-ink); color: var(--sc-canvas); }
 
 /* Without the engine (no JavaScript, script failed): plain readable content, in order. */
-.scroll-craft:not(.sc-ready) .scroll-craft__motion { display: none; }
-.scroll-craft:not(.sc-ready) .scroll-craft__figures {
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__motion { display: none; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__figures {
 	position: relative;
 	inset: auto;
 	display: flex;
@@ -301,12 +301,12 @@
 	justify-content: center;
 	padding: 2rem var(--sc-gutter, 1.5rem) 0;
 }
-.scroll-craft:not(.sc-ready) .scroll-craft__figure { position: static; width: auto; max-width: min(100%, 36rem); }
-.scroll-craft:not(.sc-ready) .scroll-craft__rail { width: auto; flex-wrap: wrap; padding-block: 2rem; }
-.scroll-craft:not(.sc-ready) .scroll-craft__panel { flex: 1 1 18rem; }
-.scroll-craft:not(.sc-ready) .sc-copy > * { position: static; translate: none; }
-.scroll-craft:not(.sc-ready).scroll-craft--layout-split .sc-stage { display: flex; }
-.scroll-craft:not(.sc-ready) .scroll-craft__caption { position: static; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__figure { position: static; width: auto; max-width: min(100%, 36rem); }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__rail { width: auto; flex-wrap: wrap; padding-block: 2rem; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__panel { flex: 1 1 18rem; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .sc-copy > * { position: static; translate: none; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame).scroll-craft--layout-split .sc-stage { display: flex; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__caption { position: static; }
 
 @media (prefers-reduced-motion: reduce) {
 	.scroll-craft__motion-wrap { transform: none !important; }
@@ -477,7 +477,7 @@
 	display: flex; flex-direction: column; gap: 1rem;
 }
 .scroll-craft--layout-sequence .scroll-craft__step > * { position: static; translate: none; margin: 0; }
-.scroll-craft:not(.sc-ready) .scroll-craft__step { position: static; translate: none; }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__step { position: static; translate: none; }
 
 /*
  * Product showcase without collisions. The picture is limited to the space between the two text columns
@@ -496,3 +496,21 @@
 	.scroll-craft--layout-product .scroll-craft__figures { bottom: 52svh; }
 	.scroll-craft--layout-product .scroll-craft__img { max-height: calc(48svh - 6vh); }
 }
+
+/*
+ * Elementor editor, still view (.scroll-craft--frame, added by elementor.js when the animation is not playing).
+ * The engine is not mounted, so nothing is pinned and the page scrolls normally, but the stage is drawn with the
+ * same absolute positions, vertical position, alignment, split, ratio and typography as the live section. All pieces
+ * are shown at once (timing is previewed with the button), and the sequence steps are stacked in flow so they do not overlap.
+ */
+.scroll-craft--frame .sc-stage { position: relative; height: min(100svh, 720px); overflow: hidden; }
+.scroll-craft--frame.scroll-craft--layout-sequence .sc-copy { position: relative; inset: auto; top: auto; translate: none; display: flex; flex-direction: column; gap: 1rem; min-height: 0; padding: 4rem var(--sc-gutter, 1.5rem); }
+.scroll-craft--frame.scroll-craft--layout-sequence .sc-copy > *,
+.scroll-craft--frame.scroll-craft--layout-sequence .scroll-craft__step { position: static; translate: none; }
+.scroll-craft--frame .scroll-craft__rail { overflow: hidden; }
+.scroll-craft--frame [data-sc-cue] { opacity: 1; transform: none; }
+
+/* A row or grid of statistics needs more width than the 46rem copy block, and smaller numbers than a single stat. */
+.scroll-craft:has(.scroll-craft__stats) .sc-copy { max-width: min(92vw, 72rem); }
+.scroll-craft__stats .scroll-craft__stat-number { font-size: calc(clamp(2rem, 5.2vw, 4.5rem) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+@media (max-width: 860px) { .scroll-craft:has(.scroll-craft__stats) .sc-copy { max-width: none; } }

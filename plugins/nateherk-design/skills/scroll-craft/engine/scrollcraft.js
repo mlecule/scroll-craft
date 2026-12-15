@@ -1906,7 +1906,7 @@
   // frame the page never actually holds, so the harness has to be able to ask
   // whether the playhead has arrived rather than guess with a timeout.
   global.ScrollCraft = {
-    version: '1.1.0-rc.1', apiVersion: 1,
+    version: '1.1.0-rc.2', apiVersion: 1,
     mount: mount, mountAll: mountAll, mountLazy: mountLazy, prune: prune, setMotion: setMotion,
     diagnose: diagnose, reduce: reduce, instances: [], pending: pending,
     // Runtime counters, for tests and benchmarks: real window listeners held by

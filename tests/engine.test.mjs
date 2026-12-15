@@ -14,10 +14,13 @@ test("generated engine copies match the canonical source (no drift)", () => {
   assert.deepEqual(check(), []);
 });
 
-test("classic CSS is byte-identical to upstream 0.3.1", () => {
-  const css = read(SKILL, "engine", "scrollcraft.css");
-  assert.equal(sha(css), "e19eb3aa73b0944626ca56e6e427c76f44753481e04d60f4bac20e8cf1d7758a");
-  assert.equal(css.replace(/\r\n/g, "\n"), read(ROOT, "tests", "fixtures", "engine-0.3.1", "scrollcraft.css").replace(/\r\n/g, "\n"));
+test("classic CSS equals upstream 0.3.1 except for the one documented SC-S1 fix (centred copy at <=860px)", () => {
+  const css = read(SKILL, "engine", "scrollcraft.css").replace(/\r\n/g, "\n");
+  const FIX = /  \/\* SC-S1:[\s\S]*?\*\/\n  \.sc-copy--center \{ translate: 0 -50%; \}\n/;
+  assert.match(css, FIX, "the SC-S1 fix is present");
+  const without = css.replace(FIX, "");
+  assert.equal(sha(without), "e19eb3aa73b0944626ca56e6e427c76f44753481e04d60f4bac20e8cf1d7758a", "everything else is still byte-identical to upstream");
+  assert.equal(without, read(ROOT, "tests", "fixtures", "engine-0.3.1", "scrollcraft.css").replace(/\r\n/g, "\n"));
 });
 
 test("both editions ship the same JS file", () => {

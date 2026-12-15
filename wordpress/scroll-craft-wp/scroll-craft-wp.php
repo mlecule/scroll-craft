@@ -3,7 +3,7 @@
  * Plugin Name:       Scroll Craft
  * Plugin URI:        https://github.com/mlecule/scroll-craft
  * Description:       Scroll-driven animated sections for WordPress. Build them with a block and visual controls. No code, no AI, no external services.
- * Version:           1.0.0-rc.1
+ * Version:           1.0.0-rc.2
  * Requires at least: 6.6
  * Requires PHP:      8.2
  * Author:            Scroll Craft contributors
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SCROLL_CRAFT_WP_VERSION', '1.0.0-rc.1' );
+define( 'SCROLL_CRAFT_WP_VERSION', '1.0.0-rc.2' );
 define( 'SCROLL_CRAFT_WP_FILE', __FILE__ );
 define( 'SCROLL_CRAFT_WP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SCROLL_CRAFT_WP_URL', plugin_dir_url( __FILE__ ) );

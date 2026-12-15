@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0-rc.1
+Stable tag: 1.0.0-rc.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,14 @@ The plugin makes no outbound requests and stores no visitor data.
 Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 == Changelog ==
+
+= 1.0.0-rc.2 =
+* Release candidate 2: resolves the findings of the product showcase. See docs/RELEASE-NOTES-1.0.0-rc.2.md.
+* Fix: "Centre" text is no longer pushed half off the screen on tablets and phones (engine 1.1.0-rc.2).
+* New: scene format version 4 (older scenes open unchanged): text height (top, middle, bottom) per device, per-device side, text width, relative text size, statistics in rows or grids with prefix and suffix, split-screen share, picture shape and height, free parallax placement, several pieces in one sequence step, portable typography.
+* New: scene files keep typography, layout and a "still needs a picture or video" marker; fonts are named, never downloaded.
+* New: Elementor editor shows a still view that matches the live layout, with a visible button to preview the animation (remembered in your browser, Esc to stop).
+* New: video guidance beside the video field and in the user guide, with local optimisation commands.
 
 = 1.0.0-rc.1 =
 * Release candidate: not for production sites. See docs/RELEASE-NOTES-1.0.0-rc.1.md.

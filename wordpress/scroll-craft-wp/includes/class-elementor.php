@@ -219,6 +219,10 @@ final class Elementor {
 					/* translators: %s: description of the page element, for example "div.site-content". */
 					'theme'     => __( 'This section cannot stay pinned while it animates, because your theme or custom CSS (%s) clips scrolling. Try the "Elementor Full Width" or "Elementor Canvas" page layout in Page Settings, or ask the theme author to set that element\'s overflow to "visible" or "clip".', 'scroll-craft-wp' ),
 					'dismiss'   => __( 'Dismiss', 'scroll-craft-wp' ),
+					'play'      => __( 'Preview the animation', 'scroll-craft-wp' ),
+					'stop'      => __( 'Stop the animation preview', 'scroll-craft-wp' ),
+					'playHelp'  => __( 'This is a still view of the arrangement. Press to scroll through the real animation here (your choice is remembered in this browser). Press Esc to stop.', 'scroll-craft-wp' ),
+					'stopHelp'  => __( 'The animation is playing. This page now scrolls through it. Press Esc or this button to go back to the still view.', 'scroll-craft-wp' ),
 				),
 			)
 		);

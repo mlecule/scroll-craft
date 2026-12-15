@@ -85,7 +85,7 @@
 		if ( document.getElementById( STYLE_ID ) ) { return; }
 		var st = document.createElement( 'style' );
 		st.id = STYLE_ID;
-		st.textContent = '.sc-root [data-sc-selected]{outline:2px dashed #3858e9;outline-offset:4px}.sc-root [contenteditable]{cursor:text}.sc-root [contenteditable]:focus{outline:2px solid #3858e9;outline-offset:4px}';
+		st.textContent = '.sc-root [data-sc-selected]{outline:2px dashed #3858e9;outline-offset:4px}.scroll-craft__editor-toggle{position:absolute;top:8px;left:8px;z-index:60;padding:6px 12px;border:0;border-radius:999px;background:#3858e9;color:#fff;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.35)}.scroll-craft__editor-toggle:focus-visible{outline:3px solid #fff;outline-offset:2px}.sc-root [contenteditable]{cursor:text}.sc-root [contenteditable]:focus{outline:2px solid #3858e9;outline-offset:4px}';
 		document.head.appendChild( st );
 	}
 
@@ -136,6 +136,43 @@
 		} );
 	}
 
+	/* The preview choice is a preference of the person editing, not of the page, so it is kept in this browser only. */
+	var PREF = 'scroll-craft-editor-live';
+	function prefLive() { try { return window.localStorage.getItem( PREF ) === '1'; } catch ( e ) { return false; } }
+	function setPref( on ) { try { window.localStorage.setItem( PREF, on ? '1' : '0' ); } catch ( e ) { /* private mode: the choice just is not remembered */ } }
+
+	/* Re-render every Scroll Craft widget so each picks up the new preview state. */
+	function rerenderAll() {
+		var parentEl = window.parent && window.parent.elementor;
+		if ( ! parentEl ) { window.location.reload(); return; }
+		Array.prototype.forEach.call( document.querySelectorAll( '.sc-root[data-sc-manual]' ), function ( r ) {
+			var c = parentEl.getContainer( widgetId( r ) );
+			if ( c && c.view && c.view.renderHTML ) { c.view.renderHTML(); } else if ( c && c.render ) { c.render(); }
+		} );
+	}
+
+	/* A visible, labelled switch on the canvas: easy to find, explains itself, and the way out of a pinned preview. */
+	function addToggle( root, live ) {
+		var t = cfg().i18n;
+		if ( root.querySelector( ':scope > .scroll-craft__editor-toggle' ) ) { return; }
+		var b = document.createElement( 'button' );
+		b.type = 'button';
+		b.className = 'scroll-craft__editor-toggle';
+		b.setAttribute( 'title', live ? t.stopHelp : t.playHelp );
+		b.textContent = ( live ? '\u25A0 ' : '\u25B6 ' ) + ( live ? t.stop : t.play );
+		b.addEventListener( 'click', function ( e ) { e.preventDefault(); e.stopPropagation(); setPref( ! live ); rerenderAll(); } );
+		root.insertBefore( b, root.firstChild );
+	}
+
+	var escBound = false;
+	function bindEscape() {
+		if ( escBound ) { return; }
+		escBound = true;
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Escape' && prefLive() && ! ( e.target && e.target.isContentEditable ) ) { setPref( false ); rerenderAll(); }
+		} );
+	}
+
 	function setup( root, editMode ) {
 		var api = sc();
 		if ( ! api ) { return; }
@@ -143,13 +180,17 @@
 		api.pruneDetached();
 		var scrub = editMode && window.ScrollCraftWP.scrub;
 		var scrubbing = scrub && scrub.id === widgetId( root );
-		if ( ! editMode || root.getAttribute( 'data-sc-live' ) === 'yes' ) {
+		var live = ! editMode || root.getAttribute( 'data-sc-live' ) === 'yes' || prefLive();
+		if ( live ) {
 			api.mount( root );
 		}
 		if ( editMode ) {
+			if ( ! live || scrubbing ) { root.classList.add( 'scroll-craft--frame' ); }
+			if ( ! scrubbing ) { addToggle( root, live ); }
+			bindEscape();
 			injectStyle();
 			if ( scrubbing ) { scrubTo( root, scrub.p ); }
-			else if ( root.getAttribute( 'data-sc-live' ) !== 'yes' ) { enableInline( root ); }
+			else if ( ! live ) { enableInline( root ); }
 			diagnose( root );
 		}
 	}
