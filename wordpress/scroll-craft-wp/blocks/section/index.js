@@ -58,6 +58,15 @@
 
 
 	/** Does this scene use anything that needs scene version 3? (Mirrors Scene::minimal_version in PHP.) */
+	var V4_LAYER_KEYS = [ 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' ];
+	/** Does the scene use anything that needs scene version 4 (design, background intent, grouping, placement, size, prefix)? */
+	function usesV4( s ) {
+		if ( s.design && Object.keys( s.design ).length ) { return true; }
+		if ( s.background && s.background.want ) { return true; }
+		return ( s.layers || [] ).some( function ( l ) {
+			return V4_LAYER_KEYS.some( function ( k ) { return l[ k ] !== undefined && l[ k ] !== false && l[ k ] !== ''; } );
+		} );
+	}
 	function usesV3( s ) {
 		if ( ( s.layout && s.layout !== 'stage' ) || s.motionControl || s.inlineFormat ) { return true; }
 		return ( s.layers || [] ).some( function ( l ) {
@@ -79,7 +88,26 @@
 			if ( m.fx === 'rise' ) { delete m.fx; }
 			return m;
 		} );
-		n.version = usesV3( n ) ? 3 : Math.min( n.version || 2, 2 );
+		if ( n.design ) {
+			var dd = {};
+			Object.keys( n.design ).forEach( function ( k ) {
+				var v = n.design[ k ];
+				if ( v === undefined || v === null || v === '' ) { return; }
+				if ( v && typeof v === 'object' ) {
+					var t = {};
+					Object.keys( v ).forEach( function ( tk ) { if ( v[ tk ] !== undefined && v[ tk ] !== null && v[ tk ] !== '' ) { t[ tk ] = v[ tk ]; } } );
+					if ( Object.keys( t ).length ) { dd[ k ] = t; }
+				} else { dd[ k ] = v; }
+			} );
+			if ( Object.keys( dd ).length ) { n.design = dd; } else { delete n.design; }
+		}
+		n.layers = n.layers.map( function ( l ) {
+			var m = Object.assign( {}, l );
+			if ( m.together === false ) { delete m.together; }
+			[ 'x', 'y', 'w', 'textSize', 'align', 'prefix' ].forEach( function ( k ) { if ( m[ k ] === undefined || m[ k ] === '' || m[ k ] === null ) { delete m[ k ]; } } );
+			return m;
+		} );
+		n.version = usesV4( n ) ? 4 : usesV3( n ) ? 3 : Math.min( n.version || 2, 2 );
 		return n;
 	}
 
@@ -103,6 +131,9 @@
 		return !! l.image && ( !! l.decorative || ( typeof l.alt === 'string' && l.alt.trim() !== '' ) );
 	}
 
+	var VPOS_OPTIONS = [ { value: '', label: __( 'Layout default', 'scroll-craft-wp' ) }, { value: 'top', label: __( 'Top', 'scroll-craft-wp' ) }, { value: 'middle', label: __( 'Middle', 'scroll-craft-wp' ) }, { value: 'bottom', label: __( 'Bottom', 'scroll-craft-wp' ) } ];
+	var HALIGN_OPTIONS = [ { value: '', label: __( 'Same as desktop', 'scroll-craft-wp' ) }, { value: 'left', label: __( 'Left', 'scroll-craft-wp' ) }, { value: 'center', label: __( 'Centre', 'scroll-craft-wp' ) }, { value: 'right', label: __( 'Right', 'scroll-craft-wp' ) } ];
+	var RATIO_OPTIONS = [ { value: 'auto', label: __( 'As uploaded (default)', 'scroll-craft-wp' ) }, { value: '1:1', label: '1:1' }, { value: '4:3', label: '4:3' }, { value: '3:2', label: '3:2' }, { value: '16:9', label: '16:9' }, { value: '21:9', label: '21:9' }, { value: '3:4', label: '3:4' }, { value: '2:3', label: '2:3' } ];
 	var LAYOUTS = [
 		{ value: 'stage', label: __( 'Text over the background (default)', 'scroll-craft-wp' ) },
 		{ value: 'hero', label: __( 'Hero: big centred headline', 'scroll-craft-wp' ) },
@@ -569,6 +600,7 @@
 			) : null,
 			l.type === 'stat' ? el( Fragment, null,
 				el( c.TextControl, { label: __( 'Final number', 'scroll-craft-wp' ), type: 'number', min: 0, max: 999999999, value: String( typeof l.value === 'number' ? l.value : 0 ), onChange: function ( v ) { var n = Math.round( Number( v ) ); set( { value: isFinite( n ) ? clamp( n, 0, 999999999 ) : 0 } ); } } ),
+				el( c.TextControl, { label: __( 'Before the number (for example $)', 'scroll-craft-wp' ), value: l.prefix || '', maxLength: 8, onChange: function ( v ) { set( { prefix: v.replace( /[<>]/g, '' ) || undefined } ); } } ),
 				el( c.TextControl, { label: __( 'After the number (for example + or %)', 'scroll-craft-wp' ), value: l.suffix || '', maxLength: 8, onChange: function ( v ) { set( { suffix: v.replace( /[<>]/g, '' ) || undefined } ); } } )
 			) : null,
 			l.type === 'image' ? null : ( l.type === 'text' || l.type === 'heading' ) && props.inlineFormat && l.effect !== 'kinetic'
@@ -619,6 +651,15 @@
 				},
 			} ),
 			el( 'p', { className: 'scroll-craft-layer__desc' }, describeLayer( l, i ) ),
+			el( c.PanelBody, { title: __( 'Size, alignment, grouping and placement (advanced)', 'scroll-craft-wp' ), initialOpen: false },
+				l.type !== 'image' ? el( Fragment, null,
+					el( c.ToggleControl, { label: __( 'Show together with the piece above', 'scroll-craft-wp' ), help: __( 'Sequence arrangement: shares the previous piece\'s step and keeps its own timing.', 'scroll-craft-wp' ), checked: !! l.together, disabled: i === 0, onChange: function ( v ) { set( { together: v ? true : undefined } ); } } ),
+					el( c.RangeControl, { label: __( 'Size of this piece (% of normal)', 'scroll-craft-wp' ), value: typeof l.textSize === 'number' ? Math.round( l.textSize * 100 ) : 100, min: 50, max: 250, allowReset: true, resetFallbackValue: 100, onChange: function ( v ) { set( { textSize: ! v || v === 100 ? undefined : v / 100 } ); } } ),
+					el( c.SelectControl, { label: __( 'Alignment of this piece', 'scroll-craft-wp' ), value: l.align || '', options: [ { value: '', label: __( 'Same as the section', 'scroll-craft-wp' ) }, { value: 'left', label: __( 'Left', 'scroll-craft-wp' ) }, { value: 'center', label: __( 'Centre', 'scroll-craft-wp' ) }, { value: 'right', label: __( 'Right', 'scroll-craft-wp' ) } ], onChange: function ( v ) { set( { align: v || undefined } ); } } )
+				) : el( Fragment, null,
+					el( c.RangeControl, { label: __( 'Picture position, across (%)', 'scroll-craft-wp' ), help: __( 'Layered parallax arrangement. The picture always stays on screen.', 'scroll-craft-wp' ), value: typeof l.x === 'number' ? l.x : 0, min: 0, max: 100, allowReset: true, resetFallbackValue: undefined, onChange: function ( v ) { set( { x: typeof v === 'number' ? v : undefined } ); } } ),
+					el( c.RangeControl, { label: __( 'Picture position, down (%)', 'scroll-craft-wp' ), value: typeof l.y === 'number' ? l.y : 0, min: 0, max: 100, allowReset: true, resetFallbackValue: undefined, onChange: function ( v ) { set( { y: typeof v === 'number' ? v : undefined } ); } } ),
+					el( c.RangeControl, { label: __( 'Picture width (% of the screen)', 'scroll-craft-wp' ), value: typeof l.w === 'number' ? l.w : 30, min: 8, max: 100, allowReset: true, resetFallbackValue: undefined, onChange: function ( v ) { set( { w: typeof v === 'number' ? v : undefined } ); } } ) ) ),
 			el( c.PanelBody, { title: __( 'More animation options', 'scroll-craft-wp' ), initialOpen: false },
 				el( c.SelectControl, { label: __( 'Feel of the movement', 'scroll-craft-wp' ), help: __( 'Changes how the movement feels, never when it happens.', 'scroll-craft-wp' ), value: l.ease || 'smooth',
 					options: [ { value: 'smooth', label: __( 'Smooth (default)', 'scroll-craft-wp' ) }, { value: 'linear', label: __( 'Steady', 'scroll-craft-wp' ) }, { value: 'in', label: __( 'Starts slow', 'scroll-craft-wp' ) }, { value: 'out', label: __( 'Ends slow', 'scroll-craft-wp' ) }, { value: 'in-out', label: __( 'Slow at both ends', 'scroll-craft-wp' ) }, { value: 'expo', label: __( 'Quick burst', 'scroll-craft-wp' ) }, { value: 'back', label: __( 'Overshoots a little', 'scroll-craft-wp' ) } ],
@@ -785,6 +826,10 @@
 				: sprintf( /* translators: %s: preset name */ __( '"%s" applied. Change the words and publish.', 'scroll-craft-wp' ), p.name ) );
 		}
 
+		var design = scene.design || {};
+		function updateDesign( patch ) {
+			update( { design: Object.assign( {}, scene.design || {}, patch ) } );
+		}
 		function openSettings() {
 			[ 'core/edit-post', 'core/editor' ].some( function ( store ) {
 				var d = wp.data.dispatch( store );
@@ -903,11 +948,35 @@
 						? el( c.Button, { variant: 'link', onClick: function () { var sp = Object.assign( {}, scene.spans ); delete sp[ device ]; update( { spans: Object.keys( sp ).length ? sp : undefined } ); } }, __( 'Use the desktop length again', 'scroll-craft-wp' ) )
 						: null,
 					el( c.SelectControl, {
-						label: __( 'Text position', 'scroll-craft-wp' ),
+						label: __( 'Text position (side)', 'scroll-craft-wp' ),
 						value: scene.align || 'left',
-						options: [ { value: 'left', label: __( 'Bottom left', 'scroll-craft-wp' ) }, { value: 'center', label: __( 'Centre', 'scroll-craft-wp' ) }, { value: 'right', label: __( 'Bottom right', 'scroll-craft-wp' ) } ],
+						options: [ { value: 'left', label: __( 'Left', 'scroll-craft-wp' ) }, { value: 'center', label: __( 'Centre', 'scroll-craft-wp' ) }, { value: 'right', label: __( 'Right', 'scroll-craft-wp' ) } ],
 						onChange: function ( v ) { update( { align: v } ); },
 					} ),
+					el( c.SelectControl, { label: __( 'Text height on the screen', 'scroll-craft-wp' ), help: __( 'Text over the background, Hero, Call to action and Giant type. "Layout default" keeps the bottom.', 'scroll-craft-wp' ), value: design.vpos || '', options: VPOS_OPTIONS, onChange: function ( v ) { updateDesign( { vpos: v || undefined } ); } } ),
+					el( c.PanelBody, { title: __( 'Tablet and mobile text position', 'scroll-craft-wp' ), initialOpen: false },
+						el( c.SelectControl, { label: __( 'Tablet: height', 'scroll-craft-wp' ), value: design.vposTablet || '', options: VPOS_OPTIONS, onChange: function ( v ) { updateDesign( { vposTablet: v || undefined } ); } } ),
+						el( c.SelectControl, { label: __( 'Tablet: side', 'scroll-craft-wp' ), value: design.alignTablet || '', options: HALIGN_OPTIONS, onChange: function ( v ) { updateDesign( { alignTablet: v || undefined } ); } } ),
+						el( c.SelectControl, { label: __( 'Mobile: height', 'scroll-craft-wp' ), value: design.vposMobile || '', options: VPOS_OPTIONS, onChange: function ( v ) { updateDesign( { vposMobile: v || undefined } ); } } ),
+						el( c.SelectControl, { label: __( 'Mobile: side', 'scroll-craft-wp' ), value: design.alignMobile || '', options: HALIGN_OPTIONS, onChange: function ( v ) { updateDesign( { alignMobile: v || undefined } ); } } ) ),
+					el( c.RangeControl, { label: __( 'Text size for the whole section (% of normal)', 'scroll-craft-wp' ), value: typeof design.scale === 'number' ? Math.round( design.scale * 100 ) : 100, min: 50, max: 160, allowReset: true, resetFallbackValue: 100, onChange: function ( v ) { updateDesign( { scale: ! v || v === 100 ? undefined : v / 100 } ); } } ),
+					el( c.SelectControl, { label: __( 'Numbers that count up', 'scroll-craft-wp' ), value: design.stats || 'stack', options: [ { value: 'stack', label: __( 'One below the other (default)', 'scroll-craft-wp' ) }, { value: 'row', label: __( 'In a row (wraps on small screens)', 'scroll-craft-wp' ) }, { value: 'grid', label: __( 'In a grid', 'scroll-craft-wp' ) } ], onChange: function ( v ) { updateDesign( { stats: v === 'stack' ? undefined : v, statCols: v === 'grid' ? ( design.statCols || 2 ) : undefined } ); } } ),
+					design.stats === 'grid' ? el( c.RangeControl, { label: __( 'Grid columns', 'scroll-craft-wp' ), value: design.statCols || 2, min: 1, max: 4, onChange: function ( v ) { updateDesign( { statCols: v } ); } } ) : null,
+					scene.layout === 'split' ? el( c.RangeControl, { label: __( 'Picture share of the screen (%)', 'scroll-craft-wp' ), value: design.split || 50, min: 25, max: 75, allowReset: true, resetFallbackValue: 50, onChange: function ( v ) { updateDesign( { split: ! v || v === 50 ? undefined : v } ); } } ) : null,
+					[ 'split', 'gallery', 'horizontal', 'reveal', 'product' ].indexOf( scene.layout ) >= 0 ? el( Fragment, null,
+						el( c.SelectControl, { label: __( 'Picture shape', 'scroll-craft-wp' ), value: design.ratio || 'auto', options: RATIO_OPTIONS, onChange: function ( v ) { updateDesign( { ratio: v === 'auto' ? undefined : v, fit: v === 'auto' ? undefined : design.fit } ); } } ),
+						el( c.RangeControl, { label: __( 'Picture height (% of the screen)', 'scroll-craft-wp' ), value: design.mediaHeight || 70, min: 30, max: 90, allowReset: true, resetFallbackValue: undefined, onChange: function ( v ) { updateDesign( { mediaHeight: v || undefined } ); } } ),
+						design.ratio && design.ratio !== 'auto' ? el( c.SelectControl, { label: __( 'When cropping', 'scroll-craft-wp' ), value: design.fit || 'cover', options: [ { value: 'cover', label: __( 'Fill the shape (crop the edges)', 'scroll-craft-wp' ) }, { value: 'contain', label: __( 'Show the whole picture', 'scroll-craft-wp' ) } ], onChange: function ( v ) { updateDesign( { fit: v === 'cover' ? undefined : v } ); } } ) : null
+					) : null,
+					el( c.PanelBody, { title: __( 'Typography (advanced)', 'scroll-craft-wp' ), initialOpen: false },
+						el( 'p', { className: 'scroll-craft-layer__desc' }, __( 'Names a font that is already on your site; nothing is downloaded. Empty keeps your theme\'s font.', 'scroll-craft-wp' ) ),
+						[ [ 'heading', __( 'Headings', 'scroll-craft-wp' ) ], [ 'body', __( 'Paragraphs', 'scroll-craft-wp' ) ] ].map( function ( pair ) {
+							var t = design[ pair[ 0 ] ] || {};
+							function setT( patch ) { var d = {}; d[ pair[ 0 ] ] = Object.assign( {}, t, patch ); updateDesign( d ); }
+							return el( Fragment, { key: pair[ 0 ] },
+								el( c.TextControl, { label: sprintf( /* translators: %s: headings or paragraphs */ __( '%s: font family', 'scroll-craft-wp' ), pair[ 1 ] ), value: t.font || '', maxLength: 60, onChange: function ( v ) { setT( { font: /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,59}$/.test( v ) ? v : undefined } ); } } ),
+								el( c.SelectControl, { label: sprintf( /* translators: %s: headings or paragraphs */ __( '%s: weight', 'scroll-craft-wp' ), pair[ 1 ] ), value: String( t.weight || '' ), options: [ { value: '', label: __( 'Default', 'scroll-craft-wp' ) } ].concat( [ 300, 400, 500, 600, 700, 800, 900 ].map( function ( w ) { return { value: String( w ), label: String( w ) }; } ) ), onChange: function ( v ) { setT( { weight: v ? parseInt( v, 10 ) : undefined } ); } } ) );
+						} ) ),
 					[ [ 'canvas', __( 'Background colour', 'scroll-craft-wp' ) ], [ 'ink', __( 'Text colour', 'scroll-craft-wp' ) ], [ 'accent', __( 'Accent colour (buttons)', 'scroll-craft-wp' ) ] ].map( function ( pair ) {
 						return el(
 							'div',

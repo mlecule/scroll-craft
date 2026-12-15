@@ -102,6 +102,8 @@ final class Renderer {
 		);
 
 		$copy_class = 'sc-copy sc-copy--' . ( 'center' === $scene['align'] ? 'center' : ( 'right' === $scene['align'] ? 'trail' : 'lead' ) );
+		$design     = self::design_attrs( isset( $scene['design'] ) && is_array( $scene['design'] ) ? $scene['design'] : array(), self::layout_of( $scene ) );
+		$style     .= $design['style'];
 
 		$media_html = self::background_html( $bg, $media );
 		$layout     = self::layout_of( $scene );
@@ -120,13 +122,15 @@ final class Renderer {
 		} else {
 			$figs = '';
 			$copy = '';
+			$text = array();
 			foreach ( $visible as $layer ) {
 				if ( 'image' === $layer['type'] ) {
-					$figs .= self::figure_html( $layer, $media, true );
+					$figs .= self::figure_html( $layer, $media, true, 'parallax' === $layout );
 				} else {
-					$copy .= self::layer_html( $layer );
+					$text[] = $layer;
 				}
 			}
+			$copy = self::copy_html( $text, $layout, $design['stats'] );
 			$body = ( '' !== $figs ? '<div class="scroll-craft__figures">' . $figs . '</div>' : '' ) .
 				( '' !== $copy ? '<div class="' . esc_attr( $copy_class ) . '">' . $copy . '</div>' : '' );
 		}
@@ -140,7 +144,7 @@ final class Renderer {
 		$root = array(
 			'id'                => 'scroll-craft-' . self::$counter,
 			// The default stage layout keeps the exact class string of earlier versions.
-			'class'             => 'sc-root scroll-craft' . ( 'stage' !== $layout ? ' scroll-craft--layout-' . $layout : '' ) . ( '' !== $media_html ? ' scroll-craft--media' : '' ),
+			'class'             => 'sc-root scroll-craft' . ( 'stage' !== $layout ? ' scroll-craft--layout-' . $layout : '' ) . ( '' !== $media_html ? ' scroll-craft--media' : '' ) . $design['class'],
 			'style'             => $style,
 			'data-scroll-craft' => '1',
 		);
@@ -168,6 +172,226 @@ final class Renderer {
 			'<div data-sc-act="' . $act . '" data-sc-span="' . esc_attr( self::num( $scene['span'] ) ) . '">' .
 			'<div class="sc-stage">' . $media_html . $controls . $body . '</div>' .
 			'</div></section>';
+	}
+
+	/**
+	 * Root classes and custom properties for the scene's design (version 4). Every value is re-checked here
+	 * against the same limits the validator enforces, so the renderer never trusts its caller.
+	 *
+	 * @param array<string,mixed> $d      Normalised design (may be empty).
+	 * @param string              $layout Layout.
+	 * @return array{class:string,style:string,stats:array{mode:string,cols:int}}
+	 */
+	private static function design_attrs( array $d, string $layout ): array {
+		$class = '';
+		$style = '';
+		$in    = static function ( $v, array $allowed ): ?string {
+			return ( is_string( $v ) && in_array( $v, $allowed, true ) ) ? $v : null;
+		};
+		$rng   = static function ( $v, float $min, float $max ): ?float {
+			return ( is_int( $v ) || is_float( $v ) ) && is_finite( (float) $v ) && $v >= $min && $v <= $max ? (float) $v : null;
+		};
+
+		$placed = false;
+		foreach ( array(
+			'vpos'       => 'v',
+			'vposTablet' => 'vt',
+			'vposMobile' => 'vm',
+		) as $key => $abbr ) {
+			$v = $in( $d[ $key ] ?? null, Scene::VPOS );
+			if ( null !== $v ) {
+				$class .= ' scroll-craft--' . $abbr . '-' . $v;
+				$placed = true;
+			}
+		}
+		foreach ( array(
+			'alignTablet' => 'at',
+			'alignMobile' => 'am',
+		) as $key => $abbr ) {
+			$v = $in( $d[ $key ] ?? null, Scene::HALIGN );
+			if ( null !== $v ) {
+				$class .= ' scroll-craft--' . $abbr . '-' . $v;
+				$placed = true;
+			}
+		}
+		if ( $placed ) {
+			$class .= ' scroll-craft--placed';
+		}
+
+		$m = $rng( $d['measure'] ?? null, 16, 80 );
+		if ( null !== $m ) {
+			$class .= ' scroll-craft--measure';
+			$style .= '--sc-copy-w:' . self::num( $m ) . 'rem;';
+		}
+		$sc = $rng( $d['scale'] ?? null, 0.5, 1.6 );
+		if ( null !== $sc ) {
+			$class .= ' scroll-craft--scaled';
+			$style .= '--sc-scale:' . self::num( $sc ) . ';';
+		}
+		$sp = $rng( $d['split'] ?? null, 25, 75 );
+		if ( null !== $sp ) {
+			$style .= '--sc-split-a:' . self::num( $sp ) . 'fr;--sc-split-b:' . self::num( 100 - $sp ) . 'fr;';
+		}
+		$ratio = $in( $d['ratio'] ?? null, Scene::RATIOS );
+		if ( null !== $ratio && 'auto' !== $ratio ) {
+			$class .= ' scroll-craft--ratio';
+			$style .= '--sc-ratio:' . str_replace( ':', ' / ', $ratio ) . ';';
+		}
+		$mh = $rng( $d['mediaHeight'] ?? null, 30, 90 );
+		if ( null !== $mh ) {
+			$class .= ' scroll-craft--media-h';
+			$style .= '--sc-media-h:' . self::num( $mh ) . 'svh;';
+		}
+		$fit = $in( $d['fit'] ?? null, Scene::FITS );
+		if ( null !== $fit ) {
+			$class .= ' scroll-craft--fit-' . $fit;
+		}
+		$stats = array(
+			'mode' => $in( $d['stats'] ?? null, Scene::STATS ) ?? 'stack',
+			'cols' => 0,
+		);
+		if ( isset( $d['statCols'] ) && is_int( $d['statCols'] ) && $d['statCols'] >= 1 && $d['statCols'] <= 4 ) {
+			$stats['cols'] = $d['statCols'];
+			$style        .= '--sc-stat-cols:' . $d['statCols'] . ';';
+		}
+
+		foreach ( array(
+			'heading' => 'h',
+			'body'    => 'b',
+		) as $key => $abbr ) {
+			$t = isset( $d[ $key ] ) && is_array( $d[ $key ] ) ? $d[ $key ] : array();
+			if ( isset( $t['font'] ) && is_string( $t['font'] ) && 1 === preg_match( Scene::FONT_RE, $t['font'] ) ) {
+				// A family NAME only. It is quoted, followed by a generic fallback, and never fetched: the font must already be on the site.
+				$class .= ' scroll-craft--' . $abbr . '-font';
+				$style .= '--sc-' . $abbr . '-font:"' . $t['font'] . '",system-ui,sans-serif;';
+			}
+			$w = $t['weight'] ?? null;
+			if ( is_int( $w ) && $w >= 100 && $w <= 900 && 0 === $w % 100 ) {
+				$class .= ' scroll-craft--' . $abbr . '-weight';
+				$style .= '--sc-' . $abbr . '-weight:' . $w . ';';
+			}
+			$unit = $in( $t['unit'] ?? null, Scene::SIZE_UNIT ) ?? 'rem';
+			foreach ( array(
+				'size'       => '',
+				'sizeTablet' => '-t',
+				'sizeMobile' => '-m',
+			) as $sk => $suffix ) {
+				$sv = $rng( $t[ $sk ] ?? null, 0.5, 24 );
+				if ( null !== $sv ) {
+					$style .= '--sc-' . $abbr . '-size' . $suffix . ':' . self::num( $sv ) . $unit . ';';
+					if ( '' === $suffix ) {
+						$class .= ' scroll-craft--' . $abbr . '-size';
+					} else {
+						$class .= ' scroll-craft--' . $abbr . '-size' . $suffix;
+					}
+				}
+			}
+			$lh = $rng( $t['lh'] ?? null, 0.8, 2.5 );
+			if ( null !== $lh ) {
+				$class .= ' scroll-craft--' . $abbr . '-lh';
+				$style .= '--sc-' . $abbr . '-lh:' . self::num( $lh ) . ';';
+			}
+			$ls = $rng( $t['ls'] ?? null, -0.1, 0.5 );
+			if ( null !== $ls ) {
+				$class .= ' scroll-craft--' . $abbr . '-ls';
+				$style .= '--sc-' . $abbr . '-ls:' . self::num( $ls ) . 'em;';
+			}
+			$tt = $in( $t['transform'] ?? null, Scene::TRANSFORM );
+			if ( null !== $tt ) {
+				$class .= ' scroll-craft--' . $abbr . '-tt';
+				$style .= '--sc-' . $abbr . '-tt:' . $tt . ';';
+			}
+		}
+		return array(
+			'class' => $class,
+			'style' => $style,
+			'stats' => $stats,
+		);
+	}
+
+	/**
+	 * The text of a stage: pieces in order. In the sequence layout, pieces marked "together" share the previous
+	 * piece's step (one block, each keeping its own timing). In the other layouts all pieces already share one block.
+	 * Consecutive statistics are wrapped in a row or grid when the scene asks for one.
+	 *
+	 * @param array<int,array<string,mixed>> $layers Visible non-picture layers.
+	 * @param string                         $layout Layout.
+	 * @param array{mode:string,cols:int}    $stats  Statistic layout.
+	 * @return string Escaped HTML.
+	 */
+	private static function copy_html( array $layers, string $layout, array $stats ): string {
+		$out = '';
+		if ( 'sequence' === $layout ) {
+			$steps = array();
+			foreach ( $layers as $layer ) {
+				if ( ! empty( $layer['together'] ) && $steps ) {
+					$steps[ count( $steps ) - 1 ][] = $layer;
+				} else {
+					$steps[] = array( $layer );
+				}
+			}
+			foreach ( $steps as $step ) {
+				if ( 1 === count( $step ) ) {
+					$out .= self::layer_html( $step[0] );
+					continue;
+				}
+				$inner = '';
+				foreach ( $step as $layer ) {
+					$inner .= self::layer_html( $layer );
+				}
+				$out .= '<div class="scroll-craft__step">' . $inner . '</div>';
+			}
+			return $out;
+		}
+		$wrap = 'stack' !== $stats['mode'] && 'product' !== $layout;
+		$run  = '';
+		foreach ( $layers as $layer ) {
+			if ( $wrap && 'stat' === $layer['type'] ) {
+				$run .= self::layer_html( $layer );
+				continue;
+			}
+			if ( '' !== $run ) {
+				$out .= self::stats_wrap( $run, $stats );
+				$run  = '';
+			}
+			$out .= self::layer_html( $layer );
+		}
+		if ( '' !== $run ) {
+			$out .= self::stats_wrap( $run, $stats );
+		}
+		return $out;
+	}
+
+	/**
+	 * A row or grid of statistics.
+	 *
+	 * @param string                      $html  Escaped statistic markup.
+	 * @param array{mode:string,cols:int} $stats Statistic layout.
+	 */
+	private static function stats_wrap( string $html, array $stats ): string {
+		return '<div class="scroll-craft__stats scroll-craft__stats--' . esc_attr( 'grid' === $stats['mode'] ? 'grid' : 'row' ) . '">' . $html . '</div>';
+	}
+
+	/**
+	 * Per-piece class and custom property (relative size, alignment).
+	 *
+	 * @param array<string,mixed> $l Normalised layer.
+	 * @return array{class:string,style:string}
+	 */
+	private static function layer_mods( array $l ): array {
+		$class = '';
+		$style = '';
+		if ( isset( $l['textSize'] ) && ( is_int( $l['textSize'] ) || is_float( $l['textSize'] ) ) && $l['textSize'] >= 0.5 && $l['textSize'] <= 2.5 ) {
+			$class .= ' scroll-craft__sized';
+			$style  = ' style="--sc-ls:' . esc_attr( self::num( $l['textSize'] ) ) . '"';
+		}
+		if ( isset( $l['align'] ) && is_string( $l['align'] ) && in_array( $l['align'], Scene::HALIGN, true ) ) {
+			$class .= ' scroll-craft__a-' . $l['align'];
+		}
+		return array(
+			'class' => $class,
+			'style' => $style,
+		);
 	}
 
 	/**
@@ -257,7 +481,7 @@ final class Renderer {
 	 * @param bool                $cued  Whether the figure fades in and out on its own timing.
 	 * @return string Escaped HTML, or '' when the attachment is missing or not an allowed image.
 	 */
-	private static function figure_html( array $l, Media_Source $media, bool $cued ): string {
+	private static function figure_html( array $l, Media_Source $media, bool $cued, bool $placeable = false ): string {
 		$alt = ! empty( $l['decorative'] ) ? '' : (string) $l['alt'];
 		$img = $media->image_html( (int) $l['image'], 'scroll-craft__img', $alt );
 		if ( '' === $img ) {
@@ -289,8 +513,25 @@ final class Renderer {
 		if ( 0.0 !== (float) $l['depth'] ) {
 			$frame .= ' data-sc-parallax="' . esc_attr( self::num( $l['depth'] ) ) . '"';
 		}
+		$fig_attrs = '';
+		if ( $placeable && ( isset( $l['x'] ) || isset( $l['y'] ) || isset( $l['w'] ) ) ) {
+			$vars = '';
+			foreach ( array(
+				'x' => array( 0, 100 ),
+				'y' => array( 0, 100 ),
+				'w' => array( 8, 100 ),
+			) as $k => $range ) {
+				if ( isset( $l[ $k ] ) && ( is_int( $l[ $k ] ) || is_float( $l[ $k ] ) ) && $l[ $k ] >= $range[0] && $l[ $k ] <= $range[1] ) {
+					$vars .= '--sc-' . $k . ':' . self::num( $l[ $k ] ) . ';';
+				}
+			}
+			if ( '' !== $vars ) {
+				$fig_attrs = ' style="' . esc_attr( $vars ) . '"';
+				$attrs    .= ' data-sc-placed="1"';
+			}
+		}
 		$caption = '' !== $l['text'] ? '<figcaption class="scroll-craft__caption">' . esc_html( $l['text'] ) . '</figcaption>' : '';
-		return '<figure class="scroll-craft__figure"' . $attrs . '><div class="scroll-craft__frame"' . $frame . '>' . $inner . '</div>' . $caption . '</figure>';
+		return '<figure class="scroll-craft__figure' . ( '' !== $fig_attrs ? ' scroll-craft__figure--placed' : '' ) . '"' . $fig_attrs . $attrs . '><div class="scroll-craft__frame"' . $frame . '>' . $inner . '</div>' . $caption . '</figure>';
 	}
 
 	/**
@@ -360,6 +601,7 @@ final class Renderer {
 	 */
 	private static function layer_html( array $l, bool $cued = true ): string {
 		$attrs = '';
+		$mods  = self::layer_mods( $l );
 		if ( $cued ) {
 			$cue   = self::num( $l['from'] ) . ( null !== $l['to'] ? ' ' . self::num( $l['to'] ) : '' );
 			$attrs = ' data-sc-cue="' . esc_attr( $cue ) . '"' . self::motion_attrs( $l );
@@ -374,19 +616,19 @@ final class Renderer {
 			// The final number is in the HTML: search engines, no-JS visitors and reduced motion all see it.
 			$from  = (float) $l['from'];
 			$count = 'data-sc-count="0 ' . esc_attr( number_format( (int) $l['value'] ) ) . '"' . ( $cued ? ' data-sc-count-at="' . esc_attr( self::num( $from ) . ' ' . self::num( min( 1, $from + 0.25 ) ) ) . '"' : '' );
-			return '<p class="scroll-craft__stat"' . $attrs . '><span class="scroll-craft__stat-number"><span ' . $count . '>' . esc_html( number_format( (int) $l['value'] ) ) . '</span>' .
+			return '<p class="scroll-craft__stat' . $mods['class'] . '"' . $mods['style'] . $attrs . '><span class="scroll-craft__stat-number">' . esc_html( (string) ( $l['prefix'] ?? '' ) ) . '<span ' . $count . '>' . esc_html( number_format( (int) $l['value'] ) ) . '</span>' .
 				esc_html( (string) $l['suffix'] ) . '</span> <span class="scroll-craft__stat-label">' . esc_html( $l['text'] ) . '</span></p>';
 		}
 
 		if ( 'heading' === $l['type'] ) {
 			$tag  = 'h' . (int) $l['level'];
 			$html = 'kinetic' === $l['effect'] ? esc_html( $l['text'] ) : self::inline( $l['text'] );
-			return '<' . $tag . ' class="sc-display sc-display--md"' . $attrs . '>' . $html . '</' . $tag . '>';
+			return '<' . $tag . ' class="sc-display sc-display--md' . $mods['class'] . '"' . $mods['style'] . $attrs . '>' . $html . '</' . $tag . '>';
 		}
 		if ( 'button' === $l['type'] ) {
-			return '<p class="scroll-craft__action"' . $attrs . '><a class="scroll-craft__button" href="' . esc_url( $l['url'] ) . '">' . esc_html( $l['text'] ) . '</a></p>';
+			return '<p class="scroll-craft__action' . $mods['class'] . '"' . $mods['style'] . $attrs . '><a class="scroll-craft__button" href="' . esc_url( $l['url'] ) . '">' . esc_html( $l['text'] ) . '</a></p>';
 		}
 		$lines = array_map( array( self::class, 'inline' ), explode( "\n", $l['text'] ) );
-		return '<p class="sc-body"' . $attrs . '>' . implode( '<br>', $lines ) . '</p>';
+		return '<p class="sc-body' . $mods['class'] . '"' . $mods['style'] . $attrs . '>' . implode( '<br>', $lines ) . '</p>';
 	}
 }

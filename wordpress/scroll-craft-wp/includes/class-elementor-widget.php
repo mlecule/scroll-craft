@@ -194,6 +194,102 @@ final class Elementor_Widget extends Widget_Base {
 				'description' => __( 'Changes how the pieces are arranged. When timing looks wrong, pick Text over the background.', 'scroll-craft-wp' ),
 			)
 		);
+		$this->add_responsive_control(
+			'text_vpos',
+			array(
+				'label'       => __( 'Text height on the screen', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::CHOOSE,
+				'devices'     => array( 'desktop', 'tablet', 'mobile' ),
+				'toggle'      => true,
+				'options'     => array(
+					'top'    => self::choice( __( 'Top', 'scroll-craft-wp' ), 'eicon-v-align-top' ),
+					'middle' => self::choice( __( 'Middle', 'scroll-craft-wp' ), 'eicon-v-align-middle' ),
+					'bottom' => self::choice( __( 'Bottom', 'scroll-craft-wp' ), 'eicon-v-align-bottom' ),
+				),
+				'description' => __( 'Text over the background, Hero, Call to action and Giant type. Empty keeps the arrangement\'s own position (bottom). Each device can have its own.', 'scroll-craft-wp' ),
+			)
+		);
+		$this->add_control(
+			'stats_layout',
+			array(
+				'label'       => __( 'Numbers that count up', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'stack',
+				'options'     => array(
+					'stack' => __( 'One below the other (default)', 'scroll-craft-wp' ),
+					'row'   => __( 'In a row (wraps on small screens)', 'scroll-craft-wp' ),
+					'grid'  => __( 'In a grid', 'scroll-craft-wp' ),
+				),
+			)
+		);
+		$this->add_control(
+			'stats_cols',
+			array(
+				'label'     => __( 'Grid columns', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::NUMBER,
+				'min'       => 1,
+				'max'       => 4,
+				'default'   => 2,
+				'condition' => array( 'stats_layout' => 'grid' ),
+			)
+		);
+		$this->add_control(
+			'split_picture',
+			array(
+				'label'      => __( 'Picture share of the screen (%)', 'scroll-craft-wp' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => array( '%' ),
+				'range'      => self::pct_range( 25, 75 ),
+				'default'    => self::pct( 50 ),
+				'condition'  => array( 'scene_layout' => 'split' ),
+			)
+		);
+		$this->add_control(
+			'media_ratio',
+			array(
+				'label'       => __( 'Picture shape', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'auto',
+				'options'     => array(
+					'auto' => __( 'As uploaded (default)', 'scroll-craft-wp' ),
+					'1:1'  => __( 'Square 1:1', 'scroll-craft-wp' ),
+					'4:3'  => __( 'Landscape 4:3', 'scroll-craft-wp' ),
+					'3:2'  => __( 'Landscape 3:2', 'scroll-craft-wp' ),
+					'16:9' => __( 'Wide 16:9', 'scroll-craft-wp' ),
+					'21:9' => __( 'Cinema 21:9', 'scroll-craft-wp' ),
+					'3:4'  => __( 'Portrait 3:4', 'scroll-craft-wp' ),
+					'2:3'  => __( 'Portrait 2:3', 'scroll-craft-wp' ),
+				),
+				'description' => __( 'Crops the pictures to this shape (Split, Gallery, Horizontal, Reveal, Product).', 'scroll-craft-wp' ),
+				'condition'   => array( 'scene_layout' => array( 'split', 'gallery', 'horizontal', 'reveal', 'product' ) ),
+			)
+		);
+		$this->add_control(
+			'media_height',
+			array(
+				'label'      => __( 'Picture height (% of the screen)', 'scroll-craft-wp' ),
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => array( '%' ),
+				'range'      => self::pct_range( 30, 90 ),
+				'condition'  => array( 'scene_layout' => array( 'split', 'gallery', 'horizontal', 'reveal', 'product' ) ),
+			)
+		);
+		$this->add_control(
+			'media_fit',
+			array(
+				'label'     => __( 'When cropping', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => 'cover',
+				'options'   => array(
+					'cover'   => __( 'Fill the shape (crop the edges)', 'scroll-craft-wp' ),
+					'contain' => __( 'Show the whole picture', 'scroll-craft-wp' ),
+				),
+				'condition' => array(
+					'scene_layout' => array( 'split', 'gallery', 'horizontal', 'reveal', 'product' ),
+					'media_ratio!' => 'auto',
+				),
+			)
+		);
 		$this->add_control(
 			'motion_control',
 			array(
@@ -469,6 +565,94 @@ final class Elementor_Widget extends Widget_Base {
 			)
 		);
 		$r->add_control(
+			'stat_prefix',
+			array(
+				'label'       => __( 'Before the number (for example $)', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::TEXT,
+				'dynamic'     => array( 'active' => false ),
+				'description' => __( 'Up to 8 characters, for example a currency sign.', 'scroll-craft-wp' ),
+				'condition'   => array( 'layer_type' => 'stat' ),
+			)
+		);
+		$r->add_control(
+			'layer_advanced',
+			array(
+				'label'        => __( 'Show advanced options for this piece', 'scroll-craft-wp' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+				'separator'    => 'before',
+				'description'  => __( 'Size, alignment, grouping and placement. The defaults are fine for most pieces.', 'scroll-craft-wp' ),
+			)
+		);
+		$r->add_control(
+			'layer_together',
+			array(
+				'label'        => __( 'Show together with the piece above', 'scroll-craft-wp' ),
+				'type'         => Controls_Manager::SWITCHER,
+				'return_value' => 'yes',
+				'default'      => '',
+				'description'  => __( 'Sequence arrangement: puts this piece in the same step as the one above it (for example a heading and its paragraph). It keeps its own timing and movement.', 'scroll-craft-wp' ),
+				'condition'    => array(
+					'layer_advanced' => 'yes',
+					'layer_type!'    => 'image',
+				),
+			)
+		);
+		$r->add_control(
+			'layer_size',
+			array(
+				'label'       => __( 'Size of this piece (% of normal)', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => array( '%' ),
+				'range'       => self::pct_range( 50, 250 ),
+				'default'     => self::pct( 100 ),
+				'description' => __( 'Scales this piece relative to the section\'s text size, on every screen.', 'scroll-craft-wp' ),
+				'condition'   => array(
+					'layer_advanced' => 'yes',
+					'layer_type!'    => 'image',
+				),
+			)
+		);
+		$r->add_control(
+			'layer_align',
+			array(
+				'label'     => __( 'Alignment of this piece', 'scroll-craft-wp' ),
+				'type'      => Controls_Manager::SELECT,
+				'default'   => '',
+				'options'   => array(
+					''       => __( 'Same as the section', 'scroll-craft-wp' ),
+					'left'   => __( 'Left', 'scroll-craft-wp' ),
+					'center' => __( 'Centre', 'scroll-craft-wp' ),
+					'right'  => __( 'Right', 'scroll-craft-wp' ),
+				),
+				'condition' => array(
+					'layer_advanced' => 'yes',
+					'layer_type!'    => 'image',
+				),
+			)
+		);
+		foreach ( array(
+			'layer_x' => array( __( 'Picture position, across (%)', 'scroll-craft-wp' ), 0, 100 ),
+			'layer_y' => array( __( 'Picture position, down (%)', 'scroll-craft-wp' ), 0, 100 ),
+			'layer_w' => array( __( 'Picture width (% of the screen)', 'scroll-craft-wp' ), 8, 100 ),
+		) as $name => $def ) {
+			$r->add_control(
+				$name,
+				array(
+					'label'       => $def[0],
+					'type'        => Controls_Manager::SLIDER,
+					'size_units'  => array( '%' ),
+					'range'       => self::pct_range( $def[1], $def[2] ),
+					'description' => __( 'Layered parallax arrangement. 0 is the left or top edge and 100 the right or bottom edge; the picture always stays on screen. Leave empty for the automatic position.', 'scroll-craft-wp' ),
+					'condition'   => array(
+						'layer_advanced' => 'yes',
+						'layer_type'     => 'image',
+					),
+				)
+			);
+		}
+		$r->add_control(
 			'layer_ease',
 			array(
 				'label'       => __( 'Feel of the movement', 'scroll-craft-wp' ),
@@ -531,7 +715,7 @@ final class Elementor_Widget extends Widget_Base {
 				'label'         => __( 'Text pieces', 'scroll-craft-wp' ),
 				'type'          => Controls_Manager::REPEATER,
 				'fields'        => $r->get_controls(),
-				'title_field'   => '{{{ layer_name ? layer_name : ( layer_type == "heading" ? "' . esc_js( __( 'Heading', 'scroll-craft-wp' ) ) . '" : ( layer_type == "button" ? "' . esc_js( __( 'Button', 'scroll-craft-wp' ) ) . '" : ( layer_type == "image" ? "' . esc_js( __( 'Picture', 'scroll-craft-wp' ) ) . '" : ( layer_type == "stat" ? "' . esc_js( __( 'Number', 'scroll-craft-wp' ) ) . '" : "' . esc_js( __( 'Paragraph', 'scroll-craft-wp' ) ) . '" ) ) ) ) }}}{{{ layer_hidden == "yes" ? " (' . esc_js( __( 'hidden', 'scroll-craft-wp' ) ) . ')" : "" }}}: {{{ layer_text }}}',
+				'title_field'   => '{{{ layer_name ? layer_name : ( layer_type == "heading" ? "' . esc_js( __( 'Heading', 'scroll-craft-wp' ) ) . '" : ( layer_type == "button" ? "' . esc_js( __( 'Button', 'scroll-craft-wp' ) ) . '" : ( layer_type == "image" ? "' . esc_js( __( 'Picture', 'scroll-craft-wp' ) ) . '" : ( layer_type == "stat" ? "' . esc_js( __( 'Number', 'scroll-craft-wp' ) ) . '" : "' . esc_js( __( 'Paragraph', 'scroll-craft-wp' ) ) . '" ) ) ) ) }}}{{{ layer_hidden == "yes" ? " (' . esc_js( __( 'hidden', 'scroll-craft-wp' ) ) . ')" : "" }}}{{{ layer_together == "yes" ? " ↳" : "" }}} [{{{ appears_at && appears_at.size !== undefined ? appears_at.size : 5 }}}–{{{ disappears_at && disappears_at.size ? disappears_at.size : 100 }}}%]: {{{ layer_text }}}',
 				'prevent_empty' => false,
 				'default'       => array(
 					array(
@@ -708,11 +892,12 @@ final class Elementor_Widget extends Widget_Base {
 				'tab'   => Controls_Manager::TAB_STYLE,
 			)
 		);
-		$this->add_control(
+		$this->add_responsive_control(
 			'text_position',
 			array(
-				'label'   => __( 'Where the text sits (desktop)', 'scroll-craft-wp' ),
+				'label'   => __( 'Where the text sits (side)', 'scroll-craft-wp' ),
 				'type'    => Controls_Manager::CHOOSE,
+				'devices' => array( 'desktop', 'tablet', 'mobile' ),
 				'default' => 'left',
 				'toggle'  => false,
 				'options' => array(
@@ -720,6 +905,17 @@ final class Elementor_Widget extends Widget_Base {
 					'center' => self::choice( __( 'Centre', 'scroll-craft-wp' ), 'eicon-h-align-center' ),
 					'right'  => self::choice( __( 'Bottom right', 'scroll-craft-wp' ), 'eicon-h-align-right' ),
 				),
+			)
+		);
+		$this->add_control(
+			'type_scale',
+			array(
+				'label'       => __( 'Text size for the whole section (% of normal)', 'scroll-craft-wp' ),
+				'type'        => Controls_Manager::SLIDER,
+				'size_units'  => array( '%' ),
+				'range'       => self::pct_range( 50, 160 ),
+				'default'     => self::pct( 100 ),
+				'description' => __( 'Scales every size in this section together and keeps the arrangement\'s own responsive sizes. Use the Headings and Paragraphs sections for exact sizes.', 'scroll-craft-wp' ),
 			)
 		);
 		$this->add_responsive_control(

@@ -156,7 +156,8 @@ $base = array( 'layers' => array( array( 'layer_type' => 'text', 'layer_text' =>
 $r    = sc_el( $base + array( 'bg_type' => 'image', 'bg_image' => array( 'id' => 42, 'url' => 'https://x.test/a.jpg' ), 'bg_overlay' => $pct( 50 ) ), 'image bg' );
 ok( 'image' === $r['scene']['background']['type'] && 42 === $r['scene']['background']['image'] && 0.5 === $r['scene']['background']['overlay'], 'image background by attachment id' );
 $r = sc_el( $base + array( 'bg_type' => 'image', 'bg_image' => array( 'id' => '', 'url' => 'https://x.test/a.jpg' ) ), 'image without id' );
-ok( ! isset( $r['scene']['background'] ) && 1 === count( $r['notes'] ), 'a bare URL is not accepted; user is told to choose from the library' );
+ok( isset( $r['scene']['background'] ) && 'color' === $r['scene']['background']['type'] && empty( $r['scene']['background']['image'] ) && 1 === count( $r['notes'] ), 'a bare URL is not accepted; user is told to choose from the library' );
+ok( 'image' === ( $r['scene']['background']['want'] ?? '' ), 'rc.2: the intended background type is kept (want) so the missing picture is a visible requirement, not a silent loss' );
 $r = sc_el( $base + array( 'bg_type' => 'video', 'bg_video' => array( 'id' => 7 ), 'bg_poster' => array( 'id' => 8 ) ), 'video bg' );
 ok( 7 === $r['scene']['background']['video'] && 8 === $r['scene']['background']['poster'] && array() === $r['notes'], 'video with cover image' );
 $r = sc_el( $base + array( 'bg_type' => 'video', 'bg_video' => array( 'id' => 7 ) ), 'video no poster' );
@@ -220,3 +221,63 @@ $g = Elementor_Scene::resolve_global_colors( array( 'color_canvas' => '#111111',
 ok( '#111111' === $g['color_canvas'], 'a malformed reference is ignored (no injection path)' );
 $g = Elementor_Scene::resolve_global_colors( array( 'color_canvas' => '#111111' ), $pal );
 ok( '#111111' === $g['color_canvas'], 'no globals chosen: nothing changes' );
+
+
+// ------------------------------------------------------------------ rc.2: layout, typography and grouping (scene version 4)
+$base = array( 'layers' => array( array( 'layer_type' => 'heading', 'layer_text' => 'H' ), array( 'layer_type' => 'stat', 'layer_text' => 'Raised', 'stat_value' => 5, 'stat_prefix' => '$', 'stat_suffix' => 'M' ) ) );
+$r    = sc_el( $base + array(
+	'text_vpos' => 'middle', 'text_vpos_tablet' => 'top', 'text_vpos_mobile' => 'bottom', 'text_position_tablet' => 'center', 'text_position_mobile' => 'left',
+	'stats_layout' => 'grid', 'stats_cols' => 3, 'type_scale' => $pct( 90 ), 'scene_layout' => 'split', 'split_picture' => $pct( 60 ),
+	'media_ratio' => '4:3', 'media_fit' => 'contain', 'media_height' => $pct( 70 ), 'text_width' => array( 'unit' => 'px', 'size' => 576 ),
+), 'design' );
+$d = $r['scene']['design'] ?? array();
+ok( 'middle' === ( $d['vpos'] ?? '' ) && 'top' === ( $d['vposTablet'] ?? '' ) && 'bottom' === ( $d['vposMobile'] ?? '' ), 'vertical position per device is exported' );
+ok( 'center' === ( $d['alignTablet'] ?? '' ) && 'left' === ( $d['alignMobile'] ?? '' ), 'alignment per device is exported' );
+ok( 'grid' === ( $d['stats'] ?? '' ) && 3 === ( $d['statCols'] ?? 0 ) && 0.9 === ( $d['scale'] ?? 0 ) && 60.0 === (float) ( $d['split'] ?? 0 ), 'stats layout, columns, scale and split are exported' );
+ok( '4:3' === ( $d['ratio'] ?? '' ) && 'contain' === ( $d['fit'] ?? '' ) && 70.0 === (float) ( $d['mediaHeight'] ?? 0 ) && 36.0 === (float) ( $d['measure'] ?? 0 ), 'ratio, fit, height and text width (px to rem) are exported' );
+ok( '$' === $r['scene']['layers'][1]['prefix'], 'stat prefix is exported' );
+ok( Scene::validate( $r['scene'] )['ok'], 'the design the widget produces validates', wp_json_encode( Scene::validate( $r['scene'] )['errors'] ) );
+
+$r  = sc_el( $base + array(
+	'typo_heading_typography' => 'custom', 'typo_heading_font_family' => 'Playfair Display', 'typo_heading_font_weight' => '700',
+	'typo_heading_font_size' => array( 'unit' => 'px', 'size' => 72 ), 'typo_heading_font_size_tablet' => array( 'unit' => 'px', 'size' => 48 ), 'typo_heading_font_size_mobile' => array( 'unit' => 'px', 'size' => 32 ),
+	'typo_heading_line_height' => array( 'unit' => 'em', 'size' => 1.05 ), 'typo_heading_letter_spacing' => array( 'unit' => 'px', 'size' => -1.44 ), 'typo_heading_text_transform' => 'uppercase',
+	'typo_text_font_family' => 'Inter', 'typo_text_font_size' => array( 'unit' => 'vw', 'size' => 1.2 ), 'typo_text_font_weight' => 'normal',
+), 'typography' );
+$h = $r['scene']['design']['heading'] ?? array();
+ok( 'Playfair Display' === ( $h['font'] ?? '' ) && 700 === ( $h['weight'] ?? 0 ) && 'rem' === ( $h['unit'] ?? '' ) && 4.5 === ( $h['size'] ?? 0 ) && 3.0 === ( $h['sizeTablet'] ?? 0 ) && 2.0 === ( $h['sizeMobile'] ?? 0 ), 'heading font, weight and responsive sizes (px to rem) are exported', wp_json_encode( $h ) );
+ok( 1.05 === ( $h['lh'] ?? 0 ) && -0.02 === ( $h['ls'] ?? 0 ) && 'uppercase' === ( $h['transform'] ?? '' ), 'line height, letter spacing (px to em) and transform are exported', wp_json_encode( $h ) );
+$b = $r['scene']['design']['body'] ?? array();
+ok( 'Inter' === ( $b['font'] ?? '' ) && 'vw' === ( $b['unit'] ?? '' ) && 1.2 === ( $b['size'] ?? 0 ) && 400 === ( $b['weight'] ?? 0 ), 'body typography in vw keeps its unit', wp_json_encode( $b ) );
+ok( Scene::validate( $r['scene'] )['ok'], 'exported typography validates' );
+
+$r = sc_el( $base + array( 'typo_heading_font_family' => 'Arial;}body{display:none', 'typo_heading_font_size' => array( 'unit' => 'px', 'size' => 40 ) ), 'bad font' );
+ok( ! isset( $r['scene']['design']['heading']['font'] ) && Scene::validate( $r['scene'] )['ok'] && count( $r['notes'] ) >= 1, 'SEC: an unsafe font family name is refused with a note, never exported' );
+$r = sc_el( $base + array( 'text_width' => array( 'unit' => '%', 'size' => 60 ), '__globals__' => array( 'typo_heading_typography' => 'globals/typography?id=primary' ) ), 'approx' );
+ok( count( $r['notes'] ) >= 2, 'approximate width and global typography are each reported', wp_json_encode( $r['notes'] ) );
+
+// Pieces: grouping, size, alignment and picture placement count only while the advanced switch is on.
+$r = sc_el( array( 'scene_layout' => 'sequence', 'layers' => array(
+	array( 'layer_type' => 'heading', 'layer_text' => 'One' ),
+	array( 'layer_type' => 'text', 'layer_text' => 'Two', 'layer_advanced' => 'yes', 'layer_together' => 'yes', 'layer_size' => $pct( 120 ), 'layer_align' => 'center' ),
+	array( 'layer_type' => 'text', 'layer_text' => 'Three', 'layer_together' => 'yes', 'layer_size' => $pct( 200 ), 'layer_align' => 'right' ),
+	array( 'layer_type' => 'image', 'layer_picture' => array( 'id' => 9 ), 'layer_alt' => 'A', 'layer_advanced' => 'yes', 'layer_x' => $pct( 10 ), 'layer_y' => $pct( 20 ), 'layer_w' => $pct( 40 ) ),
+) ), 'pieces' );
+$ly = $r['scene']['layers'];
+ok( true === ( $ly[1]['together'] ?? false ) && 1.2 === ( $ly[1]['textSize'] ?? 0 ) && 'center' === ( $ly[1]['align'] ?? '' ), 'advanced piece options are exported' );
+ok( ! isset( $ly[2]['together'] ) && ! isset( $ly[2]['textSize'] ) && ! isset( $ly[2]['align'] ), 'values left behind with the advanced switch off are ignored' );
+ok( 10.0 === (float) ( $ly[3]['x'] ?? 0 ) && 20.0 === (float) ( $ly[3]['y'] ?? 0 ) && 40.0 === (float) ( $ly[3]['w'] ?? 0 ), 'picture placement is exported' );
+ok( Scene::validate( $r['scene'] )['ok'], 'pieces validate' );
+
+// Round trip: scene -> widget settings -> scene keeps the design.
+$scene = array( 'version' => 4, 'layout' => 'split', 'span' => 3, 'design' => array( 'vpos' => 'middle', 'alignMobile' => 'center', 'stats' => 'row', 'split' => 40, 'ratio' => '3:2', 'scale' => 1.1,
+	'heading' => array( 'font' => 'Georgia', 'weight' => 600, 'size' => 4, 'sizeTablet' => 3, 'sizeMobile' => 2, 'unit' => 'rem', 'lh' => 1.1, 'ls' => -0.02, 'transform' => 'uppercase' ) ),
+	'layers' => array( array( 'type' => 'heading', 'text' => 'H' ), array( 'type' => 'stat', 'text' => 'S', 'value' => 3, 'prefix' => '$', 'together' => true, 'textSize' => 1.3, 'align' => 'center' ) ) );
+$v     = Scene::validate( $scene );
+ok( $v['ok'], 'round-trip source validates', wp_json_encode( $v['errors'] ) );
+$set   = Elementor_Scene::to_settings( $v['scene'] );
+$back  = Elementor_Scene::from_settings( $set );
+$v2    = Scene::validate( $back['scene'] );
+ok( $v2['ok'], 'round-tripped scene validates', wp_json_encode( $v2['errors'] ) );
+ok( Scene::design_input( $v['scene']['design'] ) === Scene::design_input( $v2['scene']['design'] ), 'scene -> Elementor settings -> scene keeps the whole design', wp_json_encode( array( Scene::design_input( $v['scene']['design'] ), Scene::design_input( $v2['scene']['design'] ?? array() ) ) ) );
+ok( 'center' === $v2['scene']['layers'][1]['align'] && true === $v2['scene']['layers'][1]['together'] && 1.3 === $v2['scene']['layers'][1]['textSize'] && '$' === $v2['scene']['layers'][1]['prefix'], 'piece options survive the round trip' );

@@ -90,3 +90,36 @@ test("HTML export: every note is honest about video and unsupported things", { s
   const missing = build({ version: 2, span: 3, background: { type: "image", image: 999 }, layers: [{ type: "heading", text: "M" }] });
   assert.ok(missing.notes.some((n) => /missing|not found|could not/i.test(n)), "a missing image is reported: " + missing.notes.join(" | "));
 });
+
+// rc.2 (RepWard reuse): the exported standalone page must look like the WordPress page, including the version 4 design.
+test("HTML export: a version 4 design (vertical position, typography, stats row, scale) renders identically in the standalone page, not clipped on a phone", { skip: SKIP_ALL }, async () => {
+  const scene = { version: 4, span: 3, align: "center", background: { type: "image", image: 1, overlay: 0.4 },
+    design: { vpos: "middle", scale: 0.9, stats: "row", heading: { font: "Georgia", weight: 800, size: 4, sizeMobile: 2.2, unit: "rem", transform: "uppercase" } },
+    layers: [{ type: "heading", text: "Standalone headline that wraps", from: 0 }, { type: "stat", text: "Meals", value: 4800, prefix: "$", suffix: "+", from: 0 }, { type: "stat", text: "Homes", value: 12, from: 0 }, { type: "button", text: "Join the mission today", url: "#end", from: 0 }] };
+  const out = build(scene);
+  assert.ok(!/(src|href)=["']https?:/i.test(out.html) && !/@import|@font-face|fonts\.googleapis/i.test(out.html), "no font or resource is fetched or embedded");
+  const site = await serve({ "/favicon.ico": "", "/index.html": out.html, "/media/background.jpg": fs.readFileSync(path.join(MEDIA, "background.jpg")) });
+  const b = await launch();
+  try {
+    for (const [w, h] of [[1440, 900], [390, 844]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h } }); const page = await ctx.newPage(); const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      await page.goto(site.url + "/index.html"); await settle(page, 500);
+      const top = await page.evaluate(() => scrollY + document.querySelector(".scroll-craft").getBoundingClientRect().top);
+      await scrollTo(page, top + Math.round(h * 0.6));
+      const m = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s); const c = q(".sc-copy").getBoundingClientRect(); const hs = getComputedStyle(q("h2,h1"));
+        const rs = []; for (const e of document.querySelectorAll(".scroll-craft h2,.scroll-craft p,.scroll-craft a")) { const r = document.createRange(); r.selectNodeContents(e); for (const k of r.getClientRects()) if (k.width > 0.5) rs.push([k.left, k.right]); }
+        const st = [...document.querySelectorAll(".scroll-craft__stat")].map((e) => e.getBoundingClientRect().top);
+        return { mid: (c.top + c.bottom) / 2, fam: hs.fontFamily, wt: hs.fontWeight, tt: hs.textTransform, fs: parseFloat(hs.fontSize), rs, st, num: q(".scroll-craft__stat-number").textContent };
+      });
+      assert.ok(Math.abs(m.mid - h / 2) < h * 0.05, `${w}: vertically centred (${m.mid})`);
+      assert.match(m.fam, /Georgia/); assert.equal(m.wt, "800"); assert.equal(m.tt, "uppercase");
+      assert.ok(Math.abs(m.fs - (w === 390 ? 2.2 : 4) * 16 * 0.9) < 0.05, `${w}: font size ${m.fs}`);
+      assert.deepEqual(m.rs.filter(([l, r]) => l < -0.5 || r > w + 0.5), [], `${w}: nothing clipped`);
+      assert.equal(m.num, "$4,800+");
+      if (w === 1440) assert.ok(Math.abs(m.st[0] - m.st[1]) < 3, "the two numbers share a row");
+      assert.deepEqual(errors, []); await ctx.close();
+    }
+  } finally { await b.close(); await site.close(); }
+});

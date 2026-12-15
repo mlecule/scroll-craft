@@ -152,16 +152,18 @@
 .scroll-craft__stat-label { font-size: 1.1rem; color: var(--sc-ink-soft); }
 
 /* Hero and call to action: one centred statement. */
+.scroll-craft--layout-hero,
+.scroll-craft--layout-cta { --sc-hfs: clamp(2.5rem, 8vw, 6.25rem); }
 .scroll-craft--layout-hero .sc-display--md,
-.scroll-craft--layout-cta .sc-display--md { font-size: clamp(2.5rem, 8vw, 6.25rem); line-height: 1.02; }
+.scroll-craft--layout-cta .sc-display--md { line-height: 1.02; }
 .scroll-craft--layout-hero .sc-copy,
 .scroll-craft--layout-cta .sc-copy { max-width: min(62rem, 86vw); }
 .scroll-craft--layout-cta .scroll-craft__button { font-size: 1.2rem; padding: 0.9em 2em; }
 
 /* Animated typography: the words are the picture. */
 .scroll-craft--layout-typographic .sc-copy { max-width: 94vw; inset-inline: var(--sc-gutter); }
+.scroll-craft--layout-typographic { --sc-hfs: clamp(3rem, 13vw, 11rem); }
 .scroll-craft--layout-typographic .sc-display--md {
-	font-size: clamp(3rem, 13vw, 11rem);
 	line-height: 0.9;
 	letter-spacing: -0.04em;
 	text-transform: uppercase;
@@ -176,7 +178,7 @@
 /* Split screen: the picture on one side, the story on the other. */
 .scroll-craft--layout-split .sc-stage {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	grid-template-columns: minmax(0, var(--sc-split-a, 1fr)) minmax(0, var(--sc-split-b, 1fr));
 	align-items: center;
 	gap: clamp(1rem, 4vw, 4rem);
 	padding-inline: var(--sc-gutter, 1.5rem);
@@ -212,7 +214,7 @@
 .scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 4) { left: 12vw; bottom: 8vh; width: min(24vw, 340px); }
 .scroll-craft--layout-parallax .scroll-craft__figure:nth-child(5n + 5) { left: 40vw; top: 30vh; width: min(18vw, 240px); }
 @media (max-width: 700px) {
-	.scroll-craft--layout-parallax .scroll-craft__figure { width: 54vw !important; }
+	.scroll-craft--layout-parallax .scroll-craft__figure:not(.scroll-craft__figure--placed) { width: 54vw !important; }
 }
 
 /* Product showcase: one large product, callouts either side. */
@@ -337,4 +339,160 @@
 @media (forced-colors: active) {
 	.scroll-craft a:focus-visible,
 	.scroll-craft button:focus-visible { outline-color: Highlight; box-shadow: none; }
+}
+
+/*
+ * ------------------------------------------------------------------------------------------
+ * 1.0.0-rc.2, scene version 4: layout, typography and grouping controls.
+ * Every rule below is opt-in through a class or custom property the renderer only writes when
+ * the scene sets the matching option, so scenes saved before rc.2 render exactly as before.
+ * Tablet and mobile use the same breakpoints as the scroll length (1024 and 767 px).
+ * ------------------------------------------------------------------------------------------
+ */
+
+/* Relative type scale and per-piece size: they multiply the layout's own responsive size. */
+.scroll-craft .sc-display--md { font-size: calc(var(--sc-hfs, var(--sc-t-2xl)) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+.scroll-craft--scaled .sc-body,
+.scroll-craft .sc-body.scroll-craft__sized { font-size: calc(1em * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+.scroll-craft .scroll-craft__stat-number { font-size: calc(clamp(2.75rem, 9vw, 6.5rem) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+.scroll-craft .scroll-craft__stat-label,
+.scroll-craft .scroll-craft__button { font-size: calc(1em * var(--sc-scale, 1)); }
+.scroll-craft .scroll-craft__button.scroll-craft__sized,
+.scroll-craft .scroll-craft__sized .scroll-craft__button { font-size: calc(1em * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+.scroll-craft--layout-cta .scroll-craft__button { font-size: calc(1.2rem * var(--sc-scale, 1)); }
+
+/* Per-piece alignment. */
+.scroll-craft .sc-copy > .scroll-craft__a-left,   .scroll-craft .scroll-craft__step > .scroll-craft__a-left   { text-align: left; }
+.scroll-craft .sc-copy > .scroll-craft__a-center, .scroll-craft .scroll-craft__step > .scroll-craft__a-center { text-align: center; margin-inline: auto; }
+.scroll-craft .sc-copy > .scroll-craft__a-right,  .scroll-craft .scroll-craft__step > .scroll-craft__a-right  { text-align: right; margin-inline-start: auto; }
+.scroll-craft .scroll-craft__stat.scroll-craft__a-center { align-items: center; }
+.scroll-craft .scroll-craft__stat.scroll-craft__a-right { align-items: flex-end; }
+
+/* Portable typography (design.heading and design.body). */
+.scroll-craft--h-font .sc-display { font-family: var(--sc-h-font); }
+.scroll-craft--h-weight .sc-display { font-weight: var(--sc-h-weight); }
+.scroll-craft--h-lh .sc-display { line-height: var(--sc-h-lh); }
+.scroll-craft--h-ls .sc-display { letter-spacing: var(--sc-h-ls); }
+.scroll-craft--h-tt .sc-display { text-transform: var(--sc-h-tt); }
+.scroll-craft--h-size { --sc-hfs: var(--sc-h-size); }
+.scroll-craft--b-font .sc-body, .scroll-craft--b-font .scroll-craft__stat-label, .scroll-craft--b-font .scroll-craft__button { font-family: var(--sc-b-font); }
+.scroll-craft--b-weight .sc-body { font-weight: var(--sc-b-weight); }
+.scroll-craft--b-lh .sc-body { line-height: var(--sc-b-lh); }
+.scroll-craft--b-ls .sc-body { letter-spacing: var(--sc-b-ls); }
+.scroll-craft--b-tt .sc-body { text-transform: var(--sc-b-tt); }
+.scroll-craft--b-size .sc-body { font-size: calc(var(--sc-b-size) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+@media (max-width: 1024px) {
+	.scroll-craft--h-size-t { --sc-hfs: var(--sc-h-size-t); }
+	.scroll-craft--b-size-t .sc-body { font-size: calc(var(--sc-b-size-t) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+}
+@media (max-width: 767px) {
+	.scroll-craft--h-size-m { --sc-hfs: var(--sc-h-size-m); }
+	.scroll-craft--b-size-m .sc-body { font-size: calc(var(--sc-b-size-m) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+}
+
+/* Text block width. */
+.scroll-craft--measure .sc-copy { max-width: min(var(--sc-copy-w), 92vw); }
+@media (max-width: 860px) { .scroll-craft--measure .sc-copy { max-width: none; } }
+
+/*
+ * Vertical and responsive text position (stage, hero, call to action, giant type).
+ * Custom properties resolve the anchor; the three breakpoint layers only change the properties.
+ * At 860 px and below the block always spans the gutters (SC-S1) and text-align carries the alignment.
+ */
+.scroll-craft--placed { --sc-edge: clamp(3rem, 12vh, 9rem); --sc-ctop: auto; --sc-cbottom: var(--sc-edge); --sc-cty: 0%; }
+.scroll-craft--placed .sc-copy--lead   { --sc-cleft: var(--sc-gutter); --sc-cright: auto; --sc-ctx: 0%; text-align: left; }
+.scroll-craft--placed .sc-copy--center { --sc-cleft: 50%; --sc-cright: auto; --sc-ctx: -50%; text-align: center; }
+.scroll-craft--placed .sc-copy--trail  { --sc-cleft: auto; --sc-cright: var(--sc-gutter); --sc-ctx: 0%; text-align: right; }
+.scroll-craft--placed:not(.scroll-craft--layout-sequence):not(.scroll-craft--layout-split):not(.scroll-craft--layout-product) .sc-copy {
+	top: var(--sc-ctop); bottom: var(--sc-cbottom); left: var(--sc-cleft); right: var(--sc-cright);
+	translate: var(--sc-ctx) var(--sc-cty);
+}
+.scroll-craft--v-top    { --sc-ctop: var(--sc-edge); --sc-cbottom: auto; --sc-cty: 0%; }
+.scroll-craft--v-middle { --sc-ctop: 50%; --sc-cbottom: auto; --sc-cty: -50%; }
+.scroll-craft--v-bottom { --sc-ctop: auto; --sc-cbottom: var(--sc-edge); --sc-cty: 0%; }
+@media (max-width: 1024px) {
+	.scroll-craft--vt-top    { --sc-ctop: var(--sc-edge); --sc-cbottom: auto; --sc-cty: 0%; }
+	.scroll-craft--vt-middle { --sc-ctop: 50%; --sc-cbottom: auto; --sc-cty: -50%; }
+	.scroll-craft--vt-bottom { --sc-ctop: auto; --sc-cbottom: var(--sc-edge); --sc-cty: 0%; }
+	.scroll-craft--at-left .sc-copy   { --sc-cleft: var(--sc-gutter); --sc-cright: auto; --sc-ctx: 0%; text-align: left; }
+	.scroll-craft--at-center .sc-copy { --sc-cleft: 50%; --sc-cright: auto; --sc-ctx: -50%; text-align: center; }
+	.scroll-craft--at-right .sc-copy  { --sc-cleft: auto; --sc-cright: var(--sc-gutter); --sc-ctx: 0%; text-align: right; }
+}
+@media (max-width: 860px) {
+	.scroll-craft--placed .sc-copy { --sc-cleft: var(--sc-gutter); --sc-cright: var(--sc-gutter); --sc-ctx: 0%; }
+}
+@media (max-width: 767px) {
+	.scroll-craft--vm-top    { --sc-ctop: var(--sc-edge); --sc-cbottom: auto; --sc-cty: 0%; }
+	.scroll-craft--vm-middle { --sc-ctop: 50%; --sc-cbottom: auto; --sc-cty: -50%; }
+	.scroll-craft--vm-bottom { --sc-ctop: auto; --sc-cbottom: var(--sc-edge); --sc-cty: 0%; }
+	.scroll-craft--am-left .sc-copy   { text-align: left; }
+	.scroll-craft--am-center .sc-copy { text-align: center; }
+	.scroll-craft--am-right .sc-copy  { text-align: right; }
+}
+/* Alignment of the pieces follows the block's text-align unless a piece sets its own. */
+.scroll-craft--placed .sc-copy > * { text-align: inherit; }
+
+/* Statistics in a row or a grid. */
+.scroll-craft__stats { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; }
+.scroll-craft__stats--grid { display: grid; grid-template-columns: repeat(var(--sc-stat-cols, 2), minmax(0, 1fr)); gap: 1.5rem 2rem; }
+.scroll-craft__stats > .scroll-craft__stat { min-width: 0; }
+@media (max-width: 560px) {
+	.scroll-craft__stats--grid { grid-template-columns: repeat(min(var(--sc-stat-cols, 2), 2), minmax(0, 1fr)); }
+	.scroll-craft__stats .scroll-craft__stat-number { font-size: calc(clamp(2rem, 11vw, 3.5rem) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+}
+.scroll-craft--layout-hero .scroll-craft__stats,
+.scroll-craft--layout-cta .scroll-craft__stats { justify-content: center; }
+.scroll-craft__stats .sc-copy--center .scroll-craft__stat { align-items: center; }
+
+/* Picture proportions: split, gallery, reveal and product. */
+.scroll-craft--ratio .scroll-craft__frame { aspect-ratio: var(--sc-ratio); }
+.scroll-craft--ratio .scroll-craft__img,
+.scroll-craft--ratio .scroll-craft__motion-wrap { width: 100%; height: 100%; max-height: none; object-fit: var(--sc-fit, cover); }
+.scroll-craft--fit-cover { --sc-fit: cover; }
+.scroll-craft--fit-contain { --sc-fit: contain; }
+.scroll-craft--media-h .scroll-craft__img { max-height: var(--sc-media-h); }
+.scroll-craft--media-h .scroll-craft__frame { max-height: var(--sc-media-h); }
+.scroll-craft--layout-gallery.scroll-craft--ratio .scroll-craft__panel--figure,
+.scroll-craft--layout-horizontal.scroll-craft--ratio .scroll-craft__panel--figure { flex: 0 0 auto; }
+.scroll-craft--layout-gallery.scroll-craft--ratio .scroll-craft__frame,
+.scroll-craft--layout-horizontal.scroll-craft--ratio .scroll-craft__frame { height: var(--sc-media-h, 70svh); width: auto; max-height: none; }
+.scroll-craft--layout-split.scroll-craft--ratio .scroll-craft__frame { max-height: var(--sc-media-h, 80svh); }
+.scroll-craft--layout-split.scroll-craft--ratio .scroll-craft__figure { max-width: 100%; }
+
+/* Layered parallax: free, safe placement. x and y run from edge to edge, so a picture can never leave the stage. */
+.scroll-craft--layout-parallax .scroll-craft__figure.scroll-craft__figure--placed {
+	width: calc(var(--sc-w, 30) * 1%);
+	left: calc((100% - var(--sc-w, 30) * 1%) * var(--sc-x, 0) / 100);
+	right: auto;
+	bottom: auto;
+	top: calc(var(--sc-y, 0) * 1%);
+	translate: 0 calc(var(--sc-y, 0) * -1%);
+	max-width: none;
+}
+.scroll-craft--layout-parallax .scroll-craft__figure--placed .scroll-craft__img { max-height: 80svh; }
+
+/* Sequence: several pieces share one step; each keeps its own timing. */
+.scroll-craft--layout-sequence .sc-copy > .scroll-craft__step {
+	position: absolute; inset-inline: 0; top: 50%; translate: 0 -50%; margin: 0;
+	display: flex; flex-direction: column; gap: 1rem;
+}
+.scroll-craft--layout-sequence .scroll-craft__step > * { position: static; translate: none; margin: 0; }
+.scroll-craft:not(.sc-ready) .scroll-craft__step { position: static; translate: none; }
+
+/*
+ * Product showcase without collisions. The picture is limited to the space between the two text columns
+ * on wide screens. Below 1100 px the picture takes the upper part of the stage and the text columns the lower part,
+ * so a landscape picture can never sit under a callout.
+ */
+.scroll-craft--layout-product .scroll-craft__figures { padding-inline: calc(var(--sc-gutter, 1.5rem) + 23rem); }
+.scroll-craft--layout-product .scroll-craft__figure { max-width: 100%; }
+@media (max-width: 1100px) {
+	.scroll-craft--layout-product .scroll-craft__figures { padding: 6vh var(--sc-gutter, 1.5rem) 0; place-items: start center; bottom: 46svh; }
+	.scroll-craft--layout-product .scroll-craft__img { max-height: calc(54svh - 6vh); }
+	.scroll-craft--layout-product .sc-copy { top: auto; bottom: 4vh; align-content: end; }
+	.scroll-craft--layout-product .sc-copy > * { max-width: none; }
+}
+@media (max-width: 700px) {
+	.scroll-craft--layout-product .scroll-craft__figures { bottom: 52svh; }
+	.scroll-craft--layout-product .scroll-craft__img { max-height: calc(48svh - 6vh); }
 }

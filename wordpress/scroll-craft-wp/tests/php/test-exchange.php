@@ -155,3 +155,33 @@ foreach ( array( 'noext', 'weird name!!.PHP', 'a.php.jpg', '...', 'Ünïcode fö
 	$back = Scene_Exchange::parse( Scene_Exchange::to_json( $env ) );
 	ok( $back['ok'], 'export of attachment named "' . $odd . '" re-imports' . ( $back['ok'] ? '' : ': ' . wp_json_encode( $back['errors'] ) ) );
 }
+
+// ------------------------------------------------------------------ rc.2: fidelity (typography, design, media intent)
+$rich = Scene::validate( array( 'version' => 4, 'layout' => 'split', 'span' => 4, 'align' => 'center',
+	'background' => array( 'type' => 'video', 'video' => 5, 'poster' => 6, 'overlay' => 0.5 ),
+	'palette' => array( 'canvas' => '#101820', 'ink' => '#ffffff', 'accent' => '#ff5a36' ),
+	'design' => array( 'vpos' => 'middle', 'vposMobile' => 'top', 'alignMobile' => 'center', 'measure' => 40, 'scale' => 0.9, 'stats' => 'row', 'split' => 60, 'ratio' => '4:3', 'mediaHeight' => 65,
+		'heading' => array( 'font' => 'Playfair Display', 'weight' => 700, 'size' => 4, 'sizeTablet' => 3, 'sizeMobile' => 2, 'unit' => 'rem', 'lh' => 1.1, 'ls' => -0.02, 'transform' => 'uppercase' ),
+		'body' => array( 'font' => 'Inter', 'weight' => 400 ) ),
+	'layers' => array( array( 'type' => 'heading', 'text' => 'H', 'textSize' => 1.2, 'align' => 'center' ), array( 'type' => 'stat', 'text' => 'S', 'value' => 9, 'prefix' => '$', 'together' => true ), array( 'type' => 'image', 'image' => 7, 'alt' => 'P', 'x' => 10, 'y' => 20, 'w' => 35 ) ) ) );
+ok( $rich['ok'], 'rich scene validates', wp_json_encode( $rich['errors'] ) );
+$env  = Scene_Exchange::export( $rich['scene'], 'Rich', '', static fn( int $id, string $k ): ?array => array( 'filename' => $k . '-' . $id . ( 'video' === $k ? '.mp4' : '.jpg' ), 'mime' => 'video' === $k ? 'video/mp4' : 'image/jpeg' ) );
+$json = Scene_Exchange::to_json( $env );
+$back = Scene_Exchange::parse( $json );
+ok( $back['ok'], 'rich export imports', wp_json_encode( $back['errors'] ) );
+ok( Scene::design_input( $rich['scene']['design'] ) === Scene::design_input( $back['scene']['design'] ), 'FIDELITY: the whole design (typography, sizes, alignment, proportions) survives export and import' );
+ok( $back['scene']['layers'][0]['textSize'] === 1.2 && true === $back['scene']['layers'][1]['together'] && '$' === $back['scene']['layers'][1]['prefix'] && 35.0 === (float) $back['scene']['layers'][2]['w'], 'FIDELITY: piece options and picture placement survive' );
+ok( $back['scene']['palette'] === $rich['scene']['palette'] && 0.5 === $back['scene']['background']['overlay'] && 'center' === $back['scene']['align'] && 'split' === $back['scene']['layout'], 'FIDELITY: colours, overlay, alignment and layout survive' );
+ok( 'color' === $back['scene']['background']['type'] && 'video' === $back['scene']['background']['want'], 'REMAP: a video background comes back as a colour that WANTS a video, so the intent is not lost' );
+$roles = array_column( $back['needs'], 'role' );
+ok( in_array( 'background.video', $roles, true ) && in_array( 'background.poster', $roles, true ) && in_array( 'layer.image.2', $roles, true ), 'REMAP: every missing file is listed by role', wp_json_encode( $roles ) );
+ok( array( 'Playfair Display', 'Inter' ) === $back['fonts'], 'fonts the scene names are listed (never downloaded)' );
+$ap = Scene_Exchange::apply_media( $back['scene'], $back['needs'], array( 'background.video' => 11, 'background.poster' => 12, 'layer.image.2' => 13 ), static fn( int $id, string $k ): bool => true );
+ok( 'video' === $ap['scene']['background']['type'] && empty( $ap['scene']['background']['want'] ) && Scene::validate( Scene::to_input( $ap['scene'] ) )['ok'], 'mapping the media completes the background and clears the requirement' );
+$bare = $env; unset( $bare['media'] ); $bare['media'] = array();
+$nb = Scene_Exchange::parse( Scene_Exchange::to_json( $bare ) );
+ok( $nb['ok'] && in_array( 'background.video', array_column( $nb['needs'], 'role' ), true ), 'REMAP: even a file with no media list still asks for the background video' );
+$evil = json_decode( $json, true ); $evil['scene']['design']['heading']['font'] = 'x;}*{display:none';
+ok( ! Scene_Exchange::parse( wp_json_encode( $evil ) )['ok'], 'SEC: an import with an unsafe font name is refused' );
+$evil = json_decode( $json, true ); $evil['scene']['design']['heading']['font'] = 'url(//evil.test/f.woff)';
+ok( ! Scene_Exchange::parse( wp_json_encode( $evil ) )['ok'], 'SEC: a font URL is refused (nothing is ever fetched)' );

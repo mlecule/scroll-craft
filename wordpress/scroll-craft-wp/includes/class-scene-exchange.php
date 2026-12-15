@@ -175,7 +175,7 @@ final class Scene_Exchange {
 	 * Parse and fully validate an import.
 	 *
 	 * @param mixed $text JSON text.
-	 * @return array{ok:bool,errors:array<int,array{path:string,code:string,message:string}>,name:string,description:string,scene:?array<string,mixed>,needs:array<int,array<string,mixed>>}
+	 * @return array{ok:bool,errors:array<int,array{path:string,code:string,message:string}>,name:string,description:string,scene:?array<string,mixed>,needs:array<int,array<string,mixed>>,fonts:array<int,string>}
 	 */
 	public static function parse( $text ): array {
 		$fail = static function ( array $errors ): array {
@@ -186,6 +186,7 @@ final class Scene_Exchange {
 				'description' => '',
 				'scene'       => null,
 				'needs'       => array(),
+				'fonts'       => array(),
 			);
 		};
 		$e    = static function ( string $path, string $code, string $message ): array {
@@ -271,13 +272,42 @@ final class Scene_Exchange {
 			return $fail( $errors );
 		}
 
+		$scene = $scene_check['scene'];
+		// A background that was a picture or video must stay a visible requirement even when the file lists no media.
+		$want = isset( $scene['background']['want'] ) ? (string) $scene['background']['want'] : '';
+		if ( '' !== $want ) {
+			$role = 'background.' . $want;
+			$have = false;
+			foreach ( $needs as $n ) {
+				if ( $n['role'] === $role ) {
+					$have = true;
+				}
+			}
+			if ( ! $have ) {
+				$needs[] = array(
+					'role'     => $role,
+					'kind'     => $want,
+					'filename' => 'video' === $want ? 'background.mp4' : 'background.jpg',
+					'mime'     => self::MIME[ $want ][0],
+				);
+			}
+		}
+		// Fonts the scene names. Never downloaded: the importing site must already have them.
+		$fonts = array();
+		foreach ( array( 'heading', 'body' ) as $k ) {
+			$f = $scene['design'][ $k ]['font'] ?? null;
+			if ( is_string( $f ) && '' !== $f ) {
+				$fonts[ $f ] = true;
+			}
+		}
 		return array(
 			'ok'          => true,
 			'errors'      => array(),
 			'name'        => $name,
 			'description' => $description,
-			'scene'       => $scene_check['scene'],
+			'scene'       => $scene,
 			'needs'       => $needs,
+			'fonts'       => array_keys( $fonts ),
 		);
 	}
 
@@ -439,6 +469,9 @@ final class Scene_Exchange {
 		} elseif ( isset( $chosen['background.image'] ) ) {
 			$bg['type']  = 'image';
 			$bg['image'] = $chosen['background.image'];
+		}
+		if ( 'color' !== $bg['type'] ) {
+			$bg['want'] = null;
 		}
 		$scene['background'] = $bg;
 		// A picture chosen for a layer goes into that layer; the layer shows itself once it is complete (file and description).

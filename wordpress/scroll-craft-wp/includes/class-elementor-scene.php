@@ -108,6 +108,10 @@ final class Elementor_Scene {
 				$value           = isset( $l['stat_value'] ) && is_numeric( $l['stat_value'] ) ? (int) round( (float) $l['stat_value'] ) : 0;
 				$layer['value']  = max( 0, min( Scene::STAT_VALUE_MAX, $value ) );
 				$layer['effect'] = 'rise';
+				$prefix          = self::clean_text( isset( $l['stat_prefix'] ) ? $l['stat_prefix'] : '', false );
+				if ( '' !== $prefix ) {
+					$layer['prefix'] = mb_substr( $prefix, 0, Scene::SUFFIX_MAX, 'UTF-8' );
+				}
 				$suffix          = self::clean_text( isset( $l['stat_suffix'] ) ? $l['stat_suffix'] : '', false );
 				if ( '' !== $suffix ) {
 					$layer['suffix'] = mb_substr( $suffix, 0, Scene::SUFFIX_MAX, 'UTF-8' );
@@ -162,6 +166,34 @@ final class Elementor_Scene {
 				$layer['effect'] = 'rise';
 			}
 
+			// Advanced options only count while their switch is on, so a stray value never changes a simple piece.
+			if ( isset( $l['layer_advanced'] ) && 'yes' === $l['layer_advanced'] ) {
+				if ( 'image' !== $type ) {
+					if ( isset( $l['layer_together'] ) && 'yes' === $l['layer_together'] && $i > 0 ) {
+						$layer['together'] = true;
+					}
+					$size = self::percent( isset( $l['layer_size'] ) ? $l['layer_size'] : null, 50, 250, 100 );
+					if ( abs( $size - 1.0 ) > 0.001 ) {
+						$layer['textSize'] = round( $size, 2 );
+					}
+					$al = isset( $l['layer_align'] ) ? $l['layer_align'] : '';
+					if ( is_string( $al ) && in_array( $al, Scene::HALIGN, true ) ) {
+						$layer['align'] = $al;
+					}
+				} else {
+					foreach ( array(
+						'layer_x' => array( 'x', 0, 100 ),
+						'layer_y' => array( 'y', 0, 100 ),
+						'layer_w' => array( 'w', 8, 100 ),
+					) as $setting => $def ) {
+						$raw = isset( $l[ $setting ] ) && is_array( $l[ $setting ] ) ? ( $l[ $setting ]['size'] ?? '' ) : '';
+						if ( is_numeric( $raw ) ) {
+							$layer[ $def[0] ] = round( max( $def[1], min( $def[2], (float) $raw ) ), 2 );
+						}
+					}
+				}
+			}
+
 			$ease = self::pick( isset( $l['layer_ease'] ) ? $l['layer_ease'] : '', Scene::EASES, 'smooth' );
 			if ( 'smooth' !== $ease ) {
 				$layer['ease'] = $ease;
@@ -211,6 +243,11 @@ final class Elementor_Scene {
 		$title = self::clean_text( isset( $s['section_label'] ) ? $s['section_label'] : '', false );
 		if ( '' !== $title ) {
 			$scene['title'] = mb_substr( $title, 0, Scene::TITLE_MAX, 'UTF-8' );
+		}
+
+		$design = self::design_from_settings( $s, $layout, $notes );
+		if ( $design ) {
+			$scene['design'] = $design;
 		}
 
 		$palette = array();
@@ -280,6 +317,7 @@ final class Elementor_Scene {
 			} elseif ( 'stat' === $l['type'] ) {
 				$row['stat_value']  = (int) $l['value'];
 				$row['stat_suffix'] = (string) $l['suffix'];
+				$row['stat_prefix'] = (string) ( $l['prefix'] ?? '' );
 			} elseif ( 'image' === $l['type'] ) {
 				$row['effect_image']     = $l['effect'];
 				$row['layer_alt']        = (string) $l['alt'];
@@ -302,6 +340,30 @@ final class Elementor_Scene {
 					'custom_attributes' => '',
 				);
 			}
+			$adv = ! empty( $l['together'] ) || isset( $l['textSize'] ) || ! empty( $l['align'] ) || isset( $l['x'] ) || isset( $l['y'] ) || isset( $l['w'] );
+			if ( $adv ) {
+				$row['layer_advanced'] = 'yes';
+				$row['layer_together'] = ! empty( $l['together'] ) ? 'yes' : '';
+				$row['layer_align']    = (string) ( $l['align'] ?? '' );
+				if ( isset( $l['textSize'] ) ) {
+					$row['layer_size'] = array(
+						'unit' => '%',
+						'size' => (int) round( (float) $l['textSize'] * 100 ),
+					);
+				}
+				foreach ( array(
+					'x' => 'layer_x',
+					'y' => 'layer_y',
+					'w' => 'layer_w',
+				) as $k => $setting ) {
+					if ( isset( $l[ $k ] ) ) {
+						$row[ $setting ] = array(
+							'unit' => '%',
+							'size' => $l[ $k ],
+						);
+					}
+				}
+			}
 			$layers[] = $row;
 		}
 		$bg       = $scene['background'];
@@ -323,6 +385,11 @@ final class Elementor_Scene {
 				'size' => (int) round( $bg['overlay'] * 100 ),
 			),
 		);
+		$settings = array_merge( $settings, self::design_to_settings( isset( $scene['design'] ) && is_array( $scene['design'] ) ? $scene['design'] : array() ) );
+		if ( ! empty( $bg['want'] ) && 'color' === $bg['type'] ) {
+			// The intent survives: the panel shows the type again and asks for the file.
+			$settings['bg_type'] = $bg['want'];
+		}
 		$media    = static function ( $id ) use ( $media_url ): array {
 			return array(
 				'id'  => (int) $id,
@@ -379,7 +446,11 @@ final class Elementor_Scene {
 			$id = self::media_id( isset( $s['bg_image'] ) ? $s['bg_image'] : null );
 			if ( ! $id ) {
 				$notes[] = __( 'Background is set to Image, but no image is chosen yet. Click "Choose image" in the Background section.', 'scroll-craft-wp' );
-				return null;
+				return array(
+					'type'    => 'color',
+					'overlay' => $overlay,
+					'want'    => 'image',
+				);
 			}
 			return array(
 				'type'    => 'image',
@@ -391,7 +462,11 @@ final class Elementor_Scene {
 			$id = self::media_id( isset( $s['bg_video'] ) ? $s['bg_video'] : null );
 			if ( ! $id ) {
 				$notes[] = __( 'Background is set to Video, but no video is chosen yet. Click "Choose video" in the Background section.', 'scroll-craft-wp' );
-				return null;
+				return array(
+					'type'    => 'color',
+					'overlay' => $overlay,
+					'want'    => 'video',
+				);
 			}
 			$bg     = array(
 				'type'    => 'video',
@@ -414,6 +489,324 @@ final class Elementor_Scene {
 			);
 		}
 		return null;
+	}
+
+	/**
+	 * A number from an Elementor slider or number setting ({unit,size} or a plain value), or null.
+	 *
+	 * @param mixed $v Setting.
+	 */
+	private static function slider( $v ): ?float {
+		if ( is_array( $v ) ) {
+			$v = $v['size'] ?? null;
+		}
+		return ( is_numeric( $v ) && '' !== $v ) ? (float) $v : null;
+	}
+
+	/**
+	 * The unit of an Elementor slider setting.
+	 *
+	 * @param mixed  $v        Setting.
+	 * @param string $fallback Unit when none is stored.
+	 */
+	private static function unit_of( $v, string $fallback ): string {
+		return ( is_array( $v ) && isset( $v['unit'] ) && is_string( $v['unit'] ) && '' !== $v['unit'] ) ? $v['unit'] : $fallback;
+	}
+
+	/**
+	 * Design (version 4) from widget settings: vertical position, responsive alignment, text width, relative scale, statistics,
+	 * picture proportions and portable typography. Anything that has no portable form is reported in $notes, never dropped silently.
+	 *
+	 * @param array<string,mixed> $s      Settings.
+	 * @param string              $layout Layout.
+	 * @param array<int,string>   $notes  Notes (appended to).
+	 * @return array<string,mixed>
+	 */
+	private static function design_from_settings( array $s, string $layout, array &$notes ): array {
+		$d = array();
+		foreach ( array(
+			'vpos'       => 'text_vpos',
+			'vposTablet' => 'text_vpos_tablet',
+			'vposMobile' => 'text_vpos_mobile',
+		) as $key => $setting ) {
+			$v = isset( $s[ $setting ] ) ? $s[ $setting ] : '';
+			if ( is_string( $v ) && in_array( $v, Scene::VPOS, true ) ) {
+				$d[ $key ] = $v;
+			}
+		}
+		foreach ( array(
+			'alignTablet' => 'text_position_tablet',
+			'alignMobile' => 'text_position_mobile',
+		) as $key => $setting ) {
+			$v = isset( $s[ $setting ] ) ? $s[ $setting ] : '';
+			if ( is_string( $v ) && in_array( $v, Scene::HALIGN, true ) ) {
+				$d[ $key ] = $v;
+			}
+		}
+		$scale = self::slider( isset( $s['type_scale'] ) ? $s['type_scale'] : null );
+		if ( null !== $scale && abs( $scale - 100 ) > 0.5 ) {
+			$d['scale'] = round( max( 50, min( 160, $scale ) ) / 100, 2 );
+		}
+		$stats = isset( $s['stats_layout'] ) ? $s['stats_layout'] : 'stack';
+		if ( is_string( $stats ) && in_array( $stats, Scene::STATS, true ) && 'stack' !== $stats ) {
+			$d['stats'] = $stats;
+			$cols       = isset( $s['stats_cols'] ) && is_numeric( $s['stats_cols'] ) ? (int) $s['stats_cols'] : 2;
+			if ( 'grid' === $stats ) {
+				$d['statCols'] = max( 1, min( 4, $cols ) );
+			}
+		}
+		$split = self::slider( isset( $s['split_picture'] ) ? $s['split_picture'] : null );
+		if ( 'split' === $layout && null !== $split && abs( $split - 50 ) > 0.5 ) {
+			$d['split'] = round( max( 25, min( 75, $split ) ), 1 );
+		}
+		$ratio = isset( $s['media_ratio'] ) ? $s['media_ratio'] : 'auto';
+		if ( is_string( $ratio ) && in_array( $ratio, Scene::RATIOS, true ) && 'auto' !== $ratio ) {
+			$d['ratio'] = $ratio;
+			$fit        = isset( $s['media_fit'] ) ? $s['media_fit'] : 'cover';
+			if ( is_string( $fit ) && 'contain' === $fit ) {
+				$d['fit'] = 'contain';
+			}
+		}
+		$mh = self::slider( isset( $s['media_height'] ) ? $s['media_height'] : null );
+		if ( null !== $mh && $mh >= 30 ) {
+			$d['mediaHeight'] = round( min( 90, $mh ), 1 );
+		}
+
+		// Text block width: the scene keeps rem. Pixels convert exactly; percentages and viewport widths are
+		// converted for a 1440 px wide screen and reported as approximate.
+		$tw = isset( $s['text_width'] ) ? $s['text_width'] : null;
+		$tv = self::slider( $tw );
+		if ( null !== $tv && $tv > 0 ) {
+			$unit = self::unit_of( $tw, 'px' );
+			$rem  = 'px' === $unit ? $tv / 16 : ( ( '%' === $unit || 'vw' === $unit ) ? $tv * 0.9 : $tv );
+			if ( '%' === $unit || 'vw' === $unit ) {
+				$notes[] = __( 'The text block width is set in % or vw. It is exported as an approximate width for a 1440 px screen; use px for an exact width.', 'scroll-craft-wp' );
+			}
+			$d['measure'] = round( max( 16, min( 80, $rem ) ), 1 );
+		}
+		if ( isset( $s['text_width_tablet'] ) || isset( $s['text_width_mobile'] ) ) {
+			if ( null !== self::slider( isset( $s['text_width_tablet'] ) ? $s['text_width_tablet'] : null ) || null !== self::slider( isset( $s['text_width_mobile'] ) ? $s['text_width_mobile'] : null ) ) {
+				$notes[] = __( 'Tablet and mobile text block widths only exist in Elementor; exported scenes use one width (below 860 px the text always spans the screen).', 'scroll-craft-wp' );
+			}
+		}
+
+		foreach ( array(
+			'heading' => 'typo_heading',
+			'body'    => 'typo_text',
+		) as $key => $prefix ) {
+			$t = self::typography_from_settings( $s, $prefix, $notes );
+			if ( $t ) {
+				$d[ $key ] = $t;
+			}
+		}
+		return $d;
+	}
+
+	/**
+	 * One Elementor typography group as a portable typography block.
+	 *
+	 * @param array<string,mixed> $s      Settings.
+	 * @param string              $prefix Group name (typo_heading or typo_text).
+	 * @param array<int,string>   $notes  Notes (appended to).
+	 * @return array<string,mixed>
+	 */
+	private static function typography_from_settings( array $s, string $prefix, array &$notes ): array {
+		$t       = array();
+		$globals = isset( $s['__globals__'] ) && is_array( $s['__globals__'] ) ? $s['__globals__'] : array();
+		if ( ! empty( $globals[ $prefix . '_typography' ] ) ) {
+			$notes[] = __( 'A global typography style is chosen. Global styles live in the Elementor site settings, so their fonts and sizes are not exported; set the typography directly to export it.', 'scroll-craft-wp' );
+		}
+		$family = isset( $s[ $prefix . '_font_family' ] ) ? $s[ $prefix . '_font_family' ] : '';
+		if ( is_string( $family ) && '' !== $family ) {
+			if ( 1 === preg_match( Scene::FONT_RE, $family ) ) {
+				$t['font'] = $family;
+			} else {
+				$notes[] = __( 'A font family name has characters scenes do not accept, so the font is not exported.', 'scroll-craft-wp' );
+			}
+		}
+		$w = isset( $s[ $prefix . '_font_weight' ] ) ? $s[ $prefix . '_font_weight' ] : '';
+		if ( is_string( $w ) || is_int( $w ) ) {
+			$w = strtolower( (string) $w );
+			if ( 'normal' === $w ) {
+				$w = '400';
+			} elseif ( 'bold' === $w ) {
+				$w = '700';
+			}
+			if ( is_numeric( $w ) && (int) $w >= 100 && (int) $w <= 900 && 0 === (int) $w % 100 ) {
+				$t['weight'] = (int) $w;
+			}
+		}
+		// Size: the desktop unit decides the scene unit (rem or vw); other devices are converted to it (1440 px reference).
+		$desk = isset( $s[ $prefix . '_font_size' ] ) ? $s[ $prefix . '_font_size' ] : null;
+		$dv   = self::slider( $desk );
+		$px   = null;
+		if ( null !== $dv && $dv > 0 ) {
+			$du = self::unit_of( $desk, 'px' );
+			if ( 'vw' === $du ) {
+				$t['unit'] = 'vw';
+				$px        = $dv * 14.4;
+			} else {
+				$t['unit'] = 'rem';
+				$px        = ( 'px' === $du ) ? $dv : $dv * 16;
+			}
+			$t['size'] = round( max( 0.5, min( 24, 'vw' === $du ? $dv : $px / 16 ) ), 2 );
+			foreach ( array(
+				'sizeTablet' => '_tablet',
+				'sizeMobile' => '_mobile',
+			) as $key => $suffix ) {
+				$raw = isset( $s[ $prefix . '_font_size' . $suffix ] ) ? $s[ $prefix . '_font_size' . $suffix ] : null;
+				$v   = self::slider( $raw );
+				if ( null === $v || $v <= 0 ) {
+					continue;
+				}
+				$u    = self::unit_of( $raw, $du );
+				$pxv  = 'vw' === $u ? $v * 14.4 : ( 'px' === $u ? $v : $v * 16 );
+				$conv = 'vw' === $t['unit'] ? $pxv / 14.4 : $pxv / 16;
+				if ( $u !== $du && ( 'vw' === $u || 'vw' === $du ) ) {
+					$notes[] = __( 'A tablet or mobile font size uses a different unit from the desktop size. It is exported converted for a 1440 px screen.', 'scroll-craft-wp' );
+				}
+				$t[ $key ] = round( max( 0.5, min( 24, $conv ) ), 2 );
+			}
+		}
+		$lh = isset( $s[ $prefix . '_line_height' ] ) ? $s[ $prefix . '_line_height' ] : null;
+		$lv = self::slider( $lh );
+		if ( null !== $lv && $lv > 0 ) {
+			$lu = self::unit_of( $lh, 'em' );
+			if ( 'px' === $lu && null !== $px ) {
+				$lv = $lv / $px;
+			} elseif ( 'px' === $lu || 'rem' === $lu && null === $px ) {
+				$lv = 0;
+			} elseif ( 'rem' === $lu && null !== $px ) {
+				$lv = ( $lv * 16 ) / $px;
+			}
+			if ( $lv > 0 ) {
+				$t['lh'] = round( max( 0.8, min( 2.5, $lv ) ), 2 );
+			}
+		}
+		$ls = isset( $s[ $prefix . '_letter_spacing' ] ) ? $s[ $prefix . '_letter_spacing' ] : null;
+		$sv = self::slider( $ls );
+		if ( null !== $sv && abs( $sv ) > 0.0001 ) {
+			$su = self::unit_of( $ls, 'px' );
+			$em = null;
+			if ( 'em' === $su ) {
+				$em = $sv;
+			} elseif ( 'px' === $su ) {
+				$em = $sv / ( null !== $px ? $px : 16 );
+			}
+			if ( null !== $em ) {
+				$t['ls'] = round( max( -0.1, min( 0.5, $em ) ), 3 );
+			}
+		}
+		$tt = isset( $s[ $prefix . '_text_transform' ] ) ? $s[ $prefix . '_text_transform' ] : '';
+		if ( is_string( $tt ) && in_array( $tt, Scene::TRANSFORM, true ) && 'none' !== $tt ) {
+			$t['transform'] = $tt;
+		}
+		return $t;
+	}
+
+	/**
+	 * The widget settings for a scene's design (the inverse of design_from_settings()).
+	 *
+	 * @param array<string,mixed> $d Normalised design.
+	 * @return array<string,mixed>
+	 */
+	private static function design_to_settings( array $d ): array {
+		$o = array();
+		foreach ( array(
+			'vpos'       => 'text_vpos',
+			'vposTablet' => 'text_vpos_tablet',
+			'vposMobile' => 'text_vpos_mobile',
+			'alignTablet' => 'text_position_tablet',
+			'alignMobile' => 'text_position_mobile',
+		) as $key => $setting ) {
+			if ( ! empty( $d[ $key ] ) ) {
+				$o[ $setting ] = $d[ $key ];
+			}
+		}
+		if ( isset( $d['scale'] ) ) {
+			$o['type_scale'] = array(
+				'unit' => '%',
+				'size' => (int) round( (float) $d['scale'] * 100 ),
+			);
+		}
+		if ( ! empty( $d['stats'] ) ) {
+			$o['stats_layout'] = $d['stats'];
+		}
+		if ( ! empty( $d['statCols'] ) ) {
+			$o['stats_cols'] = (int) $d['statCols'];
+		}
+		if ( isset( $d['split'] ) ) {
+			$o['split_picture'] = array(
+				'unit' => '%',
+				'size' => $d['split'],
+			);
+		}
+		if ( ! empty( $d['ratio'] ) ) {
+			$o['media_ratio'] = $d['ratio'];
+		}
+		if ( ! empty( $d['fit'] ) ) {
+			$o['media_fit'] = $d['fit'];
+		}
+		if ( isset( $d['mediaHeight'] ) ) {
+			$o['media_height'] = array(
+				'unit' => '%',
+				'size' => $d['mediaHeight'],
+			);
+		}
+		if ( isset( $d['measure'] ) ) {
+			$o['text_width'] = array(
+				'unit' => 'px',
+				'size' => (int) round( (float) $d['measure'] * 16 ),
+			);
+		}
+		foreach ( array(
+			'heading' => 'typo_heading',
+			'body'    => 'typo_text',
+		) as $key => $prefix ) {
+			$t = isset( $d[ $key ] ) && is_array( $d[ $key ] ) ? $d[ $key ] : array();
+			if ( ! array_filter( $t, static fn( $v ) => null !== $v ) ) {
+				continue;
+			}
+			$o[ $prefix . '_typography' ] = 'custom';
+			if ( ! empty( $t['font'] ) ) {
+				$o[ $prefix . '_font_family' ] = $t['font'];
+			}
+			if ( ! empty( $t['weight'] ) ) {
+				$o[ $prefix . '_font_weight' ] = (string) $t['weight'];
+			}
+			$unit = ( isset( $t['unit'] ) && 'vw' === $t['unit'] ) ? 'vw' : 'rem';
+			foreach ( array(
+				'size'       => '',
+				'sizeTablet' => '_tablet',
+				'sizeMobile' => '_mobile',
+			) as $k => $suffix ) {
+				if ( isset( $t[ $k ] ) ) {
+					$o[ $prefix . '_font_size' . $suffix ] = array(
+						'unit'  => $unit,
+						'size'  => $t[ $k ],
+						'sizes' => array(),
+					);
+				}
+			}
+			if ( isset( $t['lh'] ) ) {
+				$o[ $prefix . '_line_height' ] = array(
+					'unit'  => 'em',
+					'size'  => $t['lh'],
+					'sizes' => array(),
+				);
+			}
+			if ( isset( $t['ls'] ) ) {
+				$o[ $prefix . '_letter_spacing' ] = array(
+					'unit'  => 'em',
+					'size'  => $t['ls'],
+					'sizes' => array(),
+				);
+			}
+			if ( ! empty( $t['transform'] ) && 'none' !== $t['transform'] ) {
+				$o[ $prefix . '_text_transform' ] = $t['transform'];
+			}
+		}
+		return $o;
 	}
 
 	/**
