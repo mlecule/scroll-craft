@@ -125,12 +125,16 @@ final class SCS {
 	}
 
 	/**
-	 * Where centred-style text sits. Defaults to the bottom-left position because, as shipped (1.0.0-rc.1), the plugin's
-	 * "Centre" position is shifted half a block-width off-screen at 860 px and below (see showcase/docs/FINDINGS.md, defect D1).
-	 * SC_SHOWCASE_CENTER=1 builds the pages with the centred position to reproduce the defect.
+	 * Where centred-style text sits. rc.2 fixed SC-S1 (centred text pushed off-screen at 860 px and below), so the pages use the
+	 * centred position they were designed with. SC_SHOWCASE_LEFT=1 rebuilds them with the rc.1 workaround (bottom-left).
 	 */
 	public static function pos(): string {
-		return getenv( 'SC_SHOWCASE_CENTER' ) ? 'center' : 'left';
+		return getenv( 'SC_SHOWCASE_LEFT' ) ? 'left' : 'center';
+	}
+
+	/** Merge raw widget-row settings (for example the rc.2 'More options' switch) into a layer. */
+	public static function adv( array $layer, array $raw ): array {
+		return array_merge( $layer, $raw );
 	}
 
 	/** An Elementor container. */

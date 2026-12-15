@@ -101,6 +101,8 @@ return array(
 					'bg_image'      => SCS::m( 'tech-wood' ),
 					'bg_overlay'    => SCS::pct( 62 ),
 					'text_position' => 'left',
+					'text_vpos'     => 'middle',
+					'stats_layout'  => 'row',
 					'section_label' => 'Specifications',
 				) ), array(
 					SCS::h( 'The numbers.', 2, null ),

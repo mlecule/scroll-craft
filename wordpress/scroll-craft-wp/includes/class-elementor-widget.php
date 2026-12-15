@@ -212,10 +212,10 @@ final class Elementor_Widget extends Widget_Base {
 		$this->add_control(
 			'stats_layout',
 			array(
-				'label'       => __( 'Numbers that count up', 'scroll-craft-wp' ),
-				'type'        => Controls_Manager::SELECT,
-				'default'     => 'stack',
-				'options'     => array(
+				'label'   => __( 'Numbers that count up', 'scroll-craft-wp' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'stack',
+				'options' => array(
 					'stack' => __( 'One below the other (default)', 'scroll-craft-wp' ),
 					'row'   => __( 'In a row (wraps on small screens)', 'scroll-craft-wp' ),
 					'grid'  => __( 'In a grid', 'scroll-craft-wp' ),

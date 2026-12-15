@@ -230,7 +230,7 @@ jobs:
   packages:
     name: release packages build reproducibly (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 25 || 15 }}
     strategy:
       fail-fast: false
       matrix:

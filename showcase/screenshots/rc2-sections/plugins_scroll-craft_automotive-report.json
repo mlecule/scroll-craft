@@ -1,0 +1,608 @@
+[
+ {
+  "url": "http://wordpress-plugin-lab.local/plugins/scroll-craft/automotive/",
+  "viewport": "desktop",
+  "overflowX": 0,
+  "pageHeight": 29004,
+  "sections": [
+   {
+    "index": 0,
+    "id": "scroll-craft-el-3d9a30f6",
+    "layout": "scroll-craft--layout-hero  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2700,
+    "screens": 3,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 1,
+    "id": "scroll-craft-el-b355d1f9",
+    "layout": "scroll-craft--measure scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4500,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "id": "scroll-craft-el-12197ee2",
+    "layout": "scroll-craft--v-middle scroll-craft--placed scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 3150,
+    "screens": 3.5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "id": "scroll-craft-el-8289d09a",
+    "layout": "scroll-craft--layout-split scroll-craft--ratio scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 3600,
+    "screens": 4,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 4,
+    "id": "scroll-craft-el-6a7c83bf",
+    "layout": "scroll-craft--layout-gallery scroll-craft--ratio scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4500,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 5,
+    "id": "scroll-craft-el-cfe10825",
+    "layout": "scroll-craft--layout-sequence  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4500,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 6,
+    "id": "scroll-craft-el-3d2f9e53",
+    "layout": "scroll-craft--layout-typographic scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2700,
+    "screens": 3,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 7,
+    "id": "scroll-craft-el-bcbfd2d1",
+    "layout": "scroll-craft--layout-cta  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2250,
+    "screens": 2.5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "failed": []
+ },
+ {
+  "url": "http://wordpress-plugin-lab.local/plugins/scroll-craft/automotive/",
+  "viewport": "tablet",
+  "overflowX": 0,
+  "pageHeight": 37614,
+  "sections": [
+   {
+    "index": 0,
+    "id": "scroll-craft-el-3d9a30f6",
+    "layout": "scroll-craft--layout-hero  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 3540,
+    "screens": 3,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 1,
+    "id": "scroll-craft-el-b355d1f9",
+    "layout": "scroll-craft--measure scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 5900,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "id": "scroll-craft-el-12197ee2",
+    "layout": "scroll-craft--v-middle scroll-craft--placed scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4130,
+    "screens": 3.5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "id": "scroll-craft-el-8289d09a",
+    "layout": "scroll-craft--layout-split scroll-craft--ratio scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4720,
+    "screens": 4,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 4,
+    "id": "scroll-craft-el-6a7c83bf",
+    "layout": "scroll-craft--layout-gallery scroll-craft--ratio scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 5900,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 5,
+    "id": "scroll-craft-el-cfe10825",
+    "layout": "scroll-craft--layout-sequence  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 5900,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 6,
+    "id": "scroll-craft-el-3d2f9e53",
+    "layout": "scroll-craft--layout-typographic scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 3540,
+    "screens": 3,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 7,
+    "id": "scroll-craft-el-bcbfd2d1",
+    "layout": "scroll-craft--layout-cta  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2950,
+    "screens": 2.5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "failed": []
+ },
+ {
+  "url": "http://wordpress-plugin-lab.local/plugins/scroll-craft/automotive/",
+  "viewport": "mobile",
+  "overflowX": 0,
+  "pageHeight": 27475,
+  "sections": [
+   {
+    "index": 0,
+    "id": "scroll-craft-el-3d9a30f6",
+    "layout": "scroll-craft--layout-hero  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2532,
+    "screens": 3,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 1,
+    "id": "scroll-craft-el-b355d1f9",
+    "layout": "scroll-craft--measure scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4220,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 2,
+    "id": "scroll-craft-el-12197ee2",
+    "layout": "scroll-craft--v-middle scroll-craft--placed scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2954,
+    "screens": 3.5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 3,
+    "id": "scroll-craft-el-8289d09a",
+    "layout": "scroll-craft--layout-split scroll-craft--ratio scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 3376,
+    "screens": 4,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 4,
+    "id": "scroll-craft-el-6a7c83bf",
+    "layout": "scroll-craft--layout-gallery scroll-craft--ratio scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4220,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 5,
+    "id": "scroll-craft-el-cfe10825",
+    "layout": "scroll-craft--layout-sequence  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 4220,
+    "screens": 5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 6,
+    "id": "scroll-craft-el-3d2f9e53",
+    "layout": "scroll-craft--layout-typographic scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2532,
+    "screens": 3,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   },
+   {
+    "index": 7,
+    "id": "scroll-craft-el-bcbfd2d1",
+    "layout": "scroll-craft--layout-cta  scroll-craft--h-font scroll-craft--h-weight scroll-craft--h-size scroll-craft--h-size-t scroll-craft--h-size-m scroll-craft--h-lh scroll-craft--h-ls scroll-craft--b-font scroll-craft--b-weight scroll-craft--b-size scroll-craft--b-size-t scroll-craft--b-size-m scroll-craft--b-lh scroll-craft--elementor",
+    "heightPx": 2110,
+    "screens": 2.5,
+    "pins": [
+     {
+      "q": 0.1,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.5,
+      "stageTop": 0,
+      "ready": true
+     },
+     {
+      "q": 0.9,
+      "stageTop": 0,
+      "ready": true
+     }
+    ]
+   }
+  ],
+  "errors": [],
+  "failed": []
+ }
+]

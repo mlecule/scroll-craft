@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { SKIP, launch, serve, settle, scrollTo, DEVICES } from "./support/browser.mjs";
-import { PHP_SKIP, SCENES, FILES, render, wpPage } from "./support/wp-page.mjs";
+import { PHP_SKIP, SCENES, FILES, render, wpPage, pic } from "./support/wp-page.mjs";
 import { ROOT } from "./helpers.mjs";
 
 const SKIP_ALL = SKIP || PHP_SKIP;
@@ -209,4 +209,76 @@ test("text contrast: every layout's default palette meets 4.5:1 for body text an
     if (ratio(p.accent, p.canvas) < 3) bad.push(`${id}: accent ${p.accent} on ${p.canvas} < 3:1 (focus ring and button edge)`);
   }
   assert.deepEqual(bad, [], "palettes below WCAG AA:\n" + bad.join("\n"));
+});
+
+// ---- rc.2: the version 4 layout controls (vertical position, stat rows, split share, typography) against WCAG 2.2 criteria that axe cannot judge ----
+const V4 = {
+  heroMiddle: { version: 4, layout: "hero", span: 3, design: { vpos: "middle", vposMobile: "top", measure: 36, heading: { font: "Georgia", weight: 700, size: 4, sizeMobile: 2.4, unit: "rem", lh: 1.1, ls: 0.02, transform: "uppercase" } },
+    layers: [{ type: "heading", text: "A long headline that has to wrap on a phone without leaving the screen" }, { type: "text", text: "Supporting paragraph with enough words to wrap over several lines on a narrow screen.", from: 0.2 }, { type: "button", text: "Reserve your allocation today", url: "#end", from: 0.4 }] },
+  statsRow: { version: 4, span: 3, design: { stats: "row", vpos: "middle" }, layers: [{ type: "heading", text: "By the numbers" }, { type: "stat", text: "Top speed", value: 340, prefix: "~", suffix: " km/h", from: 0.1 }, { type: "stat", text: "Hours of finishing", value: 2400, suffix: "+", from: 0.2 }, { type: "stat", text: "Cars each year", value: 640, from: 0.3 }] },
+  splitShare: { version: 4, layout: "split", span: 4, design: { split: 60, ratio: "3:4" }, layers: [pic(1, "A wide dark photo", { effect: "reveal", direction: "left" }), { type: "heading", text: "Split story that keeps its words inside the column", from: 0.1 }, { type: "button", text: "Explore", url: "#end", from: 0.3 }] },
+};
+
+/** Every text rectangle of visible text in the section must lie inside the viewport horizontally (WCAG 1.4.10 Reflow / 1.4.12 Text Spacing: no loss of content). */
+async function clippedText(p) {
+  return p.evaluate(() => {
+    const out = [], vw = document.documentElement.clientWidth;
+    const walker = document.createTreeWalker(document.querySelector(".scroll-craft"), NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (!n.textContent.trim()) continue;
+      const el = n.parentElement, cs = getComputedStyle(el);
+      if (cs.visibility === "hidden" || cs.display === "none" || parseFloat(cs.opacity) < 0.4 || el.closest("[hidden],[aria-hidden='true']")) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const r of rg.getClientRects()) if (r.width > 1 && r.height > 1 && (r.left < -1 || r.right > vw + 1)) out.push(`${n.textContent.trim().slice(0, 30)} [${Math.round(r.left)}..${Math.round(r.right)}] of ${vw}`);
+    }
+    return out;
+  });
+}
+
+test("text spacing (WCAG 1.4.12): line height 1.5, paragraph spacing 2em, letter spacing 0.12em, word spacing 0.16em lose no text on the rc.2 layouts", { skip: SKIP_ALL }, async () => {
+  for (const [name, scene] of Object.entries(V4)) {
+    for (const ctx of [{ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, { viewport: { width: 1440, height: 900 } }]) {
+      const t = await open(wpPage(render(scene)), { ctx });
+      await t.p.addStyleTag({ content: "*{line-height:1.5 !important;letter-spacing:.12em !important;word-spacing:.16em !important} p{margin-bottom:2em !important}" });
+      const [top, travel] = await sectionTop(t.p);
+      for (const f of [0.5, 1]) {
+        await scrollTo(t.p, Math.round(top + Math.max(0, travel) * f));
+        await settle(t.p, 400);
+        const clipped = await clippedText(t.p);
+        assert.deepEqual(clipped, [], `${name} @${ctx.viewport.width}px, progress ${f}: text outside the screen with WCAG spacing`);
+        assert.ok(await t.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name} @${ctx.viewport.width}px: horizontal scroll with WCAG spacing`);
+      }
+      await t.close();
+    }
+  }
+});
+
+test("target size (WCAG 2.5.8): every button and link in the rc.2 layouts is at least 24 by 24 CSS pixels, on a phone too", { skip: SKIP_ALL }, async () => {
+  for (const [name, scene] of Object.entries({ ...V4, motion: SCENES.motion })) {
+    const t = await open(wpPage(render(scene)), { ctx: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } });
+    const [top, travel] = await sectionTop(t.p);
+    await scrollTo(t.p, Math.round(top + Math.max(0, travel)));
+    await settle(t.p, 400);
+    const small = await t.p.evaluate(() => [...document.querySelectorAll(".scroll-craft a[href], .scroll-craft button")].map((e) => { const r = e.getBoundingClientRect(); return { t: (e.textContent || "").trim().slice(0, 24), w: Math.round(r.width), h: Math.round(r.height) }; }).filter((x) => x.w > 0 && (x.w < 24 || x.h < 24)));
+    assert.deepEqual(small, [], `${name}: controls smaller than 24x24 CSS px`);
+    await t.close();
+  }
+});
+
+test("reflow (WCAG 1.4.10) at 320 px for the rc.2 layouts, and the section never traps the keyboard", { skip: SKIP_ALL }, async () => {
+  for (const [name, scene] of Object.entries(V4)) {
+    const t = await open(wpPage(render(scene)), { ctx: { viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } });
+    const [top, travel] = await sectionTop(t.p);
+    for (const f of [0, 0.5, 1]) {
+      await scrollTo(t.p, Math.round(top + Math.max(0, travel) * f));
+      await settle(t.p, 300);
+      assert.ok(await t.p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${name}@${f}: horizontal scroll at 320 CSS px`);
+      assert.deepEqual(await clippedText(t.p), [], `${name}@${f}: clipped text at 320 CSS px`);
+    }
+    // Tab through the page: focus must leave the section (no trap) within a handful of presses.
+    let left = false;
+    for (let i = 0; i < 8 && !left; i++) { await t.p.keyboard.press("Tab"); left = await t.p.evaluate(() => !document.activeElement || document.activeElement === document.body || !document.activeElement.closest(".scroll-craft")); }
+    assert.ok(left, `${name}: Tab never leaves the section`);
+    await t.close();
+  }
 });

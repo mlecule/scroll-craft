@@ -102,7 +102,7 @@ final class Renderer {
 		);
 
 		$copy_class = 'sc-copy sc-copy--' . ( 'center' === $scene['align'] ? 'center' : ( 'right' === $scene['align'] ? 'trail' : 'lead' ) );
-		$design     = self::design_attrs( isset( $scene['design'] ) && is_array( $scene['design'] ) ? $scene['design'] : array(), self::layout_of( $scene ) );
+		$design     = self::design_attrs( isset( $scene['design'] ) && is_array( $scene['design'] ) ? $scene['design'] : array() );
 		$style     .= $design['style'];
 
 		$media_html = self::background_html( $bg, $media );
@@ -178,11 +178,10 @@ final class Renderer {
 	 * Root classes and custom properties for the scene's design (version 4). Every value is re-checked here
 	 * against the same limits the validator enforces, so the renderer never trusts its caller.
 	 *
-	 * @param array<string,mixed> $d      Normalised design (may be empty).
-	 * @param string              $layout Layout.
+	 * @param array<string,mixed> $d Normalised design (may be empty).
 	 * @return array{class:string,style:string,stats:array{mode:string,cols:int}}
 	 */
-	private static function design_attrs( array $d, string $layout ): array {
+	private static function design_attrs( array $d ): array {
 		$class = '';
 		$style = '';
 		$in    = static function ( $v, array $allowed ): ?string {
@@ -478,7 +477,8 @@ final class Renderer {
 	 *
 	 * @param array<string,mixed> $l     Normalised image layer.
 	 * @param Media_Source        $media Media lookup.
-	 * @param bool                $cued  Whether the figure fades in and out on its own timing.
+	 * @param bool                $cued      Whether the figure fades in and out on its own timing.
+	 * @param bool                $placeable Whether the layer may carry its own parallax position and width (rc.2).
 	 * @return string Escaped HTML, or '' when the attachment is missing or not an allowed image.
 	 */
 	private static function figure_html( array $l, Media_Source $media, bool $cued, bool $placeable = false ): string {

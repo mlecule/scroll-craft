@@ -64,14 +64,14 @@ Eleven original, built-in presets (fade-in content, slide-in content, parallax i
 
 ## Version 4: design, typography and what travels (rc.2)
 
-**`design`** (all optional): `vpos`/`vposTablet`/`vposMobile` (`top|middle|bottom`), `alignTablet`/`alignMobile` (`left|center|right`), `measure` (text width, 16 to 80 rem), `scale` (0.5 to 1.6), `stats` (`stack|row|grid`) and `statCols` (1 to 4), `split` (picture share 25 to 75 %), `ratio` (`auto|16:9|4:3|1:1|3:4|9:16`), `mediaHeight` (30 to 90 %), `fit` (`cover|contain`), and `heading`/`body` typography.
+**`design`** (all optional): `vpos`/`vposTablet`/`vposMobile` (`top|middle|bottom`), `alignTablet`/`alignMobile` (`left|center|right`), `measure` (text width, 16 to 80 rem), `scale` (0.5 to 1.6), `stats` (`stack|row|grid`) and `statCols` (1 to 4), `split` (picture share 25 to 75 %), `ratio` (`auto|1:1|4:3|3:2|16:9|3:4|2:3|21:9`), `mediaHeight` (30 to 90 %), `fit` (`cover|contain`), and `heading`/`body` typography.
 **Typography** (`font`, `weight` 100 to 900, `size`, `sizeTablet`, `sizeMobile` with `unit` rem or vw, `lh` 0.8 to 2.5, `ls` -0.1 to 0.5 em, `transform`): `font` is a **name** (letters, digits, spaces, dot, hyphen, underscore; at most 60), never a URL or a stylesheet. It is rendered as a quoted `font-family` with a generic fallback. **Fonts are never downloaded**: import lists the font names the scene uses (`fonts`) so you can install them yourself; a visitor without the font sees the fallback.
 
-### Round trips (tested)
+### Round trips
 | Path | Kept | Changed or reported |
 |---|---|---|
 | Elementor, export then import | design, typography, layer options (when the advanced switch is on), palette, overlay, layout, timing | global typography and tablet/mobile font sizes defined in global styles are not resolved (noted); text widths in % or vw are approximated in rem (noted) |
-| Gutenberg, export then import | all of the above (the block stores the scene as-is) | none |
+| Gutenberg, export then import | all of the above (the block stores the same scene object, which goes through the same validator and exchange code; covered by the exchange tests, not by a separate editor-driven import) | none known |
 | Scene library, export then import as a new draft | all of the above | media listed by role, never included |
 | Standalone HTML export | rendered by the same canonical engine and plugin CSS: typography, layout, positions, colours, overlay, timing | pictures and videos are listed, not embedded; no fonts fetched |
 

@@ -112,7 +112,7 @@ final class Elementor_Scene {
 				if ( '' !== $prefix ) {
 					$layer['prefix'] = mb_substr( $prefix, 0, Scene::SUFFIX_MAX, 'UTF-8' );
 				}
-				$suffix          = self::clean_text( isset( $l['stat_suffix'] ) ? $l['stat_suffix'] : '', false );
+				$suffix = self::clean_text( isset( $l['stat_suffix'] ) ? $l['stat_suffix'] : '', false );
 				if ( '' !== $suffix ) {
 					$layer['suffix'] = mb_substr( $suffix, 0, Scene::SUFFIX_MAX, 'UTF-8' );
 				}
@@ -390,7 +390,7 @@ final class Elementor_Scene {
 			// The intent survives: the panel shows the type again and asks for the file.
 			$settings['bg_type'] = $bg['want'];
 		}
-		$media    = static function ( $id ) use ( $media_url ): array {
+		$media = static function ( $id ) use ( $media_url ): array {
 			return array(
 				'id'  => (int) $id,
 				'url' => null !== $media_url ? $media_url( (int) $id ) : '',
@@ -500,7 +500,7 @@ final class Elementor_Scene {
 		if ( is_array( $v ) ) {
 			$v = $v['size'] ?? null;
 		}
-		return ( is_numeric( $v ) && '' !== $v ) ? (float) $v : null;
+		return is_numeric( $v ) ? (float) $v : null;
 	}
 
 	/**
@@ -674,7 +674,7 @@ final class Elementor_Scene {
 			$lu = self::unit_of( $lh, 'em' );
 			if ( 'px' === $lu && null !== $px ) {
 				$lv = $lv / $px;
-			} elseif ( 'px' === $lu || 'rem' === $lu && null === $px ) {
+			} elseif ( 'px' === $lu || ( 'rem' === $lu && null === $px ) ) {
 				$lv = 0;
 			} elseif ( 'rem' === $lu && null !== $px ) {
 				$lv = ( $lv * 16 ) / $px;
@@ -713,9 +713,9 @@ final class Elementor_Scene {
 	private static function design_to_settings( array $d ): array {
 		$o = array();
 		foreach ( array(
-			'vpos'       => 'text_vpos',
-			'vposTablet' => 'text_vpos_tablet',
-			'vposMobile' => 'text_vpos_mobile',
+			'vpos'        => 'text_vpos',
+			'vposTablet'  => 'text_vpos_tablet',
+			'vposMobile'  => 'text_vpos_mobile',
 			'alignTablet' => 'text_position_tablet',
 			'alignMobile' => 'text_position_mobile',
 		) as $key => $setting ) {

@@ -18,7 +18,9 @@ jobs:
   test:
     name: test (node ${{ matrix.node }}, ${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # macOS runners are slower to start and to run the browser suites: a wider job limit, while the step limits below
+    # still make a hang fail by name (the cancelled macOS jobs of 2026-12-13 and 2026-12-15 left no log at all).
+    timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 30 || 15 }}
     strategy:
       fail-fast: false
       matrix:
@@ -42,14 +44,20 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - name: Install (reproducible, from the lockfile)
+        timeout-minutes: 8
         run: npm ci --ignore-scripts
+      - name: Runner details (so a cancelled or slow job can be told apart from a failing test)
+        shell: bash
+        run: |
+          echo "runner: $RUNNER_OS $RUNNER_ARCH"; node --version; npm --version
+          (uname -a; sysctl -n hw.ncpu 2>/dev/null || nproc) 2>/dev/null || true
       - name: Engine copies are in sync with the canonical source
         run: npm run engine:check
       - name: Test
         # A hung test must fail by name instead of the whole job being cancelled at the job
         # timeout (the cancelled macOS run on 2026-12-13 left no log to diagnose). The per-test
         # limit needs Node 20+; the step limit applies everywhere.
-        timeout-minutes: 12
+        timeout-minutes: ${{ startsWith(matrix.os, 'macos') && 22 || 12 }}
         run: npm test ${{ matrix.node >= 20 && '-- --test-timeout=240000' || '' }}
         env:
           # Browser tests must RUN everywhere except the intentional Node 18
@@ -139,7 +147,7 @@ jobs:
         # runners (the renderer suites need it); macOS runners are not required to have PHP, as in the test job.
         run: >
           npm test -- --test-timeout=240000
-          tests/browser-required.test.mjs tests/engine-browser.test.mjs tests/engine-cleanup.test.mjs
+          tests/browser-required.test.mjs tests/engine-browser.test.mjs tests/engine-cleanup.test.mjs tests/engine-copy-position.test.mjs
           tests/timeline.test.mjs tests/wp-renderer.test.mjs tests/wp-html-export.test.mjs
           tests/mutation-guards.test.mjs
         env:

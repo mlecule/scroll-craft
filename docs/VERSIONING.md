@@ -4,10 +4,10 @@ Scroll Craft ships four independently versioned packages, all using [semantic ve
 
 | Package | Release-candidate version in this tree | Why this number |
 |---|---|---|
-| Scroll Craft (core WordPress plugin) | `1.0.0-rc.1` | The first release the project would call 1.0.0 |
-| Scroll Craft Engine | `1.1.0-rc.1` | Engine 1.0.0 already existed inside plugin 0.4.0; 1.1.0 adds the deferred clip loading, so the next stable engine is 1.1.0 |
-| Scroll Craft AI (add-on) | `0.5.0-rc.1` | Stays pre-1.0 because its external-provider function could not be verified against a live provider (no billable requests were made); it is labelled experimental |
-| HTML Edition / Claude Code plugin | `0.4.0-rc.1` | Fork of upstream 0.3.1; not part of the WordPress 1.0.0 claim |
+| Scroll Craft (core WordPress plugin) | `1.0.0-rc.2` | The first release the project would call 1.0.0; rc.2 resolves the showcase findings (scene format 4, SC-S1 fix) |
+| Scroll Craft Engine | `1.1.0-rc.2` | Engine 1.0.0 already existed inside plugin 0.4.0; 1.1.0 adds the deferred clip loading, so the next stable engine is 1.1.0. rc.2 adds one CSS rule (centred copy at 860 px and below) and nothing else |
+| Scroll Craft AI (add-on) | `0.5.0-rc.1` (unchanged in rc.2: no code change, so its package is byte-identical) | Stays pre-1.0 because its external-provider function could not be verified against a live provider (no billable requests were made); it is labelled experimental |
+| HTML Edition / Claude Code plugin | `0.4.0-rc.2` | Carries engine 1.1.0-rc.2 (the SC-S1 CSS fix). Fork of upstream 0.3.1; not part of the WordPress 1.0.0 claim |
 
 ## Rules
 

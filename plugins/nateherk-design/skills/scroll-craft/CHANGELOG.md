@@ -4,6 +4,11 @@ Dated notes on what changed in the skill and which build's finding drove it.
 Builds live in `OtherWorlds/Ultimate Websites/builds/`; each carries a
 `BUILD-REPORT.md`.
 
+## 2026-12-14: 0.4.0-rc.2 (HTML Edition)
+
+- Engine 1.1.0-rc.2: on screens 860 px wide and narrower, `.sc-copy--center` no longer keeps its horizontal `translate:-50%`, which pushed centred headlines and buttons half a block-width off the left edge (found by the Plugin Lab showcase, finding SC-S1). The classic CSS is otherwise byte-identical to upstream 0.3.1; `tests/engine.test.mjs` now states that exception explicitly.
+- Desktop layout is unchanged.
+
 ## 2026-09-30: security and Windows fixes, release 0.3.1
 
 No change to how pages are planned, built, or animated.

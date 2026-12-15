@@ -93,3 +93,19 @@ test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", 
     assert.ok(!/wp_remote_|curl_init|file_get_contents\(\s*['"]http|\beval\s*\(|new Function|XMLHttpRequest/.test(src), "unexpected network/eval use in " + f);
   }
 });
+
+test("rc.2 release hygiene: no showcase asset, dev script, test, auth-cookie helper, media file or secret is in any production ZIP", () => {
+  const out = tmp("zip-hygiene-");
+  const run = (script, args) => spawnSync("node", [path.join(ROOT, "tools", script), ...args], { encoding: "utf8" });
+  const r = run("build-wp-zip.mjs", ["--out", out]);
+  assert.equal(r.status, 0, r.stderr);
+  const names = readZip(fs.readFileSync(path.join(out, fs.readdirSync(out)[0]))).map((e) => e.name);
+  assert.ok(names.length > 20, "the ZIP is not empty");
+  const BAD = /(^|\/)(showcase|tests?|tools|docs|node_modules|vendor|\.git[^/]*|\.github)(\/|$)|auth-?cookie|cookies?\.json|make-auth|\.(mp4|mov|webm|sql|log|env|pem|key)$|(^|\/)\.env/i;
+  const bad = names.filter((n) => BAD.test(n));
+  assert.deepEqual(bad, [], "dev or sensitive files must never ship");
+  // The helper itself must stay a local-only script: it refuses to run outside a WordPress environment of type "local".
+  const helper = fs.readFileSync(path.join(ROOT, "showcase", "tools", "make-auth-cookies.php"), "utf8");
+  assert.match(helper, /'local'\s*!==\s*wp_get_environment_type\(\)/, "the auth-cookie helper only runs on a local environment");
+  assert.match(helper, /defined\(\s*'ABSPATH'\s*\)/, "the helper cannot run when loaded directly");
+});

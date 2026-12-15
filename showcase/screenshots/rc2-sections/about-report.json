@@ -1,0 +1,29 @@
+[
+ {
+  "url": "http://wordpress-plugin-lab.local/about/",
+  "viewport": "desktop",
+  "overflowX": 0,
+  "pageHeight": 1302,
+  "sections": [],
+  "errors": [],
+  "failed": []
+ },
+ {
+  "url": "http://wordpress-plugin-lab.local/about/",
+  "viewport": "tablet",
+  "overflowX": 0,
+  "pageHeight": 1208,
+  "sections": [],
+  "errors": [],
+  "failed": []
+ },
+ {
+  "url": "http://wordpress-plugin-lab.local/about/",
+  "viewport": "mobile",
+  "overflowX": 0,
+  "pageHeight": 1740,
+  "sections": [],
+  "errors": [],
+  "failed": []
+ }
+]

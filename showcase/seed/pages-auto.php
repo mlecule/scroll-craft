@@ -67,6 +67,9 @@ return array(
 					'bg_image'      => SCS::m( 'auto-streaks' ),
 					'bg_overlay'    => SCS::pct( 55 ),
 					'text_position' => 'left',
+					'text_vpos'     => 'middle',
+					'stats_layout'  => 'grid',
+					'stats_cols'    => 2,
 					'section_label' => 'By the numbers',
 				) ), array(
 					SCS::h( 'By the numbers.', 2, null, array( 'name' => 'Title' ) ),
@@ -81,6 +84,8 @@ return array(
 					'scene_layout'  => 'split',
 					'scroll_length' => 4,
 					'color_canvas'  => '#111112',
+					'split_picture' => SCS::pct( 56 ),
+					'media_ratio'   => '3:4',
 					'section_label' => 'The cabin',
 				) ), array(
 					SCS::pic( 'auto-cabin', 'The leather cockpit and steering wheel of a classic grand tourer', 3, null, array( 'effect' => 'reveal', 'dir' => 'right', 'ease' => 'out' ), 'Hand-stitched in Connolly leather' ),
@@ -94,6 +99,7 @@ return array(
 					'scene_layout'  => 'gallery',
 					'scroll_length' => 5,
 					'color_canvas'  => '#09090a',
+					'media_ratio'   => '4:3',
 					'section_label' => 'Details',
 				) ), array(
 					SCS::h( 'In the details.', 0 ),
@@ -115,6 +121,7 @@ return array(
 					'section_label' => 'How an Aurelio is made',
 				) ), array(
 					SCS::h( 'Drawn by hand.', 3, 32, array( 'effect' => 'reveal', 'name' => 'Step 1' ) ),
+					SCS::adv( SCS::p( 'One pencil line, eighteen months before delivery.', 6, 32, array( 'name' => 'Step 1 note' ) ), array( 'layer_advanced' => 'yes', 'layer_together' => 'yes' ) ),
 					SCS::h( 'Built by twelve.', 36, 64, array( 'effect' => 'reveal', 'name' => 'Step 2' ) ),
 					SCS::h( 'Delivered by you.', 68, null, array( 'effect' => 'reveal', 'name' => 'Step 3' ) ),
 				) ) ) ),
