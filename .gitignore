@@ -34,3 +34,6 @@ wordpress/vendor/
 !tests/fixtures/media/
 !tests/fixtures/media/*
 tests/wp/.artifacts/
+
+# Raw per-section evidence captures (hundreds of JPEGs); curated contact sheets live in showcase/screenshots/rc2/
+showcase/screenshots/rc2-sections/

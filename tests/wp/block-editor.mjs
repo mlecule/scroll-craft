@@ -24,18 +24,26 @@ async function login() {
     return;
   }
   const p = await ctx.newPage();
-  await p.goto(`${BASE}/wp-login.php`);
-  await p.fill("#user_login", process.env.SC_WP_USER || "admin");
-  await p.fill("#user_pass", process.env.SC_WP_PASS || "password");
-  // The redirect target (the dashboard) can be slow on a busy CI runner (update checks, news widgets), and what matters here is only
-  // that the login succeeded: wait for the redirect to start and for the auth cookie, not for the whole dashboard to load.
-  await p.click("#wp-submit");
-  try {
-    await p.waitForURL(/\/wp-admin\//, { waitUntil: "commit", timeout: 60000 });
-  } catch (e) {
-    // Say what the login page shows instead of only "timeout", so a CI failure can be diagnosed from the log.
-    const shown = await p.evaluate(() => ({ url: location.href, error: (document.querySelector("#login_error") || {}).textContent || "", title: document.title })).catch(() => ({}));
-    throw new Error("login did not redirect: " + JSON.stringify(shown));
+  // The submit occasionally does nothing on a loaded CI runner (the page stays on wp-login.php with no error shown), so the
+  // login is attempted up to three times, each a genuine form submit, and every failed attempt is reported by what the page shows.
+  const notes = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await p.goto(`${BASE}/wp-login.php`, { waitUntil: "load" });
+    await p.fill("#user_login", process.env.SC_WP_USER || "admin");
+    await p.fill("#user_pass", process.env.SC_WP_PASS || "password");
+    // The redirect target (the dashboard) can be slow on a busy CI runner (update checks, news widgets), and what matters here is only
+    // that the login succeeded: wait for the redirect to start and for the auth cookie, not for the whole dashboard to load.
+    await p.click("#wp-submit");
+    try {
+      await p.waitForURL(/\/wp-admin\//, { waitUntil: "commit", timeout: 40000 });
+      notes.length = 0;
+      break;
+    } catch (e) {
+      // Say what the login page shows instead of only "timeout", so a CI failure can be diagnosed from the log.
+      const shown = await p.evaluate(() => ({ url: location.href, error: (document.querySelector("#login_error") || {}).textContent || "", title: document.title })).catch(() => ({}));
+      notes.push(`attempt ${attempt}: ${JSON.stringify(shown)}`);
+      if (attempt === 3) throw new Error("login did not redirect: " + notes.join(" | "));
+    }
   }
   const authed = (await ctx.cookies()).some((c) => /^wordpress_logged_in_/.test(c.name));
   if (!authed) throw new Error("login failed: no auth cookie after the redirect");
@@ -126,6 +134,22 @@ try {
   await page.locator(".sct__row").nth(1).locator("[data-act='delete']").click();
   await settle(page);
   check("delete removes a piece", (await attrs(page)).scene.layers.length === 3);
+
+  // rc.2: the Layout panel writes the new scene settings (scene format 4) and clearing them returns to the old format.
+  await page.locator(".components-panel__body-toggle", { hasText: /Layout and colours/ }).click();
+  const vsel = page.locator(".components-select-control", { hasText: /Text height on the screen/ }).locator("select").first();
+  const hasV = (await vsel.count()) > 0;
+  check("the Layout panel offers the text height control", hasV);
+  if (hasV) {
+    await vsel.selectOption("middle");
+    await page.waitForTimeout(400);
+    const a5 = await attrs(page);
+    check("choosing a text height saves design.vpos as scene format 4", a5.scene.design && a5.scene.design.vpos === "middle" && a5.scene.version === 4, JSON.stringify({ d: a5.scene.design, v: a5.scene.version }));
+    await vsel.selectOption("");
+    await page.waitForTimeout(400);
+    const a6 = await attrs(page);
+    check("clearing it returns the scene to the older format (rollback-safe)", !(a6.scene.design && a6.scene.design.vpos) && a6.scene.version < 4, JSON.stringify({ d: a6.scene.design, v: a6.scene.version }));
+  }
 
   // Inline text on the canvas (the editor canvas may be an iframe).
   const canvas = page.frameLocator("iframe[name='editor-canvas']").first();

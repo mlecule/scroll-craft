@@ -33,7 +33,7 @@ jobs:
           - { os: ubuntu-latest, node: 24 }
           # The original author only ever ran this on Windows, so keep it covered.
           - { os: windows-latest, node: 22 }
-          - { os: macos-latest, node: 22 }
+          - { os: macos-15, node: 22 }
     steps:
       # Actions are pinned to full commit SHAs. Dependabot keeps them current.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

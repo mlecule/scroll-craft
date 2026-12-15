@@ -1,0 +1,22 @@
+{
+ "base": "http://wordpress-plugin-lab.local",
+ "paths": [
+  "/plugins/scroll-craft/automotive/",
+  "/plugins/scroll-craft/architecture/",
+  "/plugins/scroll-craft/adventure/",
+  "/plugins/scroll-craft/technology/",
+  "/plugins/scroll-craft/fitness/",
+  "/plugins/scroll-craft/hospitality/",
+  "/plugins/",
+  "/plugins/scroll-craft/",
+  "/",
+  "/about/"
+ ],
+ "positions": [
+  0.15,
+  0.5,
+  0.9
+ ],
+ "measurements": 477,
+ "findings": []
+}

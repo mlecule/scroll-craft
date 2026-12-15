@@ -49,7 +49,7 @@ WCAG 2.2 AA is the target. **No conformance claim is made.** Automated axe, keyb
 | `closeout.mjs` (clean install, mixed, uninstall, Elementor CSS, caching and SEO plugins) | 32/32 (PHP 8.3); 19/19 without third-party plugins on PHP 8.5 |
 | `multisite.mjs` | 17/17 |
 | Shared lab | library security 65/65; editor lifecycle 27/27; editor visual 21/21; block editor 15/15; widget matrix (theme `ipsum`) 41 checks, 0 failed |
-| Mutation | 96 mutations: 93 killed, 0 survived, 2 equivalent |
+| Mutation | 96 mutations: 94 killed, 0 survived, 2 equivalent (corrected in rc.2) |
 | Lint and static analysis | PHPCS and PHPStan clean for the core and, separately, the add-on; Plugin Check clean for both |
 
 ## 8. Continuous integration

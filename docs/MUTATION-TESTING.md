@@ -4,7 +4,7 @@
 
 ## Release candidate 1.0.0-rc.1 (96 mutations: core, AI add-on, scripts, engine)
 
-Full table: `docs/MUTATION-RESULTS-rc1.md`. 93 killed, 0 survived, 2 equivalent, 0 errored. The run found one regression: engine 1.1.0's clip gate left `engine-destroy-inflight-fetch` without a test that exercised it (the fetch never started before `destroy()`). The test was fixed and three clip-gate mutants were added. Run time of the full set is about 25 minutes on the development machine, which is why CI runs the security subset on every push and the full set weekly.
+Full table: `docs/MUTATION-RESULTS-rc1.md`. **Corrected in rc.2:** 94 killed, 0 survived, 2 equivalent, 0 errored (96 mutations; this line said 93 killed, which summed to 95). The arithmetic: the first run had 93 mutations (90 killed, 1 survived, 2 equivalent); three clip-gate mutants were added (96) and the survivor was fixed (94 killed). A full re-run on the rc.2 tree (`docs/MUTATION-RESULTS-rc2.md`, log below) gives the same 94 / 0 / 2 / 0. The run found one regression: engine 1.1.0's clip gate left `engine-destroy-inflight-fetch` without a test that exercised it (the fetch never started before `destroy()`). The test was fixed and three clip-gate mutants were added. Run time of the full set is about 25 minutes on the development machine, which is why CI runs the security subset on every push and the full set weekly.
 
 ## Result (74 mutations, 0.4.0)
 
@@ -95,3 +95,7 @@ Textual mutants over selected security and cleanup code, not a general tool; the
 | prune-detached-connected | engine cleanup | pruneDetached() destroys nothing (editor re-renders leak instances) | killed | node --test tests/engine-cleanup.test.mjs (added) |
 | prune-detached-too-much | engine cleanup | pruneDetached() destroys live instances too | killed | node --test tests/engine-cleanup.test.mjs (added) |
 | engine-reduced-motion | engine reduced motion | prefers-reduced-motion is ignored | killed | node --test tests/engine-browser.test.mjs (timeout) |
+
+## Release candidate 1.0.0-rc.2 (full re-run, 96 mutations)
+
+`node tools/mutation/run.mjs --md docs/MUTATION-RESULTS-rc2.md` on the rc.2 tree (2026-12-14, Windows, Chromium): **96 mutations, 94 killed, 0 survived, 2 equivalent, 0 errored**, the run takes tens of minutes (lighter work, a screenshot check and a browser measurement, ran alongside the later part, which the per-mutation timeouts tolerated). The same two equivalent mutants as rc.1 (`render-escape-cue`, `guard-non-http`; reasons in the table). A first attempt was aborted by its own baseline check because three heavy jobs were running at once and a layout test passed the 60 s limit; the full run above was started again after those jobs had finished. No mutation targets the new scene format 4 validation yet; the fixtures (`packages/scene-schema/fixtures/invalid/v4-*.json`) and the PHP/JS parity test cover it, and adding v4 mutants is a candidate for the next cycle.
