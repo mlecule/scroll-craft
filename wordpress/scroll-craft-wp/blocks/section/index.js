@@ -930,6 +930,7 @@
 							Fragment,
 							null,
 							el( MediaPicker, { label: __( 'Video (MP4 or WebM)', 'scroll-craft-wp' ), value: bg.video, allowedTypes: [ 'video' ], onChange: function ( id ) { updateBackground( { video: id } ); } } ),
+							el( 'p', { className: 'scroll-craft-note' }, __( 'The video is scrubbed by scrolling, not played. Best: MP4 (H.264), no sound, 5 to 15 seconds, about 1280 px wide, with a keyframe every 8 frames (ffmpeg: -g 8). A normal video seeks about eight times slower and feels choppy. Always set a cover picture. See docs/VIDEO-GUIDE.md.', 'scroll-craft-wp' ) ),
 							el( MediaPicker, { label: __( 'Poster image (shown first, and when motion is reduced)', 'scroll-craft-wp' ), value: bg.poster, allowedTypes: [ 'image' ], onChange: function ( id ) { updateBackground( { poster: id } ); } } )
 						)
 						: null,

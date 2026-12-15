@@ -822,8 +822,17 @@ final class Elementor_Widget extends Widget_Base {
 				'media_types' => array( 'video' ),
 				'default'     => array( 'url' => '' ),
 				'dynamic'     => array( 'active' => false ),
-				'description' => __( 'Short MP4 or WebM clips work best. The video plays forwards and backwards as the visitor scrolls.', 'scroll-craft-wp' ),
+				'description' => __( 'The video is scrubbed by scrolling, not played. Use MP4 (H.264), no sound, 5 to 15 seconds, about 1280 px wide, and a keyframe every 8 frames (ffmpeg: -g 8). A normal video seeks about eight times slower and feels choppy; the file size is almost the same. Set a cover picture below.', 'scroll-craft-wp' ),
 				'condition'   => array( 'bg_type' => 'video' ),
+			)
+		);
+		$this->add_control(
+			'bg_video_help',
+			array(
+				'type'            => Controls_Manager::RAW_HTML,
+				'raw'             => esc_html__( 'Not sure how your file was made? Re-encode it on your own computer with the helper in the plugin repository (tools/optimise-scroll-video.sh), or see docs/VIDEO-GUIDE.md. Scroll Craft never re-encodes or uploads your video.', 'scroll-craft-wp' ),
+				'content_classes' => 'elementor-descriptor',
+				'condition'       => array( 'bg_type' => 'video' ),
 			)
 		);
 		$this->add_control(

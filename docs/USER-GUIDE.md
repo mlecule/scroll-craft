@@ -31,6 +31,8 @@ Upgrading and going back: `docs/UPGRADE-AND-ROLLBACK.md`. Deactivating never del
 2. **Content** tab: add text pieces, choose how and when each appears, pick a preset or save your own. **Scrolling**: length per device, and **Play the animation in this editor** for a real preview. **Style**: colours (Elementor global colours work), alignment, typography.
 3. Elementor Pro is not needed. Tested with Elementor Free 3.28.4 and the current release, with external and internal CSS printing **[tested]**. See `docs/ELEMENTOR-COMPATIBILITY.md` for limits.
 
+**New in rc.2, Layout and Style:** *Text height* (top, middle, bottom, per device) and *Text side* per device; *Text size* (whole section) and per-piece size; *Statistics layout* (stack, row, grid) with prefix and suffix; *Split picture share*; *Picture shape* and *height*; typography per piece (font name, weight, size per device, line height, letter spacing, case). **Layer settings** show a short summary in the list (kind, text, ↳ marker, timing range). Turn on **More options for this piece** to reveal size, alignment, *Appear together with the previous piece*, and picture position and width. Everything beyond the defaults is optional; a section that uses none of it is unchanged. The **Preview the animation** button on the canvas turns the real animation on and off in the editor (remembered in this browser; Esc to stop); otherwise the editor shows a still view that matches the live layout.
+
 ## 5. Presets, scenes and the shortcode
 
 - **Presets:** 21 original built-in presets (11 stage-style and 10 layout-style). Save your own, duplicate, rename, delete. Limits: 40 presets per user and 200 per site, so one account cannot fill the library.
@@ -39,14 +41,14 @@ Upgrading and going back: `docs/UPGRADE-AND-ROLLBACK.md`. Deactivating never del
 ## 6. Responsive behaviour
 
 - Every section has a scroll length for Desktop and optional ones for Tablet and Mobile. Layouts are designed to read on a 390 px wide phone **[tested at 390 px and desktop widths]**.
-- A different video or picture for phones is **not offered in WordPress** in this release **[not implemented]**. The engine understands `data-sc-src-mobile` for HTML Edition pages. For WordPress, keep scroll-controlled videos short and small.
+- A different video or picture for phones is **not offered in WordPress** in this release **[not implemented; evaluated for rc.2, see `docs/VIDEO-GUIDE.md`]**. The engine understands `data-sc-src-mobile` for HTML Edition pages. For WordPress, keep scroll-controlled videos short and small.
 - Visitors on Save-Data, 2G-class connections or with "reduced data" never download the scroll video; the cover picture stays **[tested in engine tests]**. The scroll video is fetched only after the visitor first scrolls (or 3 seconds after the page has loaded), so it never competes with the cover picture while the page loads (engine 1.1).
 
 ## 7. Pictures and video
 
 - Use Media Library files only. Pictures: JPEG, PNG, GIF, WebP, AVIF. Video: MP4 or WebM. SVG is not accepted as media.
 - Give every meaningful picture a description (alt text) or mark it decorative.
-- **Video tips:** a scroll-controlled video is scrubbed, not played, so it needs very frequent keyframes or it feels sluggish. The HTML Edition's `encode.sh` helper uses a keyframe every 8 frames (desktop, 1080p) or 4 frames (phone variant, 720p), strips audio, and warns that dense keyframes cost file size. With ffmpeg you can do the same: `-g 8 -an -movflags +faststart`. Keep the file as small as looks acceptable and always set a cover picture. *(Guidance taken from the HTML Edition script; the WordPress plugin does not re-encode or check your video.)*
+- **Video tips:** a scroll-controlled video is scrubbed, not played, so it needs very frequent keyframes or it feels sluggish. The HTML Edition's `encode.sh` helper uses a keyframe every 8 frames (desktop, 1080p) or 4 frames (phone variant, 720p), strips audio, and warns that dense keyframes cost file size. With ffmpeg you can do the same: `-g 8 -an -movflags +faststart`. Keep the file as small as looks acceptable and always set a cover picture. In rc.2 the video field says this too. Measured: `-g 8` seeks in 4.4 ms against 33.7 ms for a normal encode at about the same file size. One command does it on your own computer: `sh tools/optimise-scroll-video.sh clip.mov`. Full guide: `docs/VIDEO-GUIDE.md`. *(The WordPress plugin does not re-encode or check your video.)*
 
 ## 8. Import and export
 

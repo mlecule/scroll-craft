@@ -1,11 +1,12 @@
-# Scenes: format versions, import/export and the HTML Edition bridge (Scroll Craft 0.4.0)
+# Scenes: format versions, import/export and the HTML Edition bridge (Scroll Craft 1.0.0-rc.2)
 
 ## Scene schema versions
 
 | Version | Status | What it adds |
 |---|---|---|
 | 1 | valid forever | Everything shipped in 0.1.x and 0.2.0 |
-| 3 | current (0.4.0) | root `layout` (stage, hero, cta, split, gallery, horizontal, sequence, typographic, parallax, product, reveal), `motionControl` and `inlineFormat` (booleans); layer types `image` (a picture: `image` attachment, `alt` or `decorative`, `direction`, `depth`, `scaleTo`, `rotateTo`, caption in `text`) and `stat` (a number that counts up: `value`, `suffix`, label in `text`); per-layer `ease` and `fx`. Version 3 keys are refused in version 1 and 2 documents. **Rollback safety:** a scene that uses none of these is saved as version 2, so 0.3.x can still read it. A picture layer with no file yet may be saved as a hidden placeholder, which is how presets and imports leave pictures for the person to add. |
+| 4 | current (1.0.0-rc.2) | root `design` (see below); typography keys on every text piece; `background.want`; layer keys `together`, `x`, `y`, `w`, `textSize`, `align`, stat `prefix`. A scene is saved as the lowest version that can express it, so a scene that uses none of these stays version 3 (or lower) and opens in older plugins. |
+| 3 | valid (0.4.0 to rc.1) | root `layout` (stage, hero, cta, split, gallery, horizontal, sequence, typographic, parallax, product, reveal), `motionControl` and `inlineFormat` (booleans); layer types `image` (a picture: `image` attachment, `alt` or `decorative`, `direction`, `depth`, `scaleTo`, `rotateTo`, caption in `text`) and `stat` (a number that counts up: `value`, `suffix`, label in `text`); per-layer `ease` and `fx`. Version 3 keys are refused in version 1 and 2 documents. **Rollback safety:** a scene that uses none of these is saved as version 2, so 0.3.x can still read it. A picture layer with no file yet may be saved as a hidden placeholder, which is how presets and imports leave pictures for the person to add. |
 | 2 | valid (0.3.0) | per-layer `name` (editor label, at most 60 plain characters) and `hidden` (boolean); root `spans` `{tablet, mobile}` (per-device scroll length) |
 
 **Migration is automatic and lossless.** A version 1 scene validates unchanged, is normalised to the version 2 shape (`name:""`, `hidden:false`, `spans:{tablet:null,mobile:null}`) and renders exactly as before. A version 1 document may not use the new keys (they are refused with `not_allowed`), so an old plugin never receives something it would misread. Existing pages, saved scenes and Elementor widgets from 0.1.x and 0.2.0 need no action and are not rewritten until someone saves them. Version 3 and above is refused with a clear message ("made by a newer Scroll Craft").
@@ -60,3 +61,22 @@ Eleven original, built-in presets (fade-in content, slide-in content, parallax i
 - Inline rich text (bold, links inside a sentence): text is plain by design; markup is refused.
 - Worldflight mode in the scoped build, Elementor Pro / PRO Elements specific features, dynamic tags in text.
 - Bundling media inside an export file.
+
+## Version 4: design, typography and what travels (rc.2)
+
+**`design`** (all optional): `vpos`/`vposTablet`/`vposMobile` (`top|middle|bottom`), `alignTablet`/`alignMobile` (`left|center|right`), `measure` (text width, 16 to 80 rem), `scale` (0.5 to 1.6), `stats` (`stack|row|grid`) and `statCols` (1 to 4), `split` (picture share 25 to 75 %), `ratio` (`auto|16:9|4:3|1:1|3:4|9:16`), `mediaHeight` (30 to 90 %), `fit` (`cover|contain`), and `heading`/`body` typography.
+**Typography** (`font`, `weight` 100 to 900, `size`, `sizeTablet`, `sizeMobile` with `unit` rem or vw, `lh` 0.8 to 2.5, `ls` -0.1 to 0.5 em, `transform`): `font` is a **name** (letters, digits, spaces, dot, hyphen, underscore; at most 60), never a URL or a stylesheet. It is rendered as a quoted `font-family` with a generic fallback. **Fonts are never downloaded**: import lists the font names the scene uses (`fonts`) so you can install them yourself; a visitor without the font sees the fallback.
+
+### Round trips (tested)
+| Path | Kept | Changed or reported |
+|---|---|---|
+| Elementor, export then import | design, typography, layer options (when the advanced switch is on), palette, overlay, layout, timing | global typography and tablet/mobile font sizes defined in global styles are not resolved (noted); text widths in % or vw are approximated in rem (noted) |
+| Gutenberg, export then import | all of the above (the block stores the scene as-is) | none |
+| Scene library, export then import as a new draft | all of the above | media listed by role, never included |
+| Standalone HTML export | rendered by the same canonical engine and plugin CSS: typography, layout, positions, colours, overlay, timing | pictures and videos are listed, not embedded; no fonts fetched |
+
+### Missing media
+Exports list media by role (`background.image`, `background.video`, `background.poster`, `layer.image.N`). If a scene wants a picture or video that the exporting site did not have, the background is saved as its colour with `background.want: "image"|"video"` (version 4); import then shows a requirement to choose that media instead of silently dropping the intent. Choosing it clears `want`.
+
+### Elementor styling that cannot be exported
+Element-level custom CSS, motion effects, Elementor's own responsive visibility, global fonts/colours that are not resolved to values (colours are resolved; fonts are not), per-breakpoint widths in % or vw (approximated), and any setting not in the widget's own controls. Import never executes script, HTML or CSS from a file; it accepts only the keys above within their limits.
