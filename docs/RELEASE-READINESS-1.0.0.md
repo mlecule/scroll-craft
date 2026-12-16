@@ -136,7 +136,13 @@ Real Safari on macOS and iOS (the owner's separate WP Author Studio work shows h
 
 ## 10. Continuous integration
 
-(filled in after the final push)
+All three workflows **succeeded on commit `a491808`** (the commit that contains everything in this report except these two paragraphs, which are documentation only):
+
+- **CI** (run 49689224710): Node 18, 20, 22, 24 on Linux; Windows (the job that flaked on `c26bfb3`); macOS on the Intel pool; Firefox and WebKit legs; ZIP byte-identical check.
+- **WordPress edition** (run 49689224712): all six jobs, including the Elementor 3.28.4 / WP latest job that failed on `94822ea` at the raw login (fixed by `loginAsAdmin`; it was a login timing flake, not a product defect, and it passed unchanged on this commit), the WordPress 6.6.2 minimum, 6.8.13 and PHP 8.2/8.3/8.4 legs, plus PHPCS.
+- **Quality gates** (run 49689224915): AI add-on PHPCS/PHPStan, dependency audits, Lighthouse, accessibility regression, security mutation tests, performance (same-runner before/after, hard invariants), release packages reproducible on Ubuntu, Windows and **macOS (Intel pool)**, and "all four packages are byte-identical on Linux, Windows and macOS". The macOS reproducibility job had been cancelled on the previous commit because GitHub never gave an Apple-silicon runner ("Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times", the annotation on the job); the job now asks for `macos-15-intel`, so **Apple-silicon macOS is not covered by CI**. The weekly full mutation run is skipped on pushes by design.
+
+Earlier runs on this branch: `94822ea` had CI green and one WordPress job red (the login flake above); `c26bfb3` had the Windows engine-cleanup failure (section 2).
 
 ## 11. Owner decisions and approvals needed
 
@@ -153,4 +159,6 @@ Verify the ZIP against `SHA256SUMS` (`sha256sum -c SHA256SUMS`; Windows `certuti
 
 ## 13. Git
 
-Commits on `development` in this session: (filled in after the final push)
+Commits on `development` in this session: Release candidate `rc.2` (`c26bfb3`) to final: `94822ea` (1.0.0: final versions, engine decode-failure fix, deterministic engine-cleanup test) and `a491808` (HTML Edition MIT notice, login retry in the Gutenberg test, calibrated cross-browser check, quality workflow on the Intel macOS pool, this report and the compatibility, lab, roadmap and upstream-change records). The central Website-Development-Roadmap was updated on its `plugin-lab-showcase` branch (commit `76f5705`, which also merges `main`'s usability standard and release checklist into that branch); **`main` of that repository was not touched** and that branch is not merged. Scroll Craft `main` is untouched; no tag, release or deployment exists.
+
+Lab resting state at the end of the session (checked by the restore step): theme Hello Elementor; Elementor 4.4.3 and Scroll Craft 1.0.0 active; Wordfence 9.2.1 inactive.
