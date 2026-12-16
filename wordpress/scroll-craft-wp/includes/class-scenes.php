@@ -37,7 +37,7 @@ final class Scenes {
 					'add_new'       => __( 'Add new scene', 'scroll-craft-wp' ),
 					'add_new_item'  => __( 'Add new scene', 'scroll-craft-wp' ),
 					'edit_item'     => __( 'Edit scene', 'scroll-craft-wp' ),
-					'all_items'     => __( 'All scenes', 'scroll-craft-wp' ),
+					'all_items'     => __( 'My scenes', 'scroll-craft-wp' ),
 					'menu_name'     => __( 'Scroll Craft', 'scroll-craft-wp' ),
 				),
 				'description'           => __( 'Reusable scroll animations. Insert one anywhere with its shortcode.', 'scroll-craft-wp' ),

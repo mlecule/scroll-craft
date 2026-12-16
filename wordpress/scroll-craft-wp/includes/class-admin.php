@@ -170,7 +170,7 @@ final class Admin {
 		if ( ! empty( $preset['needs'] ) ) {
 			update_post_meta( $id, '_sc_needs', $preset['needs'] );
 		}
-		wp_safe_redirect( (string) get_edit_post_link( $id, 'raw' ) );
+		wp_safe_redirect( Studio::studio_url( $id, true ) );
 		exit;
 	}
 

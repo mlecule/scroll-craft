@@ -1,0 +1,70 @@
+/* Scroll Craft admin pages: welcome, template gallery, learn, scene list. Text and controls keep at least 4.5:1 contrast. */
+.scroll-craft-lede { font-size: 15px; max-width: 54em; color: #1d2327; line-height: 1.55; }
+.scroll-craft-welcome .description, .scroll-craft-gallery .description, .scroll-craft-learn .description { color: #50575e; font-size: 13px; }
+
+.scroll-craft-choices { list-style: none; margin: 22px 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; max-width: 1100px; }
+.scroll-craft-choice__link { display: flex; flex-direction: column; gap: 8px; height: 100%; box-sizing: border-box; padding: 20px; background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; text-decoration: none; color: #1d2327; font-size: 14px; line-height: 1.45; }
+.scroll-craft-choice__link strong { font-size: 17px; color: #1d2327; }
+.scroll-craft-choice__link .dashicons { font-size: 30px; width: 30px; height: 30px; color: #135e96; }
+.scroll-craft-choice__link:hover { border-color: #135e96; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+.scroll-craft-choice__link.is-primary { background: #135e96; border-color: #135e96; color: #fff; }
+.scroll-craft-choice__link.is-primary strong, .scroll-craft-choice__link.is-primary .dashicons { color: #fff; }
+.scroll-craft-choice__link:focus-visible, .scroll-craft-card button:focus-visible, .scroll-craft-tabs button:focus-visible, .scroll-craft-lesson summary:focus-visible, .scroll-craft-fold summary:focus-visible, .scroll-craft-copy:focus-visible { outline: 3px solid #b32d2e; outline-offset: 2px; }
+.scroll-craft-fold, .scroll-craft-lesson { background: #fff; border: 1px solid #c3c4c7; border-radius: 4px; margin: 10px 0; max-width: 1100px; padding: 0 16px; }
+.scroll-craft-fold summary, .scroll-craft-lesson summary { cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 14px; }
+.scroll-craft-fold[open] > summary, .scroll-craft-lesson[open] > summary { border-bottom: 1px solid #e0e0e0; margin-bottom: 10px; }
+.scroll-craft-fold > :last-child, .scroll-craft-lesson > :last-child { margin-bottom: 14px; }
+.scroll-craft-lesson ol { margin-left: 1.4em; }
+.scroll-craft-lesson li { margin: 6px 0; line-height: 1.5; }
+.scroll-craft-glossary { max-width: 52em; }
+.scroll-craft-glossary dt { font-weight: 700; margin-top: 10px; }
+.scroll-craft-glossary dd { margin: 2px 0 0 0; color: #1d2327; }
+.scroll-craft-keys { list-style: none; padding: 0; } .scroll-craft-keys li { margin: 4px 0; }
+.scroll-craft-learn kbd { background: #f0f0f1; border: 1px solid #8c8f94; border-radius: 3px; padding: 1px 6px; font-size: 12px; }
+
+.scroll-craft-gallery__tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 14px 0 6px; }
+.scroll-craft-gallery__tools input[type="search"] { min-height: 38px; min-width: 280px; }
+.scroll-craft-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.scroll-craft-tabs[hidden] { display: none; }
+.scroll-craft-tabs .button[aria-pressed="true"] { background: #135e96; border-color: #135e96; color: #fff; }
+.scroll-craft-cat { margin: 22px 0; }
+.scroll-craft-cat h2 { margin-bottom: 2px; }
+.scroll-craft-cards { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+.scroll-craft-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; margin: 0; }
+.scroll-craft-card__pic { border-radius: 4px; overflow: hidden; border: 1px solid #dcdcde; line-height: 0; }
+.scroll-craft-card__pic svg { width: 100%; height: auto; display: block; }
+.scroll-craft-card h3 { margin: 12px 0 4px; font-size: 15px; }
+.scroll-craft-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
+.scroll-craft-card__actions { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; }
+.scroll-craft-empty { padding: 24px; background: #fff; border: 1px dashed #8c8f94; text-align: center; }
+.scroll-craft-empty[hidden], .scroll-craft-cat[hidden], .scroll-craft-card[hidden] { display: none; }
+
+.scroll-craft-listhelp { margin: 10px 0 0; max-width: 62em; font-size: 13.5px; }
+.column-scroll_craft_preview { width: 130px; }
+.scroll-craft-thumb { display: block; width: 120px; border-radius: 4px; overflow: hidden; border: 1px solid #c3c4c7; line-height: 0; }
+.scroll-craft-thumb svg { width: 100%; height: auto; }
+.column-scroll_craft_shortcode { width: 280px; }
+.scroll-craft-copy { margin-left: 6px; }
+
+/* Template preview dialog */
+.sc-pv { position: fixed; inset: 0; z-index: 100000; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.sc-pv__box { background: #fff; width: min(1000px, 100%); max-height: 94vh; overflow: auto; border-radius: 6px; display: flex; flex-direction: column; }
+.sc-pv__head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #dcdcde; }
+.sc-pv__head h2 { margin: 0; font-size: 18px; flex: 1 1 200px; }
+.sc-pv__seg { display: inline-flex; border: 1px solid #8c8f94; border-radius: 4px; overflow: hidden; }
+.sc-pv__seg button { border: 0; border-right: 1px solid #c3c4c7; background: #fff; padding: 6px 12px; min-height: 34px; cursor: pointer; color: #1d2327; }
+.sc-pv__seg button:last-child { border-right: 0; }
+.sc-pv__seg button[aria-pressed="true"] { background: #135e96; color: #fff; }
+.sc-pv__seg button:focus-visible, .sc-pv__ctl button:focus-visible, .sc-pv__head > button:focus-visible { outline: 3px solid #b32d2e; outline-offset: 1px; }
+.sc-pv__stage { background: #0b0c10; padding: 10px; text-align: center; overflow: auto; }
+.sc-pv__ctl { display: flex; align-items: center; gap: 12px; padding: 10px 14px; flex-wrap: wrap; border-top: 1px solid #dcdcde; }
+.sc-pv__ctl input[type="range"] { flex: 1 1 200px; accent-color: #135e96; }
+.sc-pv__note { padding: 0 14px 12px; margin: 0; color: #50575e; font-size: 13px; }
+.sc-pv__foot { display: flex; gap: 8px; padding: 10px 14px 14px; flex-wrap: wrap; align-items: center; }
+.sc-pv__msg { color: #8a2400; padding: 8px 14px; margin: 0; font-size: 13px; }
+
+@media (max-width: 782px) { .scroll-craft-gallery__tools input[type="search"] { min-width: 0; width: 100%; } .column-scroll_craft_preview { display: none; } }
+
+/* The scene list: titles sit beside plain text ("— Draft"), so links must not rely on colour alone (WCAG 1.4.1). */
+.post-type-scroll_craft_scene .wp-list-table .row-title,
+.post-type-scroll_craft_scene .wp-list-table .column-sc_use a { text-decoration: underline; text-underline-offset: 2px; }

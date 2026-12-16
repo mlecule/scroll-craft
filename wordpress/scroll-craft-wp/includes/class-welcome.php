@@ -126,48 +126,57 @@ final class Welcome {
 	}
 
 	/**
-	 * Render the page.
+	 * Render the page: what Scroll Craft is, four clear ways to begin, and (folded away) the site check and the demo page.
 	 */
 	public static function render(): void {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( esc_html__( 'You are not allowed to see this page.', 'scroll-craft-wp' ), '', array( 'response' => 403 ) );
 		}
-		$icons = array(
+		Studio::mark_welcome_seen();
+		$icons  = array(
 			'ok'   => __( 'OK', 'scroll-craft-wp' ),
 			'info' => __( 'Good to know', 'scroll-craft-wp' ),
 			'warn' => __( 'Needs attention', 'scroll-craft-wp' ),
 		);
-		echo '<div class="wrap"><h1>' . esc_html__( 'Scroll Craft: start here', 'scroll-craft-wp' ) . '</h1>';
+		$counts = wp_count_posts( Scenes::POST_TYPE );
+		$have   = (int) ( $counts->publish ?? 0 ) + (int) ( $counts->draft ?? 0 ) + (int) ( $counts->private ?? 0 );
+		echo '<div class="wrap scroll-craft-welcome"><h1>' . esc_html__( 'Welcome to Scroll Craft', 'scroll-craft-wp' ) . '</h1>';
 		if ( isset( $_GET['sc_msg'] ) && 'demo_failed' === sanitize_key( wp_unslash( (string) $_GET['sc_msg'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- selects a fixed message only.
 			echo '<div class="notice notice-error"><p>' . esc_html__( 'The demo page could not be created. Nothing was changed.', 'scroll-craft-wp' ) . '</p></div>';
 		}
-		echo '<p>' . esc_html__( 'A Scroll Craft section is a full-screen part of a page whose text and background move as the visitor scrolls. You build it with plain controls. No code is needed.', 'scroll-craft-wp' ) . '</p>';
+		echo '<p class="scroll-craft-lede">' . esc_html__( 'Make the text and pictures on your pages move as people scroll: words that fade in, numbers that count up, a video that plays as you scroll. You build it by choosing a template and changing the words. No code and no animation skills needed.', 'scroll-craft-wp' ) . '</p>';
+		$cards = array(
+			array( 'dashicons-controls-play', __( 'Create your first animation', 'scroll-craft-wp' ), __( 'Pick a template, change the words, and see it move. About two minutes.', 'scroll-craft-wp' ), Studio::url( Studio::PAGE_TEMPLATES ), true ),
+			array( 'dashicons-layout', __( 'Explore templates', 'scroll-craft-wp' ), __( 'Look through ready-made openings, numbers, stories, galleries and video scenes, and preview them first.', 'scroll-craft-wp' ), Studio::url( Studio::PAGE_TEMPLATES ), false ),
+			array( 'dashicons-images-alt2', __( 'My scenes', 'scroll-craft-wp' ), $have > 0 ? sprintf( /* translators: %d: number of scenes */ _n( 'Open the %d scene you have made.', 'Open the %d scenes you have made.', $have, 'scroll-craft-wp' ), $have ) : __( 'The scenes you make will be listed here. You have none yet.', 'scroll-craft-wp' ), admin_url( 'edit.php?post_type=' . Scenes::POST_TYPE ), false ),
+			array( 'dashicons-welcome-learn-more', __( 'Learn Scroll Craft', 'scroll-craft-wp' ), __( 'Five short lessons and a list of the words we use. Come back any time.', 'scroll-craft-wp' ), Studio::url( Studio::PAGE_LEARN ), false ),
+		);
+		echo '<ul class="scroll-craft-choices">';
+		foreach ( $cards as $card ) {
+			echo '<li class="scroll-craft-choice"><a class="scroll-craft-choice__link' . ( $card[4] ? ' is-primary' : '' ) . '" href="' . esc_url( $card[3] ) . '"><span class="dashicons ' . esc_attr( $card[0] ) . '" aria-hidden="true"></span><strong>' . esc_html( $card[1] ) . '</strong><span>' . esc_html( $card[2] ) . '</span></a></li>';
+		}
+		echo '</ul>';
+		echo '<p class="description">' . esc_html__( 'You can come back to this page any time from Scroll Craft, Start here. A scene stays invisible to visitors until you publish it.', 'scroll-craft-wp' ) . '</p>';
 
-		echo '<h2>' . esc_html__( 'Your first section in four steps', 'scroll-craft-wp' ) . '</h2><ol>';
-		echo '<li>' . wp_kses_post( sprintf( /* translators: %s: link to the page list */ __( 'Open a page (or %s) and add the block <strong>Scroll Craft Section</strong>. In Elementor, search the widgets for <strong>Scroll Craft</strong>.', 'scroll-craft-wp' ), '<a href="' . esc_url( admin_url( 'post-new.php?post_type=page' ) ) . '">' . esc_html__( 'start a new one', 'scroll-craft-wp' ) . '</a>' ) ) . '</li>';
-		echo '<li>' . wp_kses_post( __( 'Pick a <strong>preset</strong> (a ready-made animation), then change the words. Add a picture or video from your Media Library if you like.', 'scroll-craft-wp' ) ) . '</li>';
-		echo '<li>' . wp_kses_post( __( 'Open the <strong>timeline</strong> to decide when each piece appears. You can drag the bars, or use the number boxes and arrow keys.', 'scroll-craft-wp' ) ) . '</li>';
-		echo '<li>' . wp_kses_post( __( 'Check <strong>Desktop, Tablet and Mobile</strong> in the preview, then publish. Save a section you like as a <strong>scene</strong> to reuse it with a shortcode.', 'scroll-craft-wp' ) ) . '</li></ol>';
-
-		echo '<h2>' . esc_html__( 'Try it now', 'scroll-craft-wp' ) . '</h2>';
+		echo '<details class="scroll-craft-fold"><summary>' . esc_html__( 'See it first: create a demo page', 'scroll-craft-wp' ) . '</summary>';
 		echo '<p>' . esc_html__( 'Create a draft page that shows six of the built-in animations one after another. It is saved as a draft, so nothing goes live. You can delete it afterwards.', 'scroll-craft-wp' ) . '</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' .
 			'<input type="hidden" name="action" value="scroll_craft_demo_page">' .
 			wp_nonce_field( 'scroll_craft_demo_page', '_wpnonce', true, false ) . // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated, already escaped hidden input.
-			'<button type="submit" class="button button-primary"' . ( current_user_can( 'edit_pages' ) ? '' : ' disabled' ) . '>' . esc_html__( 'Create a demo page (draft)', 'scroll-craft-wp' ) . '</button> ' .
-			'<a class="button" href="' . esc_url( Admin::page_url() ) . '">' . esc_html__( 'Browse all presets', 'scroll-craft-wp' ) . '</a></form>';
+			'<button type="submit" class="button button-primary"' . ( current_user_can( 'edit_pages' ) ? '' : ' disabled' ) . '>' . esc_html__( 'Create a demo page (draft)', 'scroll-craft-wp' ) . '</button></form></details>';
 
-		echo '<h2>' . esc_html__( 'Self-check', 'scroll-craft-wp' ) . '</h2>';
+		echo '<details class="scroll-craft-fold"><summary>' . esc_html__( 'Check my website', 'scroll-craft-wp' ) . '</summary>';
 		echo '<p>' . esc_html__( 'This checks your site for the things that most often get in the way. It sends nothing anywhere.', 'scroll-craft-wp' ) . '</p>';
 		echo '<table class="widefat striped" style="max-width:60rem"><thead><tr><th scope="col">' . esc_html__( 'Check', 'scroll-craft-wp' ) . '</th><th scope="col">' . esc_html__( 'Result', 'scroll-craft-wp' ) . '</th><th scope="col">' . esc_html__( 'What it means', 'scroll-craft-wp' ) . '</th></tr></thead><tbody>';
 		foreach ( self::checks() as $row ) {
 			echo '<tr><th scope="row">' . esc_html( $row['label'] ) . '</th><td>' . esc_html( $icons[ $row['status'] ] ?? $row['status'] ) . '</td><td>' . esc_html( $row['detail'] ) . '</td></tr>';
 		}
-		echo '</tbody></table>';
-		echo '<h2>' . esc_html__( 'Good to know', 'scroll-craft-wp' ) . '</h2><ul style="list-style:disc;margin-left:1.5em">';
+		echo '</tbody></table></details>';
+
+		echo '<details class="scroll-craft-fold"><summary>' . esc_html__( 'Good to know', 'scroll-craft-wp' ) . '</summary><ul style="list-style:disc;margin-left:1.5em">';
 		echo '<li>' . esc_html__( 'Your text stays real, selectable text. If scripts are off, visitors simply read the page.', 'scroll-craft-wp' ) . '</li>';
 		echo '<li>' . esc_html__( 'Deactivating Scroll Craft never deletes your pages or saved scenes.', 'scroll-craft-wp' ) . '</li>';
-		echo '<li>' . esc_html__( 'Large background videos make pages slow on phones. Keep them short and compressed, and always add a poster picture.', 'scroll-craft-wp' ) . '</li></ul></div>';
+		echo '<li>' . esc_html__( 'Large background videos make pages slow on phones. Keep them short and compressed, and always add a poster picture.', 'scroll-craft-wp' ) . '</li></ul></details></div>';
 	}
 
 	/**

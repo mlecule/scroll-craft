@@ -26,6 +26,7 @@ final class Plugin {
 		Library_REST::init();
 		Admin::init();
 		Welcome::init();
+		Studio::init();
 		add_action( 'wp_enqueue_scripts', array( Assets::class, 'maybe_enqueue_for_request' ) );
 		add_action( 'admin_notices', array( self::class, 'activation_notice' ) );
 	}
@@ -46,6 +47,7 @@ final class Plugin {
 	public static function activate(): void {
 		update_option( self::OPTION_VERSION, SCROLL_CRAFT_WP_VERSION, false );
 		set_transient( self::NOTICE, 1, 5 * MINUTE_IN_SECONDS );
+		set_transient( Studio::REDIRECT, 1, 5 * MINUTE_IN_SECONDS );
 	}
 
 	/**
@@ -53,6 +55,7 @@ final class Plugin {
 	 */
 	public static function deactivate(): void {
 		delete_transient( self::NOTICE );
+		delete_transient( Studio::REDIRECT );
 	}
 
 	/**
@@ -63,9 +66,10 @@ final class Plugin {
 			return;
 		}
 		delete_transient( self::NOTICE );
-		echo '<div class="notice notice-success is-dismissible"><p>' .
-			esc_html__( 'Scroll Craft is ready. Edit any page, add the "Scroll Craft Section" block and change its text in the sidebar. No code needed.', 'scroll-craft-wp' ) .
-			' <a href="' . esc_url( admin_url( 'edit.php?post_type=' . Scenes::POST_TYPE . '&page=' . Welcome::PAGE ) ) . '">' . esc_html__( 'Start here', 'scroll-craft-wp' ) . '</a>' .
+		echo '<div class="notice notice-success is-dismissible"><p><strong>' . esc_html__( 'Scroll Craft is ready.', 'scroll-craft-wp' ) . '</strong> ' .
+			esc_html__( 'Make your first scroll animation in about two minutes. No code and no experience needed.', 'scroll-craft-wp' ) . '</p><p>' .
+			'<a class="button button-primary" href="' . esc_url( Studio::url( Studio::PAGE_TEMPLATES ) ) . '">' . esc_html__( 'Create your first animation', 'scroll-craft-wp' ) . '</a> ' .
+			'<a class="button" href="' . esc_url( Studio::url( Welcome::PAGE ) ) . '">' . esc_html__( 'Start here', 'scroll-craft-wp' ) . '</a>' .
 			'</p></div>';
 	}
 }

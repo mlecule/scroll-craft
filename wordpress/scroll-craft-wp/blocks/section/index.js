@@ -432,7 +432,7 @@
 		var latest = wp.element.useRef( props );
 		latest.current = props;
 		var st = wp.element.useState( { note: '', busy: true } );
-		var SIZES = { desktop: [ '100%', 440 ], tablet: [ '820px', 520 ], mobile: [ '390px', 640 ] };
+		var SIZES = props.sizes || { desktop: [ '100%', 440 ], tablet: [ '820px', 520 ], mobile: [ '390px', 640 ] };
 		wp.element.useEffect( function () {
 			if ( ! window.ScrollCraftPreview || ! host.current ) { st[ 1 ]( { note: __( 'The live preview could not load. Use "Edit text" instead.', 'scroll-craft-wp' ), busy: false } ); return undefined; }
 			var d = SIZES[ latest.current.device ] || SIZES.desktop;
@@ -682,9 +682,11 @@
 		);
 	}
 
-	function Edit( props ) {
-		var attributes = props.attributes;
-		var setAttributes = props.setAttributes;
+	/**
+	 * All of the editing state and handlers for one scene. Used by the block (Edit, below) and by the Scene Studio
+	 * (assets/studio.js), so both edit the same scene model with the same code. `setAttributes( { scene } )` is the only write.
+	 */
+	function useSceneEditor( attributes, setAttributes ) {
 		var scene = attributes.scene;
 		var ps = wp.element.useState( 0.5 );
 		var position = ps[ 0 ];
@@ -717,7 +719,6 @@
 			raf = requestAnimationFrame( tick );
 			return function () { cancelAnimationFrame( raf ); };
 		}, [ playing ] );
-		var blockProps = be.useBlockProps();
 
 		function update( patch ) {
 			setAttributes( { scene: withVersion( Object.assign( {}, scene, patch ) ) } );
@@ -849,13 +850,79 @@
 		var swatches = [ '#0b0c10', '#ffffff', '#f4f2ef', '#d8ff3e', '#ff5a36', '#2563eb', '#16a34a', '#f59e0b' ].map( function ( col ) { return { name: col, color: col }; } );
 		var hiddenCount = layers.filter( function ( l ) { return l.hidden; } ).length;
 
+		return {
+			applyPreset: applyPreset,
+			applyScene: applyScene,
+			bg: bg,
+			design: design,
+			device: device,
+			ds: ds,
+			duplicateLayer: duplicateLayer,
+			hiddenCount: hiddenCount,
+			layers: layers,
+			mode: mode,
+			ms: ms,
+			ns: ns,
+			onTimeline: onTimeline,
+			openSettings: openSettings,
+			palette: palette,
+			pl: pl,
+			playing: playing,
+			position: position,
+			ps: ps,
+			removeLayer: removeLayer,
+			scene: scene,
+			selected: selected,
+			setDevice: setDevice,
+			setLayers: setLayers,
+			setMode: setMode,
+			setPlaying: setPlaying,
+			setPosition: setPosition,
+			setSelected: setSelected,
+			setSpan: setSpan,
+			setText: setText,
+			spanFor: spanFor,
+			ss: ss,
+			swatches: swatches,
+			update: update,
+			updateBackground: updateBackground,
+			updateDesign: updateDesign,
+			updatePalette: updatePalette,
+		};
+	}
+
+	/** The settings panels (everything the sidebar shows). `ctx.hideTimeline` leaves out the Timeline panel for the Studio, which shows it full width. */
+	function Inspector( props ) {
+		var ctx = props.ctx;
+		var applyPreset = ctx.applyPreset;
+		var applyScene = ctx.applyScene;
+		var bg = ctx.bg;
+		var design = ctx.design;
+		var device = ctx.device;
+		var duplicateLayer = ctx.duplicateLayer;
+		var hiddenCount = ctx.hiddenCount;
+		var layers = ctx.layers;
+		var onTimeline = ctx.onTimeline;
+		var palette = ctx.palette;
+		var position = ctx.position;
+		var removeLayer = ctx.removeLayer;
+		var scene = ctx.scene;
+		var selected = ctx.selected;
+		var setDevice = ctx.setDevice;
+		var setLayers = ctx.setLayers;
+		var setPosition = ctx.setPosition;
+		var setSelected = ctx.setSelected;
+		var setSpan = ctx.setSpan;
+		var spanFor = ctx.spanFor;
+		var swatches = ctx.swatches;
+		var update = ctx.update;
+		var updateBackground = ctx.updateBackground;
+		var updateDesign = ctx.updateDesign;
+		var updatePalette = ctx.updatePalette;
 		return el(
 			Fragment,
 			null,
-			el(
-				be.InspectorControls,
-				null,
-				el(
+				ctx.hideTimeline ? null : el(
 					c.PanelBody,
 					{ title: __( 'Timeline', 'scroll-craft-wp' ), initialOpen: true },
 					el( Timeline, {
@@ -991,12 +1058,35 @@
 						);
 					} )
 				),
-				el(
+				ctx.hideShare ? null : el(
 					c.PanelBody,
 					{ title: __( 'Reuse, export and import', 'scroll-craft-wp' ), initialOpen: false },
 					el( SharePanel, { scene: scene, onApplyScene: applyScene } )
 				)
-			),
+		);
+	}
+
+	/** The preview area: mode bar, static or live preview, help and warnings, preview position. */
+	function Canvas( props ) {
+		var ctx = props.ctx;
+		var device = ctx.device;
+		var layers = ctx.layers;
+		var mode = ctx.mode;
+		var ns = ctx.ns;
+		var openSettings = ctx.openSettings;
+		var playing = ctx.playing;
+		var position = ctx.position;
+		var scene = ctx.scene;
+		var selected = ctx.selected;
+		var setMode = ctx.setMode;
+		var setPlaying = ctx.setPlaying;
+		var setPosition = ctx.setPosition;
+		var setSelected = ctx.setSelected;
+		var setText = ctx.setText;
+		var blockProps = props.blockProps;
+		return el(
+			Fragment,
+			null,
 			el(
 				'div',
 				blockProps,
@@ -1028,6 +1118,20 @@
 			)
 		);
 	}
+
+	function Edit( props ) {
+		var ctx = useSceneEditor( props.attributes, props.setAttributes );
+		var blockProps = be.useBlockProps();
+		return el(
+			Fragment,
+			null,
+			el( be.InspectorControls, null, el( Inspector, { ctx: ctx } ) ),
+			el( Canvas, { ctx: ctx, blockProps: blockProps } )
+		);
+	}
+
+	/* The pieces below are also used by the Scene Studio (assets/studio.js); the block keeps working exactly as before. */
+	window.ScrollCraftParts = { useSceneEditor: useSceneEditor, Inspector: Inspector, Canvas: Canvas, Timeline: Timeline, LiveFrame: LiveFrame, Preview: Preview, LayerEditor: LayerEditor, MediaPicker: MediaPicker, SharePanel: SharePanel, PresetPanel: PresetPanel, withVersion: withVersion, describeLayer: describeLayer, plainLabel: plainLabel };
 
 	registerBlockType( 'scroll-craft/section', {
 		edit: Edit,
