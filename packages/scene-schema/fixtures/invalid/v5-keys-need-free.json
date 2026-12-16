@@ -1,0 +1,5 @@
+{
+  "name": "v5-keys-need-free",
+  "input": {"version":5,"layers":[{"type":"text","text":"x","rot":5}]},
+  "expect": { "errors": [ { "path": "layers[0].rot", "code": "not_allowed" } ] }
+}

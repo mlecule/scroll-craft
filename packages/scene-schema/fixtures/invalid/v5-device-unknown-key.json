@@ -1,0 +1,5 @@
+{
+  "name": "v5-device-unknown-key",
+  "input": {"version":5,"layout":"free","layers":[{"type":"text","text":"x","mobile":{"colour":1}}]},
+  "expect": { "errors": [ { "path": "layers[0].mobile.colour", "code": "unknown_key" } ] }
+}

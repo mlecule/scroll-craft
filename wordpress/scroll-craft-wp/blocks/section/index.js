@@ -59,6 +59,9 @@
 
 	/** Does this scene use anything that needs scene version 3? (Mirrors Scene::minimal_version in PHP.) */
 	var V4_LAYER_KEYS = [ 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' ];
+	var V5_LAYER_KEYS = [ 'rot', 'anchor', 'opacity', 'color', 'tablet', 'mobile' ];
+	/** Scene version 5: the free layout (every piece placed anywhere, with per-device placement). */
+	function usesV5( s ) { return s.layout === 'free'; }
 	/** Does the scene use anything that needs scene version 4 (design, background intent, grouping, placement, size, prefix)? */
 	function usesV4( s ) {
 		if ( s.design && Object.keys( s.design ).length ) { return true; }
@@ -104,10 +107,17 @@
 		n.layers = n.layers.map( function ( l ) {
 			var m = Object.assign( {}, l );
 			if ( m.together === false ) { delete m.together; }
-			[ 'x', 'y', 'w', 'textSize', 'align', 'prefix' ].forEach( function ( k ) { if ( m[ k ] === undefined || m[ k ] === '' || m[ k ] === null ) { delete m[ k ]; } } );
+			[ 'x', 'y', 'w', 'textSize', 'align', 'prefix' ].concat( V5_LAYER_KEYS ).forEach( function ( k ) { if ( m[ k ] === undefined || m[ k ] === '' || m[ k ] === null ) { delete m[ k ]; } } );
+			[ 'tablet', 'mobile' ].forEach( function ( dev ) {
+				if ( m[ dev ] && typeof m[ dev ] === 'object' ) {
+					var o = {};
+					Object.keys( m[ dev ] ).forEach( function ( k ) { if ( m[ dev ][ k ] !== undefined && m[ dev ][ k ] !== null && m[ dev ][ k ] !== '' ) { o[ k ] = m[ dev ][ k ]; } } );
+					if ( Object.keys( o ).length ) { m[ dev ] = o; } else { delete m[ dev ]; }
+				}
+			} );
 			return m;
 		} );
-		n.version = usesV4( n ) ? 4 : usesV3( n ) ? 3 : Math.min( n.version || 2, 2 );
+		n.version = usesV5( n ) ? 5 : usesV4( n ) ? 4 : usesV3( n ) ? 3 : Math.min( n.version || 2, 2 );
 		return n;
 	}
 
@@ -212,7 +222,7 @@
 				onChange: function ( ch, final ) { latest.current.onChange( ch, final ); },
 				onSeek: function ( p ) { latest.current.onSeek( p ); },
 				onSelect: function ( i ) { latest.current.onSelect( i ); },
-				onDevice: function ( d ) { latest.current.onDevice( d ); },
+				onDevice: props.onDevice ? function ( d ) { latest.current.onDevice( d ); } : undefined,
 			} );
 			return function () { if ( inst.current ) { inst.current.destroy(); inst.current = null; } };
 		}, [] );
@@ -220,6 +230,11 @@
 		wp.element.useEffect( function () {
 			if ( inst.current ) { inst.current.update( { layers: rows, span: props.span, selected: props.selected } ); }
 		}, [ key ] );
+		/* One progress value for everything: when the preview position changes anywhere (Play, the preview's own slider, a click on the
+		   track), the timeline's playhead follows, so the two can never show different percentages. */
+		wp.element.useEffect( function () {
+			if ( inst.current && typeof props.position === 'number' && inst.current.getProgress && Math.abs( inst.current.getProgress() - props.position ) > 0.001 ) { inst.current.setProgress( props.position ); }
+		}, [ props.position ] );
 		return el( 'div', { ref: host, className: 'scroll-craft-timeline-host' } );
 	}
 

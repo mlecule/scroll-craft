@@ -41,6 +41,28 @@
 		if ( v && pin ) { pin.setAttribute( 'data-sc-span', v ); }
 	}
 
+	/* Layout editing (the Studio). In edit mode every piece is drawn finished and still, so it can be placed; the animation is not involved. */
+	var editing = false;
+	function measure() {
+		var root = mount.querySelector( '.sc-root' );
+		if ( ! root ) { post( 'rects', { rects: [], w: window.innerWidth, h: window.innerHeight } ); return; }
+		var rects = [];
+		Array.prototype.forEach.call( root.querySelectorAll( '.scroll-craft__slot' ), function ( s ) {
+			var b = s.getBoundingClientRect();
+			var cs = window.getComputedStyle( s );
+			var m = cs.transform && cs.transform !== 'none' ? cs.transform.match( /matrix\(([^)]+)\)/ ) : null;
+			var rot = 0;
+			if ( m ) { var v = m[ 1 ].split( ',' ).map( parseFloat ); rot = Math.atan2( v[ 1 ], v[ 0 ] ) * 180 / Math.PI; }
+			rects.push( { i: parseInt( s.getAttribute( 'data-sc-slot' ), 10 ), cx: b.left + b.width / 2, cy: b.top + b.height / 2, w: s.offsetWidth, h: s.offsetHeight, rot: rot, l: b.left, t: b.top, r: b.right, b: b.bottom } );
+		} );
+		post( 'rects', { rects: rects, w: window.innerWidth, h: window.innerHeight } );
+	}
+	function setEditing( on ) {
+		editing = !! on;
+		var root = mount.querySelector( '.sc-root' );
+		if ( root ) { root.classList.toggle( 'sc-editing', editing ); }
+		document.documentElement.classList.toggle( 'sc-editing-doc', editing );
+	}
 	function destroy() {
 		if ( api ) { try { api.destroy(); } catch ( e ) { /* already gone */ } }
 		api = null;
@@ -57,7 +79,9 @@
 			applySpan( root );
 			api = SC.mount( root );
 			if ( api && typeof api.seek === 'function' ) { api.seek( pos ); }
+			setEditing( editing );
 			post( 'state', { mounted: true } );
+			setTimeout( measure, 60 );
 		} catch ( e ) {
 			post( 'state', { mounted: false, error: String( e && e.message || e ) } );
 		}
@@ -71,7 +95,13 @@
 		if ( d.type === 'media' && typeof d.url === 'string' && d.buf instanceof ArrayBuffer ) {
 			if ( ! media[ d.url ] ) { media[ d.url ] = URL.createObjectURL( new Blob( [ d.buf ], { type: /\.webm(\?|$)/i.test( d.url ) ? 'video/webm' : 'video/mp4' } ) ); }
 		} else if ( d.type === 'html' && typeof d.html === 'string' ) { show( d.html ); }
-		else if ( d.type === 'seek' && api && typeof api.seek === 'function' ) { api.seek( pos ); }
+		else if ( d.type === 'seek' && api && typeof api.seek === 'function' ) { api.seek( pos ); if ( editing ) { measure(); } }
+		else if ( d.type === 'edit' ) { setEditing( d.on ); if ( api && typeof api.seek === 'function' ) { api.seek( pos ); } setTimeout( measure, 30 ); }
+		else if ( d.type === 'measure' ) { measure(); }
+		else if ( d.type === 'place' && typeof d.css === 'string' && typeof d.i === 'number' ) {
+			var slot = mount.querySelector( '.scroll-craft__slot[data-sc-slot="' + d.i + '"]' );
+			if ( slot ) { slot.style.cssText = d.css; measure(); }
+		}
 		else if ( d.type === 'motion' && window.ScrollCraft && typeof window.ScrollCraft.setMotion === 'function' ) {
 			motion = d.value === 'off' ? 'off' : 'auto';
 			window.ScrollCraft.setMotion( motion );

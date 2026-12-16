@@ -1,0 +1,5 @@
+{
+  "name": "v5-rot-range",
+  "input": {"version":5,"layout":"free","layers":[{"type":"text","text":"x","rot":200}]},
+  "expect": { "errors": [ { "path": "layers[0].rot", "code": "range" } ] }
+}

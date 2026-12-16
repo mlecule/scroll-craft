@@ -157,18 +157,43 @@ final class Templates {
 			array(
 				'id'          => 'blank-scene',
 				'name'        => __( 'Blank scene', 'scroll-craft-wp' ),
-				'description' => __( 'One headline and one line of text on a plain background. Add whatever you need.', 'scroll-craft-wp' ),
+				'description' => __( 'A free canvas: a headline and a line of text you can drag anywhere. Delete them, add pictures, buttons and numbers, and arrange everything your own way.', 'scroll-craft-wp' ),
 				'category'    => 'blank',
 				'needs'       => array(),
 				'scene'       => array(
-					'version'    => 2,
+					'version'    => 5,
+					'layout'     => 'free',
 					'span'       => 3,
 					'align'      => 'left',
 					'palette'    => $pal( '#101114', '#f5f3ee', '#7aa2ff' ),
 					'background' => $bg,
 					'layers'     => array(
-						self::layer( 'heading', 'Your headline here', 0.05, null, array( 'name' => 'Headline' ) ),
-						self::layer( 'text', 'Tell people what this is about in one or two sentences.', 0.3, null, array( 'name' => 'Text' ) ),
+						self::layer(
+							'heading',
+							'Your headline here',
+							0.05,
+							null,
+							array(
+								'name'   => 'Headline',
+								'x'      => 50,
+								'y'      => 42,
+								'w'      => 70,
+								'anchor' => 'c',
+							)
+						),
+						self::layer(
+							'text',
+							'Tell people what this is about in one or two sentences.',
+							0.3,
+							null,
+							array(
+								'name'   => 'Text',
+								'x'      => 50,
+								'y'      => 58,
+								'w'      => 46,
+								'anchor' => 'c',
+							)
+						),
 					),
 				),
 			),

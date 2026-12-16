@@ -514,3 +514,78 @@
 .scroll-craft:has(.scroll-craft__stats) .sc-copy { max-width: min(92vw, 72rem); }
 .scroll-craft__stats .scroll-craft__stat-number { font-size: calc(clamp(2rem, 5.2vw, 4.5rem) * var(--sc-scale, 1) * var(--sc-ls, 1)); }
 @media (max-width: 860px) { .scroll-craft:has(.scroll-craft__stats) .sc-copy { max-width: none; } }
+
+/*
+ * ------------------------------------------------------------------------------------------
+ * 1.0.0-rc.4, scene version 5: the free layout. Every piece sits in a slot placed by percentages of the stage.
+ * Opt-in: only scenes whose layout is "free" print .scroll-craft__free, so no other scene is affected.
+ * The slot positions and turns; the piece inside keeps its own animation. Tablet and mobile use the same
+ * breakpoints as everything else (1024 and 767 px) and fall back to the larger screen's value.
+ * ------------------------------------------------------------------------------------------
+ */
+.scroll-craft__free { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.scroll-craft__slot {
+	--sc-ls: var(--sc-ls-d, 1);
+	position: absolute;
+	box-sizing: border-box;
+	left: calc(var(--sc-x) * 1%);
+	top: calc(var(--sc-y) * 1%);
+	width: calc(var(--sc-w) * 1%);
+	transform-origin: calc(var(--sc-ax) * 1%) calc(var(--sc-ay) * 1%);
+	transform: translate(calc(var(--sc-ax) * -1%), calc(var(--sc-ay) * -1%)) rotate(calc(var(--sc-rot) * 1deg));
+	opacity: var(--sc-op, 1);
+	pointer-events: auto;
+	text-align: left;
+}
+.scroll-craft__slot--h-c { text-align: center; }
+.scroll-craft__slot--h-r { text-align: right; }
+.scroll-craft__slot > * { margin: 0; }
+.scroll-craft__slot .scroll-craft__a-left { text-align: left; }
+.scroll-craft__slot .scroll-craft__a-center { text-align: center; }
+.scroll-craft__slot .scroll-craft__a-right { text-align: right; }
+.scroll-craft__slot .scroll-craft__stat { align-items: flex-start; }
+.scroll-craft__slot--h-c .scroll-craft__stat { align-items: center; }
+.scroll-craft__slot--h-r .scroll-craft__stat { align-items: flex-end; }
+.scroll-craft__slot .sc-body,
+.scroll-craft__slot .scroll-craft__button { font-size: calc(1em * var(--sc-scale, 1) * var(--sc-ls, 1)); }
+.scroll-craft__slot .scroll-craft__figure { max-width: none; width: 100%; }
+.scroll-craft__slot .scroll-craft__img { max-height: none; width: 100%; height: auto; }
+.scroll-craft .scroll-craft__slot--tinted .sc-display,
+.scroll-craft .scroll-craft__slot--tinted .sc-body,
+.scroll-craft .scroll-craft__slot--tinted .scroll-craft__stat-number,
+.scroll-craft .scroll-craft__slot--tinted .scroll-craft__stat-label { color: var(--sc-lc); }
+.scroll-craft .scroll-craft__slot--tinted .scroll-craft__button { background: var(--sc-lc); }
+@media (max-width: 1024px) {
+	.scroll-craft__slot {
+		--sc-ls: var(--sc-ls-t, var(--sc-ls-d, 1));
+		left: calc(var(--sc-x-t, var(--sc-x)) * 1%);
+		top: calc(var(--sc-y-t, var(--sc-y)) * 1%);
+		width: calc(var(--sc-w-t, var(--sc-w)) * 1%);
+		transform: translate(calc(var(--sc-ax) * -1%), calc(var(--sc-ay) * -1%)) rotate(calc(var(--sc-rot-t, var(--sc-rot)) * 1deg));
+	}
+}
+@media (max-width: 767px) {
+	.scroll-craft__slot {
+		--sc-ls: var(--sc-ls-m, var(--sc-ls-t, var(--sc-ls-d, 1)));
+		left: calc(var(--sc-x-m, var(--sc-x-t, var(--sc-x))) * 1%);
+		top: calc(var(--sc-y-m, var(--sc-y-t, var(--sc-y))) * 1%);
+		width: calc(var(--sc-w-m, var(--sc-w-t, var(--sc-w))) * 1%);
+		transform: translate(calc(var(--sc-ax) * -1%), calc(var(--sc-ay) * -1%)) rotate(calc(var(--sc-rot-m, var(--sc-rot-t, var(--sc-rot))) * 1deg));
+	}
+}
+/* Before the engine starts (and without JavaScript) the pieces simply stack, in order, so nothing is lost. */
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__free { position: static; display: flex; flex-direction: column; gap: 1rem; padding: 3rem var(--sc-gutter, 1.5rem); }
+.scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__slot { position: static; width: auto; max-width: 40rem; transform: none; }
+@media (prefers-reduced-motion: reduce) { .scroll-craft__slot { transition: none; } }
+
+/* Studio layout editing: every piece finished and still (the editor sets .sc-editing on the root; visitors never get it).
+   The slot keeps its own placement (x, y, width, rotation for the device being edited); only the animation is switched off. */
+.scroll-craft.sc-editing .scroll-craft__slot * {
+	opacity: 1 !important;
+	transform: none !important;
+	translate: none !important;
+	clip-path: none !important;
+	filter: none !important;
+	visibility: visible !important;
+}
+.scroll-craft.sc-editing .scroll-craft__slot { opacity: var(--sc-op, 1); pointer-events: none; }

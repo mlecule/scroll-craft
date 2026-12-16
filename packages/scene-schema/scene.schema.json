@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/mlecule/scroll-craft/packages/scene-schema/scene.schema.json",
-  "title": "Scroll Craft scene, version 4 (versions 1, 2 and 3 are still accepted)",
+  "title": "Scroll Craft scene, version 5 (versions 1 to 4 are still accepted)",
   "description": "Documentation and editor-tooling copy of the contract. The AUTHORITATIVE implementations are validate.mjs (JS) and the plugin's PHP validator; both are tested against fixtures/. Constraints JSON Schema cannot express (no HTML tags in text, link shape, cross-field rules) are described in README.md and enforced by the validators.",
   "type": "object",
   "additionalProperties": false,
@@ -15,9 +15,10 @@
         1,
         2,
         3,
-        4
+        4,
+        5
       ],
-      "description": "4 is current. Older documents are accepted and normalised to 4. Keys marked v2, v3 or v4 are refused in older documents. Editors save the lowest version that can express the scene (see minimalVersion in validate.mjs), so rolling the plugin back keeps content that does not use newer features."
+      "description": "5 adds the free layout (WordPress Edition). Older documents are accepted. Keys marked v2 to v5 are refused in older documents. Editors save the lowest version that can express the scene (see minimalVersion in validate.mjs), so rolling the plugin back keeps content that does not use newer features."
     },
     "title": {
       "type": "string",
@@ -274,19 +275,19 @@
             "type": "number",
             "minimum": 0,
             "maximum": 100,
-            "description": "v4, pictures. Horizontal placement, percent (0 left edge, 100 right edge, the picture always stays inside)."
+            "description": "v4, pictures. Horizontal placement, percent (0 left edge, 100 right edge, the picture always stays inside). In the free layout every piece can be placed (percent of the stage)."
           },
           "y": {
             "type": "number",
             "minimum": 0,
             "maximum": 100,
-            "description": "v4, pictures. Vertical placement, percent."
+            "description": "v4, pictures. Vertical placement, percent. In the free layout every piece can be placed (percent of the stage)."
           },
           "w": {
             "type": "number",
             "minimum": 8,
             "maximum": 100,
-            "description": "v4, pictures. Width, percent of the stage."
+            "description": "v4, pictures. Width, percent of the stage. In the free layout every piece can be placed (percent of the stage)."
           },
           "textSize": {
             "type": "number",
@@ -306,6 +307,101 @@
             "type": "string",
             "maxLength": 8,
             "description": "v4, stats. Text before the number, such as a currency sign."
+          },
+          "rot": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "v5, free layout. Rotation in degrees about the anchor."
+          },
+          "anchor": {
+            "enum": [
+              "tl",
+              "tc",
+              "tr",
+              "ml",
+              "c",
+              "mr",
+              "bl",
+              "bc",
+              "br"
+            ],
+            "description": "v5, free layout. The point of the piece that x, y and rotation refer to. Default c (centre)."
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0.05,
+            "maximum": 1,
+            "description": "v5, free layout."
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "description": "v5, free layout, not pictures. Colour of this piece (overrides the palette ink)."
+          },
+          "tablet": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "w": {
+                "type": "number",
+                "minimum": 8,
+                "maximum": 100
+              },
+              "rot": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "textSize": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2.5
+              }
+            },
+            "description": "v5, free layout. Placement override for this screen size; anything left out follows the larger screen."
+          },
+          "mobile": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "w": {
+                "type": "number",
+                "minimum": 8,
+                "maximum": 100
+              },
+              "rot": {
+                "type": "number",
+                "minimum": -180,
+                "maximum": 180
+              },
+              "textSize": {
+                "type": "number",
+                "minimum": 0.5,
+                "maximum": 2.5
+              }
+            },
+            "description": "v5, free layout. Placement override for this screen size; anything left out follows the larger screen."
           }
         }
       }
@@ -322,7 +418,8 @@
         "typographic",
         "parallax",
         "product",
-        "reveal"
+        "reveal",
+        "free"
       ],
       "default": "stage",
       "description": "v3. How the layers are laid out on the stage. Timing always comes from each layer's from/to."

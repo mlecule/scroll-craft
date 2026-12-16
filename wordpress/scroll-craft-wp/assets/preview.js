@@ -59,6 +59,8 @@
 				queue.splice( 0 ).forEach( send );
 			} else if ( d.type === 'state' && opts.onState ) {
 				opts.onState( { mounted: !! d.mounted, error: d.error || '' } );
+			} else if ( d.type === 'rects' && opts.onRects ) {
+				opts.onRects( d.rects || [], { w: d.w, h: d.h } );
 			}
 		}
 		window.addEventListener( 'message', onMessage );
@@ -87,6 +89,10 @@
 				send( { type: 'seek', p: p } );
 			},
 			motion: function ( value ) { send( { type: 'motion', value: value } ); },
+			/* Editing aids for the Studio: show the layout without animation, move one piece instantly, ask where the pieces are. */
+			edit: function ( on, p ) { queue = queue.filter( function ( m ) { return m.type !== 'edit'; } ); send( { type: 'edit', on: !! on, p: p } ); },
+			place: function ( index, css ) { send( { type: 'place', i: index, css: css } ); },
+			measure: function () { send( { type: 'measure' } ); },
 			size: function ( width, height ) {
 				frame.style.width = width || '100%';
 				frame.style.height = ( height || 440 ) + 'px';

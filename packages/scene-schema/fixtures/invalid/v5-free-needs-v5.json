@@ -1,0 +1,5 @@
+{
+  "name": "v5-free-needs-v5",
+  "input": {"version":4,"layout":"free","layers":[{"type":"text","text":"x"}]},
+  "expect": { "errors": [ { "path": "layout", "code": "not_allowed" } ] }
+}

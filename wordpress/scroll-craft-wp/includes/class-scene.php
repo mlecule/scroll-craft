@@ -25,9 +25,9 @@ final class Scene {
 	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content, 2 is 0.3.x, 3 is 0.4.0 to 1.0.0-rc.1,
 	 * 4 adds the layout, typography and grouping controls of 1.0.0.
 	 */
-	public const SUPPORTED_VERSIONS = array( 1, 2, 3, 4 );
+	public const SUPPORTED_VERSIONS = array( 1, 2, 3, 4, 5 );
 
-	public const LAYOUTS     = array( 'stage', 'hero', 'cta', 'split', 'gallery', 'horizontal', 'sequence', 'typographic', 'parallax', 'product', 'reveal' );
+	public const LAYOUTS     = array( 'stage', 'hero', 'cta', 'split', 'gallery', 'horizontal', 'sequence', 'typographic', 'parallax', 'product', 'reveal', 'free' );
 	public const EASES       = array( 'smooth', 'linear', 'in', 'out', 'in-out', 'expo', 'back' );
 	public const FXS         = array( 'rise', 'fade', 'scale', 'zoom', 'slide-left', 'slide-right' );
 	public const DIRECTIONS  = array( 'up', 'down', 'left', 'right', 'iris' );
@@ -68,6 +68,9 @@ final class Scene {
 	private const ROOT_KEYS       = array( 'version', 'title', 'span', 'spans', 'align', 'background', 'palette', 'layers', 'layout', 'motionControl', 'inlineFormat', 'design' );
 	private const V4_ROOT         = array( 'design' );
 	private const V4_LAYER        = array( 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' );
+	private const V5_LAYER        = array( 'rot', 'anchor', 'opacity', 'color', 'tablet', 'mobile' );
+	private const DEVICE_KEYS     = array( 'x', 'y', 'w', 'rot', 'textSize' );
+	public const ANCHORS          = array( 'tl', 'tc', 'tr', 'ml', 'c', 'mr', 'bl', 'bc', 'br' );
 	private const DESIGN_KEYS     = array( 'vpos', 'vposTablet', 'vposMobile', 'alignTablet', 'alignMobile', 'measure', 'scale', 'stats', 'statCols', 'split', 'ratio', 'mediaHeight', 'fit', 'heading', 'body' );
 	private const TYPE_KEYS       = array( 'font', 'weight', 'size', 'sizeTablet', 'sizeMobile', 'unit', 'lh', 'ls', 'transform' );
 	private const SPANS_KEYS      = array( 'tablet', 'mobile' );
@@ -79,7 +82,7 @@ final class Scene {
 	private const STAT_ONLY       = array( 'value', 'suffix', 'prefix' );
 	private const BG_KEYS         = array( 'type', 'image', 'video', 'poster', 'overlay', 'want' );
 	private const PALETTE_KEYS    = array( 'canvas', 'ink', 'accent' );
-	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden', 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix', 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' );
+	private const LAYER_KEYS      = array( 'type', 'text', 'effect', 'from', 'to', 'level', 'url', 'name', 'hidden', 'ease', 'fx', 'image', 'alt', 'decorative', 'direction', 'depth', 'scaleTo', 'rotateTo', 'value', 'suffix', 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix', 'rot', 'anchor', 'opacity', 'color', 'tablet', 'mobile' );
 	private const UNSUPPORTED     = array( 'mode', 'worldflight', 'html', 'rawhtml', 'css', 'customcss', 'style', 'class', 'classname', 'js', 'script', 'onclick', 'attributes', 'attrs', 'id', 'src', 'href', 'iframe', 'embed' );
 	private const DEFAULT_PALETTE = array(
 		'canvas' => '#0b0c10',
@@ -114,6 +117,20 @@ final class Scene {
 	 * @var bool
 	 */
 	private bool $v4 = false;
+
+	/**
+	 * Whether the document being validated says version 5 (free layout and its per-piece placement).
+	 *
+	 * @var bool
+	 */
+	private bool $v5 = false;
+
+	/**
+	 * Whether the document being validated uses the free layout.
+	 *
+	 * @var bool
+	 */
+	private bool $free = false;
 
 	/**
 	 * A starting scene that is valid, so a new block works immediately.
@@ -254,6 +271,11 @@ final class Scene {
 			if ( ! empty( $l['align'] ) ) {
 				$row['align'] = $l['align'];
 			}
+			foreach ( array( 'rot', 'anchor', 'opacity', 'color', 'tablet', 'mobile' ) as $k ) {
+				if ( isset( $l[ $k ] ) ) {
+					$row[ $k ] = $l[ $k ];
+				}
+			}
 			if ( 'smooth' !== $l['ease'] ) {
 				$row['ease'] = $l['ease'];
 			}
@@ -312,6 +334,9 @@ final class Scene {
 	 * @param array<string,mixed> $scene Normalised scene.
 	 */
 	public static function minimal_version( array $scene ): int {
+		if ( 'free' === ( $scene['layout'] ?? 'stage' ) ) {
+			return 5;
+		}
 		if ( self::design_input( $scene['design'] ?? null ) || ! empty( $scene['background']['want'] ) ) {
 			return 4;
 		}
@@ -422,7 +447,8 @@ final class Scene {
 		}
 		$this->v1 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 1 === (int) $input['version'];
 		$this->v3 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && (int) $input['version'] >= 3;
-		$this->v4 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 4 === (int) $input['version'];
+		$this->v4 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && (int) $input['version'] >= 4;
+		$this->v5 = array_key_exists( 'version', $input ) && self::supported_version( $input['version'] ) && 5 === (int) $input['version'];
 		if ( $this->v1 ) {
 			foreach ( self::V2_ROOT as $k ) {
 				if ( array_key_exists( $k, $input ) ) {
@@ -467,6 +493,12 @@ final class Scene {
 		}
 		if ( $this->v3 ) {
 			$scene['layout'] = $this->enum_of( $input, 'layout', self::LAYOUTS, 'layout', 'stage' );
+			if ( 'free' === $scene['layout'] ) {
+				if ( ! $this->v5 ) {
+					$this->err( 'layout', 'not_allowed', 'The free layout needs scene version 5.' );
+				}
+				$this->free = true;
+			}
 			if ( array_key_exists( 'motionControl', $input ) ) {
 				if ( ! is_bool( $input['motionControl'] ) ) {
 					$this->err( 'motionControl', 'type', 'Must be true or false.' );
@@ -675,6 +707,12 @@ final class Scene {
 				'w'          => null,
 				'textSize'   => null,
 				'align'      => null,
+				'rot'        => null,
+				'anchor'     => null,
+				'opacity'    => null,
+				'color'      => null,
+				'tablet'     => null,
+				'mobile'     => null,
 			);
 			if ( $this->v1 ) {
 				foreach ( self::V2_LAYER as $k ) {
@@ -711,6 +749,15 @@ final class Scene {
 				}
 			} else {
 				$this->v4_layer( $l, $type, $path, $layer );
+			}
+			if ( ! $this->v5 ) {
+				foreach ( self::V5_LAYER as $k ) {
+					if ( array_key_exists( $k, $l ) ) {
+						$this->err( $path . '.' . $k, 'not_allowed', '"' . $k . '" needs scene version 5.' );
+					}
+				}
+			} else {
+				$this->v5_layer( $l, $type, $path, $layer );
 			}
 			if ( ! array_key_exists( 'text', $l ) ) {
 				if ( 'image' !== $type ) {
@@ -859,6 +906,68 @@ final class Scene {
 	}
 
 	/**
+	 * The version 5 layer keys of the free layout: rotation, anchor, opacity, text colour and per-device placement.
+	 * Placement itself (x, y, w) is validated with the version 4 keys.
+	 *
+	 * @param array<string,mixed> $l     Raw layer.
+	 * @param string              $type  Layer type.
+	 * @param string              $path  Path.
+	 * @param array<string,mixed> $layer Normalised layer (modified).
+	 */
+	private function v5_layer( array $l, string $type, string $path, array &$layer ): void {
+		if ( ! $this->free ) {
+			foreach ( self::V5_LAYER as $k ) {
+				if ( array_key_exists( $k, $l ) ) {
+					$this->err( $path . '.' . $k, 'not_allowed', '"' . $k . '" is only used in the free layout.' );
+				}
+			}
+			return;
+		}
+		$layer['rot']     = $this->num( $l, 'rot', -180, 180, $path . '.rot', null );
+		$layer['opacity'] = $this->num( $l, 'opacity', 0.05, 1, $path . '.opacity', null );
+		if ( array_key_exists( 'anchor', $l ) ) {
+			$layer['anchor'] = $this->enum_of( $l, 'anchor', self::ANCHORS, $path . '.anchor', 'c' );
+		}
+		if ( array_key_exists( 'color', $l ) ) {
+			if ( 'image' === $type ) {
+				$this->err( $path . '.color', 'not_allowed', 'Not available for pictures.' );
+			} elseif ( ! is_string( $l['color'] ) || 1 !== preg_match( '/^#[0-9a-fA-F]{6}$/', $l['color'] ) ) {
+				$this->err( $path . '.color', 'format', 'Must be a colour like #ffffff.' );
+			} else {
+				$layer['color'] = strtolower( $l['color'] );
+			}
+		}
+		foreach ( array( 'tablet', 'mobile' ) as $dev ) {
+			if ( ! array_key_exists( $dev, $l ) ) {
+				continue;
+			}
+			if ( ! self::is_obj( $l[ $dev ] ) ) {
+				$this->err( $path . '.' . $dev, 'type', 'Must be an object.' );
+				continue;
+			}
+			$this->check_keys( $l[ $dev ], self::DEVICE_KEYS, $path . '.' . $dev );
+			$o = array();
+			foreach ( array(
+				'x'        => array( 0, 100 ),
+				'y'        => array( 0, 100 ),
+				'w'        => array( 8, 100 ),
+				'rot'      => array( -180, 180 ),
+				'textSize' => array( 0.5, 2.5 ),
+			) as $k => $range ) {
+				if ( 'textSize' === $k && 'image' === $type && array_key_exists( $k, $l[ $dev ] ) ) {
+					$this->err( $path . '.' . $dev . '.textSize', 'not_allowed', 'Not available for pictures.' );
+					continue;
+				}
+				$v = $this->num( $l[ $dev ], $k, $range[0], $range[1], $path . '.' . $dev . '.' . $k, null );
+				if ( null !== $v ) {
+					$o[ $k ] = $v;
+				}
+			}
+			$layer[ $dev ] = $o ? $o : null;
+		}
+	}
+
+	/**
 	 * The version 4 layer keys: grouping, free placement, per-piece size and alignment, stat prefix.
 	 *
 	 * @param array<string,mixed> $l     Raw layer.
@@ -878,10 +987,14 @@ final class Scene {
 			$layer['x'] = $this->num( $l, 'x', 0, 100, $path . '.x', null );
 			$layer['y'] = $this->num( $l, 'y', 0, 100, $path . '.y', null );
 			$layer['w'] = $this->num( $l, 'w', 8, 100, $path . '.w', null );
+		} elseif ( $this->free ) {
+			$layer['x'] = $this->num( $l, 'x', 0, 100, $path . '.x', null );
+			$layer['y'] = $this->num( $l, 'y', 0, 100, $path . '.y', null );
+			$layer['w'] = $this->num( $l, 'w', 8, 100, $path . '.w', null );
 		} else {
 			foreach ( array( 'x', 'y', 'w' ) as $k ) {
 				if ( array_key_exists( $k, $l ) ) {
-					$this->err( $path . '.' . $k, 'not_allowed', 'Only image layers can be placed.' );
+					$this->err( $path . '.' . $k, 'not_allowed', 'Only picture layers can be placed (or any piece in the free layout).' );
 				}
 			}
 		}

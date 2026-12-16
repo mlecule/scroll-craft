@@ -95,3 +95,40 @@
 
 /* A dark scene on a dark page: give the device frame a visible edge. */
 .sc-stage iframe { outline: 2px solid #8c8f94; outline-offset: 0; border-radius: 2px; }
+
+/* ---------------------------------------------------------------- rc.4: free placement (stage, selection, handles, guides, layout panel) */
+.sc-center__tools { flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.sc-devtag { background: #fcf9e8; border: 1px solid #996800; color: #5c3d00; border-radius: 4px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; }
+.sc-stage--free { padding: 8px; display: flex; justify-content: center; overflow: auto; }
+.sc-fs { width: 100%; display: flex; flex-direction: column; align-items: center; }
+.sc-fs__note { color: #dcdcde; margin: 4px 0 8px; font-size: 13px; }
+.sc-fs__crop { position: relative; flex: 0 0 auto; overflow: hidden; outline: 2px solid #8c8f94; }
+.sc-fs__inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: #0b0c10; }
+.sc-fs__frame { position: absolute; left: 0; top: 0; }
+.sc-fs__frame iframe { outline: 0 !important; }
+.sc-ov { position: absolute; left: 0; top: 0; touch-action: none; }
+.sc-box { position: absolute; box-sizing: border-box; border: 1.5px dashed rgba(255, 255, 255, 0.55); cursor: move; outline: none; }
+.sc-box:hover { border-color: #72aee6; }
+.sc-box.is-on { border: 2px solid #72aee6; background: rgba(114, 174, 230, 0.12); }
+.sc-box:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #135e96; }
+.sc-h { position: absolute; box-sizing: border-box; background: #fff; border: 2px solid #135e96; border-radius: 50%; top: 50%; }
+.sc-h--rot { left: 50%; top: auto; }
+.sc-guide { position: absolute; background: #ff4fa3; pointer-events: none; z-index: 5; }
+.sc-guide.is-v { top: 0; width: 1px; }
+.sc-guide.is-h { left: 0; height: 1px; }
+.sc-scrub--edit { flex-wrap: wrap; justify-content: space-between; }
+.sc-scrub--edit .sc-hint { flex: 1 1 320px; }
+.sc-scrub__pos { flex: 1 1 auto; }
+.sc-scope { margin: 0 0 8px; padding: 6px 10px; border-radius: 4px; background: #f0f6fc; border: 1px solid #72aee6; font-size: 12.5px; color: #0a3d62; }
+.sc-scope.is-device { background: #fcf9e8; border-color: #996800; color: #5c3d00; font-weight: 600; }
+.sc-lay { border-bottom: 2px solid var(--sc-line); padding-bottom: 12px; margin-bottom: 12px; }
+.sc-anchor { border: 0; margin: 8px 0; padding: 0; }
+.sc-anchor__grid { display: grid; grid-template-columns: repeat(3, 30px); gap: 4px; margin-top: 4px; }
+.sc-anchor__btn { width: 30px; height: 30px; padding: 0; border: 1px solid #8c8f94; border-radius: 3px; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.sc-anchor__btn span { width: 8px; height: 8px; border-radius: 50%; background: #8c8f94; }
+.sc-anchor__btn.is-on { border-color: #135e96; background: #f0f6fc; box-shadow: inset 0 0 0 1px #135e96; }
+.sc-anchor__btn.is-on span { background: #135e96; }
+.sc-anchor__btn:focus-visible { outline: 2px solid #135e96; outline-offset: 2px; }
+.sc-stackrow { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.sc-stackrow .sc-label { flex: 0 0 100%; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .sc-box, .sc-h { transition: none; } }

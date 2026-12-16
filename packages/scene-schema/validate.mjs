@@ -39,8 +39,9 @@
  */
 
 export const SCENE_VERSION = 4;
-export const SUPPORTED_VERSIONS = Object.freeze([1, 2, 3, 4]);
-export const LAYOUTS = Object.freeze(["stage", "hero", "cta", "split", "gallery", "horizontal", "sequence", "typographic", "parallax", "product", "reveal"]);
+export const SUPPORTED_VERSIONS = Object.freeze([1, 2, 3, 4, 5]);
+export const ANCHORS = Object.freeze(["tl", "tc", "tr", "ml", "c", "mr", "bl", "bc", "br"]);
+export const LAYOUTS = Object.freeze(["stage", "hero", "cta", "split", "gallery", "horizontal", "sequence", "typographic", "parallax", "product", "reveal", "free"]);
 export const EASES = Object.freeze(["smooth", "linear", "in", "out", "in-out", "expo", "back"]);
 export const FXS = Object.freeze(["rise", "fade", "scale", "zoom", "slide-left", "slide-right"]);
 export const DIRECTIONS = Object.freeze(["up", "down", "left", "right", "iris"]);
@@ -63,9 +64,11 @@ export const LIMITS = Object.freeze({
 });
 
 const DEFAULT_PALETTE = Object.freeze({ canvas: "#0b0c10", ink: "#f4f2ef", accent: "#d8ff3e" });
-export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl", "inlineFormat", "design"], background: ["type", "image", "video", "poster", "overlay", "want"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix", "together", "x", "y", "w", "textSize", "align", "prefix"], spans: ["tablet", "mobile"], design: ["vpos", "vposTablet", "vposMobile", "alignTablet", "alignMobile", "measure", "scale", "stats", "statCols", "split", "ratio", "mediaHeight", "fit", "heading", "body"], type: ["font", "weight", "size", "sizeTablet", "sizeMobile", "unit", "lh", "ls", "transform"] };
+export const KEYS = { root: ["version", "title", "span", "spans", "align", "background", "palette", "layers", "layout", "motionControl", "inlineFormat", "design"], background: ["type", "image", "video", "poster", "overlay", "want"], palette: ["canvas", "ink", "accent"], layer: ["type", "text", "effect", "from", "to", "level", "url", "name", "hidden", "ease", "fx", "image", "alt", "decorative", "direction", "depth", "scaleTo", "rotateTo", "value", "suffix", "together", "x", "y", "w", "textSize", "align", "prefix", "rot", "anchor", "opacity", "color", "tablet", "mobile"], spans: ["tablet", "mobile"], design: ["vpos", "vposTablet", "vposMobile", "alignTablet", "alignMobile", "measure", "scale", "stats", "statCols", "split", "ratio", "mediaHeight", "fit", "heading", "body"], type: ["font", "weight", "size", "sizeTablet", "sizeMobile", "unit", "lh", "ls", "transform"] };
 const V4_ROOT = ["design"];
 const V4_LAYER = ["together", "x", "y", "w", "textSize", "align", "prefix"];
+const V5_LAYER = ["rot", "anchor", "opacity", "color", "tablet", "mobile"];
+const DEVICE_KEYS = ["x", "y", "w", "rot", "textSize"];
 const V2_ROOT = ["spans"];
 const V2_LAYER = ["name", "hidden"];
 const V3_ROOT = ["layout", "motionControl", "inlineFormat"];
@@ -197,8 +200,9 @@ export function validateScene(input) {
   if (input.version === undefined) err("version", "required", "version is required.");
   else if (!SUPPORTED_VERSIONS.includes(input.version)) err("version", "enum", `Unsupported scene version (this validator understands ${SUPPORTED_VERSIONS.join(" and ")}).`);
   const isV1 = input.version === 1;
-  const isV3 = input.version === 3 || input.version === 4;
-  const isV4 = input.version === 4;
+  const isV3 = input.version === 3 || input.version === 4 || input.version === 5;
+  const isV4 = input.version === 4 || input.version === 5;
+  const isV5 = input.version === 5;
   if (isV1) { for (const k of V2_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 2.`); }
   if (!isV3) { for (const k of V3_ROOT) if (input[k] !== undefined) err(k, "not_allowed", `"${k}" needs scene version 3.`); }
 
@@ -208,6 +212,7 @@ export function validateScene(input) {
   if (isV4 && input.design !== undefined) scene.design = design(input.design);
   if (isV3) {
     scene.layout = enumOf(input.layout, LAYOUTS, "layout", "stage");
+    if (scene.layout === "free" && !isV5) err("layout", "not_allowed", "The free layout needs scene version 5.");
     if (input.motionControl !== undefined) { if (typeof input.motionControl !== "boolean") err("motionControl", "type", "Must be true or false."); else scene.motionControl = input.motionControl; }
     if (input.inlineFormat !== undefined) { if (typeof input.inlineFormat !== "boolean") err("inlineFormat", "type", "Must be true or false."); else scene.inlineFormat = input.inlineFormat; }
   }
@@ -274,7 +279,9 @@ export function validateScene(input) {
       const max = type === "heading" ? LIMITS.headingMax : type === "button" ? LIMITS.buttonMax : type === "image" ? LIMITS.captionMax : type === "stat" ? LIMITS.statLabelMax : LIMITS.textMax;
       const out = { type, text: "", effect: "rise", from: 0, to: null, level: null, url: null, name: "", hidden: false,
         ease: "smooth", fx: "rise", image: null, alt: "", decorative: false, direction: "up", depth: 0, scaleTo: null, rotateTo: null, value: null, suffix: "",
-        prefix: "", together: false, x: null, y: null, w: null, textSize: null, align: null };
+        prefix: "", together: false, x: null, y: null, w: null, textSize: null, align: null,
+        rot: null, anchor: null, opacity: null, color: null, tablet: null, mobile: null };
+      const free = scene.layout === "free";
       if (isV1) {
         for (const k of V2_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" needs scene version 2.`);
       } else {
@@ -321,11 +328,36 @@ export function validateScene(input) {
           out.x = num(l.x, 0, 100, `${path}.x`, null); out.y = num(l.y, 0, 100, `${path}.y`, null); out.w = num(l.w, 8, 100, `${path}.w`, null);
           for (const k of ["textSize", "align"]) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Not available for pictures.");
         } else {
-          for (const k of ["x", "y", "w"]) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Only image layers can be placed.");
+          if (free) { out.x = num(l.x, 0, 100, `${path}.x`, null); out.y = num(l.y, 0, 100, `${path}.y`, null); out.w = num(l.w, 8, 100, `${path}.w`, null); }
+          else for (const k of ["x", "y", "w"]) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", "Only picture layers can be placed (or any piece in the free layout).");
           out.textSize = num(l.textSize, 0.5, 2.5, `${path}.textSize`, null);
           if (l.align !== undefined) out.align = enumOf(l.align, HALIGN, `${path}.align`, "left");
         }
         if (l.prefix !== undefined && type === "stat") out.prefix = plain(l.prefix, 0, LIMITS.suffixMax, `${path}.prefix`);
+      }
+      if (!free) {
+        for (const k of V5_LAYER) if (l[k] !== undefined) err(`${path}.${k}`, "not_allowed", `"${k}" is only used in the free layout.`);
+      } else {
+        out.rot = num(l.rot, -180, 180, `${path}.rot`, null);
+        out.opacity = num(l.opacity, 0.05, 1, `${path}.opacity`, null);
+        if (l.anchor !== undefined) out.anchor = enumOf(l.anchor, ANCHORS, `${path}.anchor`, "c");
+        if (l.color !== undefined) {
+          if (type === "image") err(`${path}.color`, "not_allowed", "Not available for pictures.");
+          else if (typeof l.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(l.color)) err(`${path}.color`, "format", "Must be a colour like #ffffff.");
+          else out.color = l.color.toLowerCase();
+        }
+        for (const dev of ["tablet", "mobile"]) {
+          if (l[dev] === undefined) continue;
+          if (!isObj(l[dev])) { err(`${path}.${dev}`, "type", "Must be an object."); continue; }
+          checkKeys(l[dev], DEVICE_KEYS, `${path}.${dev}`);
+          const o = {};
+          for (const [k, lo, hi] of [["x", 0, 100], ["y", 0, 100], ["w", 8, 100], ["rot", -180, 180], ["textSize", 0.5, 2.5]]) {
+            if (k === "textSize" && type === "image" && l[dev][k] !== undefined) { err(`${path}.${dev}.textSize`, "not_allowed", "Not available for pictures."); continue; }
+            const v = num(l[dev][k], lo, hi, `${path}.${dev}.${k}`, null);
+            if (v !== null) o[k] = v;
+          }
+          out[dev] = Object.keys(o).length ? o : null;
+        }
       }
       if (l.text === undefined) { if (type !== "image") err(`${path}.text`, "required", "text is required."); }
       else out.text = plain(l.text, type === "image" ? 0 : 1, max, `${path}.text`, { multiline: type === "text" });
@@ -361,6 +393,7 @@ export function validateScene(input) {
  * by Scroll Craft 0.3.x if the plugin is rolled back.
  */
 export function minimalVersion(scene) {
+  if (scene.layout === "free") return 5;
   if (Object.keys(designInput(scene.design)).length || scene.background?.want) return 4;
   for (const l of scene.layers) {
     if (l.together || l.align || l.prefix || l.x != null || l.y != null || l.w != null || l.textSize != null) return 4;

@@ -111,13 +111,16 @@ final class Renderer {
 
 		// Hidden layers stay in the saved scene (so they can be switched back on) but are never rendered.
 		$visible = array();
-		foreach ( $scene['layers'] as $layer ) {
+		foreach ( $scene['layers'] as $idx => $layer ) {
 			if ( empty( $layer['hidden'] ) ) {
-				$visible[] = $layer;
+				$layer['_i'] = $idx; // Position in the saved scene: the editor's selection overlay finds a piece by it.
+				$visible[]   = $layer;
 			}
 		}
 
-		if ( $panelled ) {
+		if ( 'free' === $layout ) {
+			$body = self::free_html( $visible, $media );
+		} elseif ( $panelled ) {
 			$body = self::rail_html( $layout, $visible, $media );
 		} else {
 			$figs = '';
@@ -369,6 +372,105 @@ final class Renderer {
 	 */
 	private static function stats_wrap( string $html, array $stats ): string {
 		return '<div class="scroll-craft__stats scroll-craft__stats--' . esc_attr( 'grid' === $stats['mode'] ? 'grid' : 'row' ) . '">' . $html . '</div>';
+	}
+
+	/**
+	 * The free layout: every piece sits in its own slot, placed by percentages of the stage (x, y, width), turned by
+	 * rot, anchored by `anchor` (which point of the piece x and y refer to) and faded by opacity. Tablet and mobile
+	 * can override x, y, width, rotation and size; the stylesheet picks the override by screen width. The slot only
+	 * positions: the piece inside keeps its own animation, so placing never fights the engine.
+	 *
+	 * @param array<int,array<string,mixed>> $layers Visible layers in stacking order (later is on top).
+	 * @param Media_Source                   $media  Media lookup.
+	 * @return string Escaped HTML.
+	 */
+	private static function free_html( array $layers, Media_Source $media ): string {
+		$out = '';
+		foreach ( $layers as $l ) {
+			$piece = $l;
+			unset( $piece['textSize'] ); // The slot carries the size (it has tablet and mobile variants); the piece must not set its own.
+			$inner = 'image' === $l['type'] ? self::figure_html( $piece, $media, true, false ) : self::layer_html( $piece );
+			if ( '' === $inner ) {
+				continue;
+			}
+			$slot = self::slot_attrs( $l );
+			$out .= '<div class="scroll-craft__slot' . $slot['class'] . '" data-sc-slot="' . (int) ( $l['_i'] ?? 0 ) . '" style="' . esc_attr( $slot['style'] ) . '">' . $inner . '</div>';
+		}
+		return '' === $out ? '' : '<div class="scroll-craft__free">' . $out . '</div>';
+	}
+
+	/**
+	 * Slot class and custom properties for one piece of the free layout. Every number is re-checked against the same
+	 * limits the validator enforces; nothing the person typed reaches the markup unchecked.
+	 *
+	 * @param array<string,mixed> $l Normalised layer.
+	 * @return array{class:string,style:string}
+	 */
+	private static function slot_attrs( array $l ): array {
+		$num = static function ( $v, float $min, float $max ): ?string {
+			return ( is_int( $v ) || is_float( $v ) ) && is_finite( (float) $v ) && $v >= $min && $v <= $max ? self::num( $v ) : null;
+		};
+		$type = (string) $l['type'];
+		$def  = array(
+			'heading' => 60,
+			'text'    => 42,
+			'button'  => 24,
+			'stat'    => 30,
+			'image'   => 30,
+		);
+		$anch = isset( $l['anchor'] ) && is_string( $l['anchor'] ) && in_array( $l['anchor'], Scene::ANCHORS, true ) ? $l['anchor'] : 'c';
+		$ax   = array(
+			'l' => 0,
+			'c' => 50,
+			'r' => 100,
+		);
+		$ay   = array(
+			't' => 0,
+			'm' => 50,
+			'b' => 100,
+		);
+		$hx   = 'c' === $anch ? 'c' : substr( $anch, 1, 1 );
+		$vy   = 'c' === $anch ? 'm' : substr( $anch, 0, 1 );
+		$s    = '--sc-ax:' . $ax[ 'c' === $anch ? 'c' : $hx ] . ';--sc-ay:' . $ay[ $vy ] . ';';
+		$s   .= '--sc-x:' . ( $num( $l['x'] ?? null, 0, 100 ) ?? '50' ) . ';--sc-y:' . ( $num( $l['y'] ?? null, 0, 100 ) ?? '50' ) . ';';
+		$s   .= '--sc-w:' . ( $num( $l['w'] ?? null, 8, 100 ) ?? (string) ( $def[ $type ] ?? 40 ) ) . ';';
+		$s   .= '--sc-rot:' . ( $num( $l['rot'] ?? null, -180, 180 ) ?? '0' ) . ';';
+		$op   = $num( $l['opacity'] ?? null, 0.05, 1 );
+		if ( null !== $op ) {
+			$s .= '--sc-op:' . $op . ';';
+		}
+		if ( 'image' !== $type && isset( $l['color'] ) && is_string( $l['color'] ) && 1 === preg_match( '/^#[0-9a-f]{6}$/i', $l['color'] ) ) {
+			$s .= '--sc-lc:' . strtolower( $l['color'] ) . ';';
+		}
+		$base = $num( $l['textSize'] ?? null, 0.5, 2.5 );
+		if ( null !== $base && 'image' !== $type ) {
+			$s .= '--sc-ls-d:' . $base . ';';
+		}
+		foreach ( array(
+			'tablet' => 't',
+			'mobile' => 'm',
+		) as $dev => $sfx ) {
+			$o = isset( $l[ $dev ] ) && is_array( $l[ $dev ] ) ? $l[ $dev ] : array();
+			foreach ( array(
+				'x'   => array( 0, 100 ),
+				'y'   => array( 0, 100 ),
+				'w'   => array( 8, 100 ),
+				'rot' => array( -180, 180 ),
+			) as $k => $r ) {
+				$v = $num( $o[ $k ] ?? null, $r[0], $r[1] );
+				if ( null !== $v ) {
+					$s .= '--sc-' . $k . '-' . $sfx . ':' . $v . ';';
+				}
+			}
+			$ts = $num( $o['textSize'] ?? null, 0.5, 2.5 );
+			if ( null !== $ts ) {
+				$s .= '--sc-ls-' . $sfx . ':' . $ts . ';';
+			}
+		}
+		return array(
+			'class' => ' scroll-craft__slot--' . $type . ' scroll-craft__slot--h-' . ( 'c' === $anch ? 'c' : $hx ) . ( isset( $l['color'] ) && 'image' !== $type ? ' scroll-craft__slot--tinted' : '' ),
+			'style' => $s,
+		);
 	}
 
 	/**

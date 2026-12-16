@@ -1,0 +1,5 @@
+{
+  "name": "v5-anchor-enum",
+  "input": {"version":5,"layout":"free","layers":[{"type":"text","text":"x","anchor":"middle"}]},
+  "expect": { "errors": [ { "path": "layers[0].anchor", "code": "enum" } ] }
+}

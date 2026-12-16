@@ -1,0 +1,57 @@
+{
+  "name": "v5-free-layout",
+  "input": {
+    "version": 5,
+    "layout": "free",
+    "layers": [
+      {
+        "type": "heading",
+        "text": "Free",
+        "x": 50,
+        "y": 40,
+        "w": 60,
+        "rot": -4,
+        "anchor": "c",
+        "opacity": 0.9,
+        "color": "#FFAA00",
+        "tablet": { "x": 40, "w": 70 },
+        "mobile": { "y": 30, "textSize": 0.8 }
+      },
+      {
+        "type": "image",
+        "text": "",
+        "image": 5,
+        "alt": "A",
+        "x": 80,
+        "y": 60,
+        "w": 30,
+        "rot": 8
+      },
+      {
+        "type": "button",
+        "text": "Go",
+        "url": "/go",
+        "x": 10,
+        "y": 90,
+        "anchor": "bl"
+      }
+    ]
+  },
+  "expect": {
+    "values": {
+      "layout": "free",
+      "layers[0].x": 50,
+      "layers[0].rot": -4,
+      "layers[0].anchor": "c",
+      "layers[0].opacity": 0.9,
+      "layers[0].color": "#ffaa00",
+      "layers[0].tablet.w": 70,
+      "layers[0].mobile.textSize": 0.8,
+      "layers[1].rot": 8,
+      "layers[2].anchor": "bl",
+      "layers[2].x": 10,
+      "layers[2].rot": null,
+      "layers[2].tablet": null
+    }
+  }
+}
