@@ -145,3 +145,7 @@ git fetch upstream
 git merge upstream/main     # on a feature branch, then run: npm test
 ```
 Expected conflict hotspots: `serve.mjs`, `kie.mjs`, `SKILL.md` frontmatter, `.gitignore`, the `npm i playwright-core` lines.
+
+## 1.0.0-rc.3 (2026-12-16): the first-time experience
+
+WordPress plugin only; **nothing changed in the engine, the scene format, the HTML Edition or upstream's files.** Added: `includes/class-studio.php` (Start here routing, Templates and Learn pages, Studio page, scene list columns, prefs route), `includes/class-templates.php` (nine categories, 12 new generic-text templates, the 21 built-in presets re-filed, SVG cards), `assets/studio.js`, `assets/studio.css`, `assets/admin.js`, `assets/admin.css`; the block editor script was split into reusable parts (`window.ScrollCraftParts`) without changing the block's saved format; the welcome page was rewritten; the activation notice and first-run redirect were added. Tests: `tests/wp/studio-flow.mjs`, `tests/studio-ux.test.mjs`, `tests/php/test-templates.php`. Bundled third-party assets: none added.

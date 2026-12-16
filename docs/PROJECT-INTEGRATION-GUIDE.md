@@ -1,4 +1,4 @@
-# Using Scroll Craft in a new website project (1.0.0)
+# Using Scroll Craft in a new website project (1.0.0-rc.3)
 
 A reusable checklist for the next site, written for the first planned uses (RepWard and Mission Media Productions) but not specific to either. **Nothing here needs a change to the engine.** If a design seems to need one, first read section 9; the usual cause is a theme or builder setting, a media file or a scene setting.
 
@@ -17,10 +17,10 @@ The WordPress plugin and the HTML pages run the same engine source, so a scene l
 ## 2. WordPress and Elementor
 
 1. **Verify, then install.** `sha256sum -c SHA256SUMS` in the folder with the ZIP (Windows: `certutil -hashfile <file> SHA256`). Plugins, Add New, Upload Plugin, Activate. Requirements: WordPress 6.6+, PHP 8.2+. Elementor Free is optional (3.5+; tested on 3.28.4 and 4.4.3). Elementor Pro and PRO Elements are not needed and have not been tested.
-2. Open **Scroll Craft, Start here**. It runs a self-check (versions, engine file, caching plugins) and can create a draft demo page that needs no media.
+2. Open **Scroll Craft, Start here** (you land there after activation). Choose **Create your first animation** to pick a template and edit it in the **Scene Studio** (Beginner for words, colours, movement and pace; Advanced for the layer list, full-width timeline and every setting; same scene either way). For a client who has never used it, hand them `docs/GETTING-STARTED.md`. The page also holds a self-check (versions, engine file, caching plugins) and can create a draft demo page that needs no media.
 3. **Elementor:** in the editor panel search **Scroll Craft**, drag **Scroll Craft Section** into a **full-width container** (boxed containers work, see section 9). Content tab: pieces and timing or a preset; Scrolling tab: length per device and **Play the animation in this editor**; Style tab: colours (Elementor global colours work), typography, text height and side per device.
 4. **Block editor:** add **Scroll Craft Section** from the inserter. The sidebar mirrors the same settings.
-5. **Reusable scenes:** Scroll Craft, Add new scene, then `[scroll_craft id="123"]` anywhere. Only published scenes show to visitors.
+5. **Reusable scenes:** make one in the Studio, press **Publish**, then **Use this scene** for the shortcode `[scroll_craft id="123"]` (Copy button), the Elementor steps and the block-editor steps. The shortcode always shows the latest published version; the Elementor widget and the block *copy* the scene into themselves. Only published scenes show to visitors. A published scene is never autosaved: press **Save changes**.
 6. Always: give every meaningful picture alt text, set a **cover picture** for every video, and preview at desktop, tablet and phone before publishing.
 
 ## 3. Standalone HTML
@@ -46,7 +46,7 @@ The engine is one script and one stylesheet with no dependencies and no network 
 
 - Take `scrollcraft.js` and `scrollcraft.css` from the same package (the engine tarball, the HTML Edition, or an exported page) and keep them together. `engine-manifest.json` lists the version and a SHA-256 for each file.
 - Serve over HTTP(S). Video scrubbing is restricted on `file://`.
-- Fastest route from a WordPress design: **Export HTML** in the block editor, the Elementor panel or Scroll Craft, Library. The export is one file plus a list of media to copy to `media/`.
+- Fastest route from a WordPress design: **Export HTML** in the block editor, the Elementor panel or Scroll Craft, Import and export. The export is one file plus a list of media to copy to `media/`.
 - Verify the tarball: `node tools/engine-dist.mjs --verify scroll-craft-engine-1.1.0.tgz` from a checkout of the repository.
 
 ## 4. Moving scenes between editions
@@ -89,7 +89,7 @@ A scrubbed clip with sparse keyframes feels choppy because the browser must deco
 
 `showcase/scenes/` holds 53 scene files (six concept sites). They are examples to **learn from and adapt**, not to ship as client content: the copy is fictional, the brands are invented, and the photographs and videos are not in the files.
 
-1. Scroll Craft, Library, **Import**, choose a file. It arrives as a draft.
+1. Scroll Craft, Import and export, **Import**, choose a file. It arrives as a draft.
 2. Replace every text, colour and picture with the project's own; set alt text.
 3. Delete sections you do not need. Do not copy fictional claims or statistics.
 4. Photograph and video credits for the showcase assets are in `showcase/assets/CREDITS.md`; do not reuse those files without checking their licences.

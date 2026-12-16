@@ -105,6 +105,21 @@ Real Safari on macOS or iOS, physical phones and tablets, Samsung Internet, assi
 - Not re-run in rc.2: the other four lab themes, wp-env minimum-version and uninstall tests locally (CI runs them), macOS functional jobs in CI (no runner was assigned on four attempts; the macOS release-package job in Quality gates passed).
 - Scene format 4 is read by rc.2 only. Scenes saved by rc.2 that use none of the new features keep an older format version and open in 0.4.0 to 1.0.0-rc.1; a scene that uses them is refused by an older validator as an unsupported version rather than rendered wrongly (in rc.1 the "wrong version" fixture was version 4, so this is by construction; no older plugin build was installed to confirm it end to end).
 
+## 1.0.0-rc.3 closeout (2026-12-16): the first-time experience
+
+Evidence and numbers: `docs/RELEASE-READINESS-1.0.0-rc.3.md`.
+
+| Item | rc.3 status |
+|---|---|
+| WordPress 7.2, PHP 8.3.17, Elementor 4.4.3, Hello Elementor (shared lab, the exact rc.3 ZIP) | tested: studio flow 49/49 (new), lifecycle 27/27, visual 21/21 (also with Wordfence), block editor 18/18, widget matrix 41/41, library security 65/65 |
+| Twenty Twenty-Four, Twenty Twenty-Five, Twenty Twenty-One, `ipsum`; Wordfence 9.2.1 active | tested: widget matrix 41/41 on each |
+| Scene Studio, template gallery, Start here, Learn, scene list | tested in **Chromium (Edge) only**: automated walkthrough with axe-core (no WCAG 2.1 A/AA violations on Start here, the gallery, the Studio in Beginner and Advanced, My scenes and Learn; the two dialogs were not machine-checked), keyboard focus order, 782 px layout without sideways scrolling, reduced motion |
+| Studio in Firefox, WebKit, real Safari, iOS, physical devices, screen readers | **not tested** (the public pages and the showcase were re-run in Chromium, Firefox and WebKit builds) |
+| Upgrade from rc.2 and from the unpublished 1.0.0 candidate; deactivate and reactivate; rollback to rc.2 and forward again | tested in the lab with the real packages; scenes kept; a clean install and the minimum versions run in CI (wp-env) |
+| PRO Elements, Elementor Pro | **not installed, not tested**; owner decision pending |
+
+Behaviour worth knowing: the Studio saves through the WordPress REST API, so it needs the same permission as editing a post (`edit_posts`). A security plugin that blocks the REST API for logged-in users would stop saving; the Studio then says so and offers the block editor. Version ordering: WordPress treats `1.0.0-rc.3` as older than `1.0.0`, so putting rc.3 over the unpublished 1.0.0 candidate is a "downgrade" for version-comparing tools; it works and was tested.
+
 ## 1.0.0 closeout (2026-12-15)
 
 Evidence and numbers: `docs/RELEASE-READINESS-1.0.0.md` sections 4 to 6.

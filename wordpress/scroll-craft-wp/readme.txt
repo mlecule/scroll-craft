@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.0-rc.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,9 @@ Scroll-driven animated sections for WordPress. A block with visual controls. No 
 
 == Description ==
 
-Scroll Craft adds one block, **Scroll Craft Section**. Type your headline and text in the sidebar, pick an optional background image or scroll-controlled video from the Media Library, and the text fades and rises into place as visitors scroll.
+Scroll Craft makes the text and pictures on your pages move as people scroll. Pick a template, change the words in the Scene Studio, see it move, publish it, and put it on any page. No animation skills needed.
+
+A **scene** is one scroll animation. Start from Scroll Craft > Start here: choose a template (hero banners, scroll-controlled video, parallax images, animated typography, product showcases, image galleries, animated statistics, storytelling, or blank), preview it, and press Use this template. The Studio opens in **Beginner** mode (words, picture, colours, movement, pace); switch to **Advanced** for the layer list, the full-width timeline and every detailed setting. The same scene also works as a Gutenberg block, an Elementor Free widget and a shortcode.
 
 * No code, no account, no AI credits, nothing sent to any outside service.
 * Text is real, selectable, accessible HTML. If JavaScript is off or fails, visitors simply read the content.
@@ -25,15 +27,15 @@ This is a development build (0.2.x). See the project repository for the roadmap.
 
 == Installation ==
 
-1. Plugins, Add New, Upload Plugin, choose the ZIP, Activate.
-2. Edit a page, add the **Scroll Craft Section** block (Design category).
-3. Change the text in the right-hand sidebar. Publish.
+1. Plugins, Add New, Upload Plugin, choose the ZIP, Activate. You land on Scroll Craft > Start here.
+2. Choose **Create your first animation**, pick a template, change the words, press **Publish**.
+3. Press **Use this scene** for the shortcode and the steps for Elementor and the block editor.
 
 == Usage ==
 
 **Elementor.** Search the widget panel for "Scroll Craft" and drag **Scroll Craft Section** into a container. Add your text pieces, pick a background (colour, picture or video from the Media Library) and the scroll length. The editor shows the text laid out so editing stays easy; switch on "Play the animation in this editor" to preview the real thing.
 
-**Shortcode.** Scenes > Add new scene creates a reusable section. Insert it anywhere with `[scroll_craft id="123"]` (the Scenes list shows each shortcode). Only published scenes show to visitors.
+**Shortcode.** Scroll Craft > Templates creates a reusable scene, and the Studio's Use this scene shows its shortcode. Insert it anywhere with `[scroll_craft id="123"]` (the Scenes list shows each shortcode). Only published scenes show to visitors.
 
 **If the animation does not pin:** some themes and page builders clip scrolling on a parent element. Editors who view the page see a short notice naming the element. Set that element's overflow to "visible".
 
@@ -47,8 +49,8 @@ Deleting the plugin removes only its own option. Your pages and saved scenes are
 
 == Changelog ==
 
-= 1.0.0 =
-* First stable release. Same as 1.0.0-rc.2 plus one fix: if a browser cannot play a scroll-controlled video, the cover picture now stays visible instead of a black stage (engine 1.1.0). See docs/RELEASE-NOTES-1.0.0.md.
+= 1.0.0-rc.3 =
+* Release candidate 3: the first-time experience. New Start here page with four choices, a visual template gallery (33 templates in nine categories, with a preview before you choose), the Scene Studio (Beginner and Advanced editing of the same scene, device previews, undo and redo, autosaving drafts, a plain Publish step and a Use this scene panel), a Learn page, and a clearer scene list. The animation engine and the scene format are unchanged; scenes made with any earlier version open as before. Includes the 1.0.0 candidate fix: if a browser cannot play a scroll-controlled video, the cover picture now stays visible instead of a black stage (engine 1.1.0). See docs/RELEASE-NOTES-1.0.0.md.
 
 = 1.0.0-rc.2 =
 * Release candidate 2: resolves the findings of the product showcase. See docs/RELEASE-NOTES-1.0.0-rc.2.md.

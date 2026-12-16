@@ -22,6 +22,10 @@ Each row was also checked after deactivating and reactivating, after rolling bac
 
 The add-on creates its two tables (`scroll_craft_ai_ledger`, `scroll_craft_ai_audit`) the first time it needs them, so upgrading it from 0.4.0 needs no manual step. Pending authorisations from 0.4.0 are not carried over (they expired within minutes anyway).
 
+## Upgrading to 1.0.0-rc.3
+
+Upload the rc.3 ZIP over rc.2 or over the unpublished 1.0.0 candidate (Plugins, Add New, Upload Plugin, Replace current with uploaded). Scenes, pages and settings are kept; tested in the lab with the real packages (`docs/RELEASE-READINESS-1.0.0-rc.3.md` section 7). WordPress sorts `1.0.0-rc.3` below `1.0.0`, so it may call a replacement of the 1.0.0 candidate a downgrade; it still works. What changes for people: **Add new scene** opens the template gallery, scenes open in the new Studio (the block editor is still offered under each title), and a first activation shows Start here.
+
 ## Roll back
 
 Upload the older ZIP over the newer one, the same way. What to know:

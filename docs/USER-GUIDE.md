@@ -1,4 +1,6 @@
-# Scroll Craft user guide (1.0.0)
+# Scroll Craft user guide (1.0.0-rc.3)
+
+**New here? Read `docs/GETTING-STARTED.md` first (about two minutes).** This guide is the full reference.
 
 For people who build pages. No code needed. Statements marked **[tested]** are covered by automated tests or recorded manual checks named in `docs/COMPATIBILITY.md` and `docs/ACCESSIBILITY.md`; **[not verified]** means the project could not test it. Developers: see `docs/DEVELOPER-GUIDE.md`.
 
@@ -8,14 +10,18 @@ Requirements: WordPress 6.6 or newer and PHP 8.2 or newer **[tested: WordPress 6
 
 1. Download `scroll-craft-wp-<version>.zip`. If you were given `SHA256SUMS`, check it first (`sha256sum -c SHA256SUMS`, or `certutil -hashfile <file> SHA256` on Windows and compare).
 2. WordPress admin, **Plugins, Add New, Upload Plugin**, choose the ZIP, **Install Now**, **Activate**.
-3. Open **Scroll Craft, Start here** in the admin menu. It explains the first steps, runs a self-check of your site and can create a draft demo page.
+3. You land on **Scroll Craft, Start here**. It offers four choices (Create your first animation, Explore templates, My scenes, Learn Scroll Craft) and, folded away, a demo page and a self-check of your site. It is dismissible: nothing forces you through it, and you can reach it again from the menu.
 
 Upgrading and going back: `docs/UPGRADE-AND-ROLLBACK.md`. Deactivating never deletes your pages or scenes.
 
-## 2. Your first section in two minutes
+## 2. Your first animation in two minutes
 
-1. **Scroll Craft, Start here, Create a demo page (draft).** It builds a draft page with six of the built-in animations (they use colours and text only, so you need no pictures). Open it and use **Preview**.
-2. Or edit any page, press the **+** inserter and add **Scroll Craft Section** (Design category). Choose a preset, change the words in the sidebar, publish.
+1. **Scroll Craft, Start here, Create your first animation** opens the **template gallery**: 33 templates in nine kinds (hero banners, scroll-controlled video, parallax images, animated typography, product showcases, image galleries, animated statistics, storytelling, blank). Search by word, filter by kind, press **Preview** to watch one move (desktop, tablet or mobile) and **Use this template** to start. Templates use colours and your own words; those that want a picture tell you so, and you add it from your Media Library.
+2. The **Scene Studio** opens on your new scene (a draft; visitors cannot see it). In **Beginner** mode you change the words, background, colours, text position, movement and pace, with the real animation in the middle and Desktop, Tablet and Mobile buttons above it. Drafts save themselves; the top bar says so. **Undo** and **Redo** are in the bar (Ctrl or Cmd + Z, and Ctrl or Cmd + Y).
+3. **Publish** makes it visible. **Use this scene** then shows how to put it on a page: shortcode (Copy button), Elementor widget, block editor, plus JSON and HTML downloads. A published scene is never autosaved: change it, then press **Save changes**.
+4. **Advanced** (the switch in the top bar) shows the same scene with its list of pieces, the full-width timeline and every detailed setting. Switching never loses work.
+
+Scenes made earlier, in the block editor, are unchanged; open them from **My scenes** (**Edit in Studio**, or **Edit in block editor** under the title).
 
 ## 3. In the block editor (Gutenberg)
 
@@ -36,7 +42,7 @@ Upgrading and going back: `docs/UPGRADE-AND-ROLLBACK.md`. Deactivating never del
 ## 5. Presets, scenes and the shortcode
 
 - **Presets:** 21 original built-in presets (11 stage-style and 10 layout-style). Save your own, duplicate, rename, delete. Limits: 40 presets per user and 200 per site, so one account cannot fill the library.
-- **Scenes:** **Scroll Craft, Add new scene** creates a reusable section. Insert it anywhere with `[scroll_craft id="123"]`. Only published scenes show to visitors.
+- **Scenes:** **Scroll Craft, Templates** (the old *Add new scene* now leads there) creates a reusable scene and opens it in the Studio. **My scenes** lists them with a picture, the shortcode and a Copy button, and says Live or Draft. Insert a scene anywhere with `[scroll_craft id="123"]`. Only published scenes show to visitors. **Learn** (in the menu) has five short lessons and a glossary of the words Scroll Craft uses.
 
 ## 6. Responsive behaviour
 
@@ -52,7 +58,7 @@ Upgrading and going back: `docs/UPGRADE-AND-ROLLBACK.md`. Deactivating never del
 
 ## 8. Import and export
 
-**Scroll Craft, Library** (and the editor panels): export a scene as JSON, import a JSON file as a **new draft** (nothing is overwritten), or export a **standalone HTML page** that needs no WordPress. Exports contain no IDs, site address, user data or secrets; they list the pictures and videos you need to re-pick. Details: `docs/SCENE-EXCHANGE.md`.
+**Scroll Craft, Import and export** (the former Library page; also **Use this scene** in the Studio and the editor panels): export a scene as JSON, import a JSON file as a **new draft** (nothing is overwritten), or export a **standalone HTML page** that needs no WordPress. Exports contain no IDs, site address, user data or secrets; they list the pictures and videos you need to re-pick. Details: `docs/SCENE-EXCHANGE.md`.
 
 ## 9. HTML Edition and Claude Code
 

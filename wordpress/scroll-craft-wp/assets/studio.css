@@ -92,3 +92,6 @@
 	.sc-bar__status { min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .sc-app * { transition: none !important; } }
+
+/* A dark scene on a dark page: give the device frame a visible edge. */
+.sc-stage iframe { outline: 2px solid #8c8f94; outline-offset: 0; border-radius: 2px; }

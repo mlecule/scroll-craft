@@ -163,6 +163,7 @@ try {
   await page.waitForTimeout(1200);
   const fw = await page.$eval(".sc-stage iframe", (f) => f.style.width);
   check("studio: Mobile preview is phone width", fw === "390px", fw);
+  await shot(page, "05b-studio-mobile-preview");
   await page.locator(".sc-center__tools").getByRole("button", { name: "Desktop" }).click();
   await page.fill("#sc-pos", "80");
   check("studio: the scroll-position slider moves the preview position", (await page.textContent(".sc-scrub output")) === "80%");
@@ -231,6 +232,27 @@ try {
   check("learn: five lessons and a glossary are in the product", (await page.$$eval(".scroll-craft-lesson", (a) => a.length)) === 5 && (await page.$$eval(".scroll-craft-glossary dt", (a) => a.length)) >= 6);
   await shot(page, "09-learn");
   await axe("learn");
+
+  // responsive admin: a tablet-width window must not scroll sideways on any of the screens a beginner uses
+  await page.setViewportSize({ width: 782, height: 900 });
+  const wide = [];
+  for (const u of [`${ADMIN}&page=scroll-craft-start`, `${ADMIN}&page=scroll-craft-templates`, `${ADMIN}&page=scroll-craft-learn`, `${ADMIN}&page=scroll-craft-studio&scene=${sid}`]) {
+    await go(u);
+    await page.waitForTimeout(1500);
+    const o = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
+    if (o.sw > o.cw + 2) wide.push(`${u.split("page=")[1]}: ${o.sw}>${o.cw}`);
+    if (u.includes("studio")) await shot(page, "10-studio-782px");
+  }
+  check("responsive: at 782 px wide the welcome, gallery, Learn and Studio do not scroll sideways", wide.length === 0, wide.join(" | "));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // reduced motion: the Studio and the gallery stay usable and the preview says the animation is reduced
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await go(`${ADMIN}&page=scroll-craft-templates`);
+  await page.locator('.scroll-craft-card[data-id="hero-cinematic-dark"] .scroll-craft-preview-btn').click();
+  await page.waitForSelector(".sc-pv iframe");
+  check("reduced motion: the preview says that this device shows the scene without movement", /reduce|reduced|without movement|motion/i.test(await page.textContent(".sc-pv")));
+  await page.keyboard.press("Escape");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   // unpublish asks for confirmation
   await go(`${ADMIN}&page=scroll-craft-studio&scene=${sid}`);

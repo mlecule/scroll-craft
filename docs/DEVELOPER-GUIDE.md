@@ -21,7 +21,9 @@ Import / presets / REST ──────────┘   (Scene_Exchange::par
 | `class-presets.php` | built-in presets, thumbnails, user presets (CPT `scroll_craft_preset`) |
 | `class-library.php` | glue: create a draft scene, export, import, HTML export, media checks |
 | `class-library-rest.php` | REST routes (`scroll-craft/v1`) |
-| `class-admin.php` | Scroll Craft > Library page (admin-post, nonces) |
+| `class-admin.php` | Scroll Craft > Import and export page (admin-post, nonces) |
+| `class-studio.php` | rc.3 first-time experience: menu order, first-run redirect, template gallery and Learn pages, the Scene Studio page (config for `assets/studio.js`), scene list columns, `/studio/prefs` |
+| `class-templates.php` | Template gallery data: nine categories, the built-in presets re-filed, 12 extra templates (no media), SVG cards |
 | `class-welcome.php` | Scroll Craft > Start here: pure-data self-check (`Welcome::checks()`) and a nonce-protected action that creates a draft demo page from built-in presets that need no media. It never references the AI add-on. |
 | `class-html-export.php`, `class-html-media.php` | standalone page (pure; assets and media passed in) |
 | `class-elementor*.php` | widget, controls, timeline control, library control, settings <-> scene mapping (`from_settings`, `to_settings`) |

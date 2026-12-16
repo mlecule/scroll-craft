@@ -386,6 +386,20 @@ Local packages (`dist/release/`, gitignored): `scroll-craft-wp-1.0.0-rc.1.zip` s
 
 Acceptance not met (stated, not hidden): clean-room install passes on wp-env and CI but real-device, Safari, screen-reader and live-provider checks were not possible here; legal sign-off, naming, channel and pricing are owner decisions.
 
+### Phase 8: 1.0.0-rc.3, the first-time experience (2026-12-15 and 16, `development`; not merged, not released)
+
+Scroll Craft 1.0.0-rc.3 (engine 1.1.0, HTML Edition 0.4.0 and AI add-on 0.5.0-rc.1 unchanged and byte-identical). Scope was the owner's release-blocking finding that **"Add New Scene" was hard to understand** and that a first-time WordPress user could not reach a first animation unaided. No engine change, no new scene format, no unrelated feature. Evidence: `docs/RELEASE-READINESS-1.0.0-rc.3.md`; audit with before screenshots: `docs/UX-AUDIT-1.0.0-rc.3.md`; after screenshots: `docs/ux/after/`; notes: `docs/RELEASE-NOTES-1.0.0-rc.3.md`; owner's test: `docs/NOVICE-ACCEPTANCE-TEST.md`.
+
+| Item | Outcome |
+|---|---|
+| Start here | Four choices (Create your first animation, Explore templates, My scenes, Learn Scroll Craft); the demo page and site check folded away; shown after activation; dismissible; reachable from the menu |
+| Template gallery | 33 templates in nine kinds with pictures, search, filters and a real-animation preview (desktop, tablet, mobile) before choosing; **no bundled media** (`docs/TEMPLATES-AND-LICENCES.md`); "Add new scene" leads here |
+| Scene Studio | Full-screen builder: Beginner and Advanced over one scene, device previews, undo and redo, autosaving drafts, explicit Publish and Save changes for live scenes, Use this scene (shortcode, Elementor, block editor, JSON, HTML) |
+| Learn and scene list | Five lessons and a glossary in the product; picture, Copy shortcode and Live or Draft for every scene |
+| Shared code | The Studio reuses the block editor's parts through `window.ScrollCraftParts`; one scene format, and the block, the widget and the shortcode are unchanged |
+| Evidence | Automated only: PHP 1238 passed, Node 478 passed with 0 failed, lab suites all green (see the report); **developer walkthrough** timings recorded and labelled as such |
+| Not done | **Human novice acceptance** (the release gate), real Safari, devices and screen readers, PRO Elements (not installed) |
+
 ### Phase 7: 1.0.0 final validation (2026-12-15, `development`; not merged, not released)
 
 Scroll Craft 1.0.0, engine 1.1.0, HTML Edition 0.4.0 (AI add-on unchanged at 0.5.0-rc.1, experimental). Scope was closing release blockers, not features. Evidence: `docs/RELEASE-READINESS-1.0.0.md`; notes: `docs/RELEASE-NOTES-1.0.0.md`; reuse guide: `docs/PROJECT-INTEGRATION-GUIDE.md`.
