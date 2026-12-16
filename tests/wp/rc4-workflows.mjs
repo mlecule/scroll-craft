@@ -183,12 +183,19 @@ await step(8, "Customize tablet and mobile positioning", async () => {
     await page.getByRole("button", { name: new RegExp("^" + dev) }).first().click(); await sleep(1800);
     const b = page.locator(".sc-box").first(); const bb = await b.boundingBox();
     await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.down(); await page.mouse.move(bb.x + bb.width / 2 + 25, bb.y + bb.height / 2 + 40, { steps: 5 }); await page.mouse.up(); await sleep(900);
-    if (dev === "Mobile") await shot("B08-mobile-layout");
+    if (dev === "Mobile") {
+      // A designer also pulls the number in from the edge on the phone layout, using the typed X/Y fields (the keyboard route).
+      await page.locator(".sc-layer-row, .sc-layers li, .sc-left").getByText("What it counts", { exact: true }).first().click(); await sleep(500);
+      const ax = page.getByLabel(/Across: distance from the left/).first(); await ax.fill("62"); await page.keyboard.press("Tab"); await sleep(700);
+      const ay = page.getByLabel(/Down: distance from the top/).first(); await ay.fill("52"); await page.keyboard.press("Tab"); await sleep(900);
+      await shot("B08-mobile-layout");
+    }
   }
   await page.keyboard.press("Control+s"); await sleep(1500);
   const l = (await sceneOf(bId)).scene.layers.find((x) => x.mobile || x.tablet); must(l, "no device override stored");
   await page.getByRole("button", { name: /^Desktop/ }).first().click(); await sleep(1200); return JSON.stringify({ t: l.tablet, m: l.mobile }); });
 await step(9, "Verify undo and redo", async () => {
+  await page.locator(".sc-box").first().click(); await sleep(500); // select the first piece again (the keyboard route below acts on the selected piece)
   const x0 = await page.getByLabel(/Across: distance from the left/).first().inputValue();
   await page.locator(".sc-box").first().focus(); await page.keyboard.press("Shift+ArrowRight"); await sleep(800);
   const x1 = await page.getByLabel(/Across: distance from the left/).first().inputValue(); must(x1 !== x0, "no change");

@@ -87,6 +87,10 @@ test("WordPress ZIP: contents, versions, licences, no dev files, reproducible", 
     if (f === "assets/elementor-editor.js") {
       assert.equal(fetches.length, 1, "elementor-editor.js may contain exactly one fetch()");
       assert.match(src, /fetch\(\s*cfg\.rest \+ path/, "the editor fetch must target the localised REST base only");
+    } else if (f === "assets/preview.js") {
+      // RC4: the preview hands a scroll video's bytes to its sandboxed frame. One fetch, of an address already in the scene's markup, same origin, credentials same-origin.
+      assert.equal(fetches.length, 1, "preview.js may contain exactly one fetch()");
+      assert.match(src, /fetch\(\s*u,\s*\{\s*credentials:\s*'same-origin'\s*\}\s*\)/, "the preview fetch must be same-origin only");
     } else {
       assert.equal(fetches.length, 0, "unexpected fetch in " + f);
     }
@@ -102,7 +106,8 @@ test("rc.2 release hygiene: no showcase asset, dev script, test, auth-cookie hel
   const names = readZip(fs.readFileSync(path.join(out, fs.readdirSync(out)[0]))).map((e) => e.name);
   assert.ok(names.length > 20, "the ZIP is not empty");
   const BAD = /(^|\/)(showcase|tests?|tools|docs|node_modules|vendor|\.git[^/]*|\.github)(\/|$)|auth-?cookie|cookies?\.json|make-auth|\.(mp4|mov|webm|sql|log|env|pem|key)$|(^|\/)\.env/i;
-  const bad = names.filter((n) => BAD.test(n));
+  // The one shipped media file is the original sample clip (assets/demo/, listed in docs/DEMO-ASSETS.md and assets/demo/manifest.json).
+  const bad = names.filter((n) => BAD.test(n) && !/^scroll-craft-wp\/assets\/demo\/[a-z0-9-]+\.mp4$/.test(n));
   assert.deepEqual(bad, [], "dev or sensitive files must never ship");
   // The helper itself must stay a local-only script: it refuses to run outside a WordPress environment of type "local".
   const helper = fs.readFileSync(path.join(ROOT, "showcase", "tools", "make-auth-cookies.php"), "utf8");

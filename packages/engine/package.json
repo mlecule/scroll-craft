@@ -24,6 +24,6 @@
   ],
   "sideEffects": true,
   "scrollCraft": {
-    "sceneSchema": { "min": 1, "max": 4 }
+    "sceneSchema": { "min": 1, "max": 5 }
   }
 }
