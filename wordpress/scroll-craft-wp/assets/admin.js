@@ -100,7 +100,7 @@
 		ctl.appendChild( play ); ctl.appendChild( lab ); ctl.appendChild( rng ); ctl.appendChild( out );
 		var note = document.createElement( 'p' ); note.className = 'sc-pv__note';
 		var needs = ( t.needs || [] ).map( function ( n ) { return n.label; } );
-		note.textContent = ( needs.length ? sprintf( /* translators: %s: what the person will add */ __( 'This is a preview with plain colours. You will add: %s.', 'scroll-craft-wp' ), needs.join( '; ' ) ) : __( 'This is how it will look and move. You can change every word and colour.', 'scroll-craft-wp' ) ) + ( reduce ? ' ' + __( 'Your device asks for less motion, so use the slider instead of Play.', 'scroll-craft-wp' ) : '' );
+		note.textContent = ( t.demo ? __( 'The pictures here are samples from Scroll Craft. When you use this template they are added to your Media Library and you can replace them with your own.', 'scroll-craft-wp' ) : needs.length ? sprintf( /* translators: %s: what the person will add */ __( 'This is a preview with plain colours. You will add: %s.', 'scroll-craft-wp' ), needs.join( '; ' ) ) : __( 'This is how it will look and move. You can change every word and colour.', 'scroll-craft-wp' ) ) + ( reduce ? ' ' + __( 'Your device asks for less motion, so use the slider instead of Play.', 'scroll-craft-wp' ) : '' );
 		var foot = document.createElement( 'div' ); foot.className = 'sc-pv__foot';
 		var use = document.createElement( 'button' ); use.type = 'button'; use.className = 'button button-primary'; use.textContent = __( 'Use this template', 'scroll-craft-wp' );
 		use.addEventListener( 'click', function () { shut(); if ( form ) { form.submit(); } } );
@@ -109,11 +109,17 @@
 		document.body.appendChild( wrap );
 
 		var s0 = SIZES.desktop;
-		var inst = window.ScrollCraftPreview.create( stage, { title: sprintf( /* translators: %s: template name */ __( 'Live preview of %s', 'scroll-craft-wp' ), t.name ), width: s0[ 0 ], height: s0[ 1 ] } );
+		var inst = window.ScrollCraftPreview.create( stage, { title: sprintf( /* translators: %s: template name */ __( 'Live preview of %s', 'scroll-craft-wp' ), t.name ), width: s0[ 0 ], height: s0[ 1 ],
+			onState: function ( st ) {
+				if ( st.mounted ) { inst.frame.setAttribute( 'data-sc-mounted', '1' ); return; }
+				inst.frame.setAttribute( 'data-sc-mounted', '0' );
+				msg.hidden = false;
+				msg.textContent = __( 'This template cannot be previewed right now. You can still use it.', 'scroll-craft-wp' );
+			} } );
 		var pos = 0.4;
 		var raf = 0;
 		function seek( p ) { pos = p; rng.value = Math.round( p * 100 ); out.textContent = Math.round( p * 100 ) + '%'; inst.seek( p ); }
-		wp.apiFetch( { path: '/scroll-craft/v1/scenes/preview', method: 'POST', data: { scene: t.scene } } ).then( function ( r ) {
+		wp.apiFetch( { path: '/scroll-craft/v1/scenes/preview', method: 'POST', data: { scene: t.scene, template: t.id } } ).then( function ( r ) {
 			if ( ! r.ok || ! r.html ) { msg.hidden = false; msg.textContent = __( 'This template cannot be previewed right now. You can still use it.', 'scroll-craft-wp' ); return; }
 			inst.render( r.html, pos );
 		} ).catch( function () { msg.hidden = false; msg.textContent = __( 'The preview could not load. Check your connection. You can still use the template.', 'scroll-craft-wp' ); } );

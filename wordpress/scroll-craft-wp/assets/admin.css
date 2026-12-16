@@ -33,6 +33,7 @@
 .scroll-craft-card { background: #fff; border: 1px solid #c3c4c7; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; margin: 0; }
 .scroll-craft-card__pic { border-radius: 4px; overflow: hidden; border: 1px solid #dcdcde; line-height: 0; }
 .scroll-craft-card__pic svg { width: 100%; height: auto; display: block; }
+.scroll-craft-card__pic img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #0b0c10; }
 .scroll-craft-card h3 { margin: 12px 0 4px; font-size: 15px; }
 .scroll-craft-card p { margin: 0 0 8px; font-size: 13px; line-height: 1.45; }
 .scroll-craft-card__actions { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 8px; }

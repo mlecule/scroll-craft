@@ -227,7 +227,12 @@ final class Studio {
 			wp_safe_redirect( self::url( self::PAGE_TEMPLATES, array( 'sc_msg' => 'failed' ) ) );
 			exit;
 		}
-		$r = Scene::validate( $tpl['scene'] );
+		// Only this template's own sample pictures are added to the Media Library (once each); a failed import leaves the placeholder.
+		$input = Demo_Assets::has( $tid ) ? Demo_Assets::for_use( $tid, (array) $tpl['scene'] ) : (array) $tpl['scene'];
+		$r     = Scene::validate( $input );
+		if ( ! $r['ok'] || null === $r['scene'] ) {
+			$r = Scene::validate( $tpl['scene'] );
+		}
 		if ( ! $r['ok'] || null === $r['scene'] ) {
 			wp_safe_redirect( self::url( self::PAGE_TEMPLATES, array( 'sc_msg' => 'failed' ) ) );
 			exit;
@@ -570,15 +575,27 @@ final class Studio {
 			foreach ( $by[ $slug ] as $t ) {
 				$tid          = (string) $t['id'];
 				$data[ $tid ] = array(
+					'id'    => $tid,
 					'name'  => $t['name'],
 					'scene' => $t['scene'],
 					'needs' => $t['needs'],
+					'demo'  => Demo_Assets::has( $tid ),
 				);
 				$needs        = array_map( static fn( $n ) => (string) $n['label'], (array) $t['needs'] );
 				echo '<li class="scroll-craft-card" data-id="' . esc_attr( $tid ) . '" data-search="' . esc_attr( strtolower( $t['name'] . ' ' . $t['description'] . ' ' . $c['label'] ) ) . '">';
-				echo '<div class="scroll-craft-card__pic">' . wp_kses( (string) $t['card'], self::svg_allowed() ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses with an explicit allow-list.
+				$thumb = 'assets/demo/thumbs/' . $tid . '.webp';
+				if ( is_readable( SCROLL_CRAFT_WP_DIR . $thumb ) ) {
+					// A real picture of the animation (a still of the rendered scene), loaded only when scrolled near.
+					echo '<div class="scroll-craft-card__pic scroll-craft-card__pic--still"><img src="' . esc_url( SCROLL_CRAFT_WP_URL . $thumb ) . '" alt="" width="480" height="270" loading="lazy" decoding="async"></div>';
+				} else {
+					echo '<div class="scroll-craft-card__pic">' . wp_kses( (string) $t['card'], self::svg_allowed() ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_kses with an explicit allow-list.
+				}
 				echo '<h3>' . esc_html( (string) $t['name'] ) . '</h3><p>' . esc_html( (string) $t['description'] ) . '</p>';
-				echo '<p class="description">' . esc_html( array() === $needs ? __( 'Needs no pictures: just change the words.', 'scroll-craft-wp' ) : sprintf( /* translators: %s: what to add, for example "Choose a product photo" */ __( 'You will add: %s', 'scroll-craft-wp' ), implode( '; ', $needs ) ) ) . '</p>';
+				if ( Demo_Assets::has( $tid ) ) {
+					echo '<p class="description">' . esc_html__( 'Comes with sample pictures. Replace them with your own whenever you like.', 'scroll-craft-wp' ) . '</p>';
+				} else {
+					echo '<p class="description">' . esc_html( array() === $needs ? __( 'Needs no pictures: just change the words.', 'scroll-craft-wp' ) : sprintf( /* translators: %s: what to add, for example "Choose a product photo" */ __( 'You will add: %s', 'scroll-craft-wp' ), implode( '; ', $needs ) ) ) . '</p>';
+				}
 				echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" class="scroll-craft-card__actions"><input type="hidden" name="action" value="scroll_craft_create_scene"><input type="hidden" name="template" value="' . esc_attr( $tid ) . '">' . wp_nonce_field( 'scroll_craft_create_scene', '_wpnonce', true, false ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- core-generated, already escaped hidden input.
 				echo '<button type="submit" class="button button-primary">' . esc_html__( 'Use this template', 'scroll-craft-wp' ) . '</button> <button type="button" class="button scroll-craft-preview-btn" data-id="' . esc_attr( $tid ) . '">' . esc_html__( 'Preview', 'scroll-craft-wp' ) . '</button></form></li>';
 			}

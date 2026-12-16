@@ -19,6 +19,18 @@
 			'<script src="' + esc( u.engineJs ) + '"></script><script src="' + esc( u.inner ) + '"></script></body></html>';
 	}
 
+	/** Same-origin video addresses a scene wants the engine to fetch. */
+	function videoUrls( html ) {
+		var out = [];
+		var re = /data-sc-src(?:-mobile)?="([^"]+)"/g;
+		var m;
+		while ( ( m = re.exec( String( html ) ) ) ) {
+			var u = m[ 1 ].replace( /&amp;/g, '&' );
+			try { if ( new URL( u, location.href ).origin === location.origin && out.indexOf( u ) < 0 ) { out.push( u ); } } catch ( e ) { /* not a URL */ }
+		}
+		return out;
+	}
+
 	function create( host, opts ) {
 		opts = opts || {};
 		var frame = document.createElement( 'iframe' );
@@ -33,6 +45,7 @@
 		var ready = false;
 		var queue = [];
 		var dead = false;
+		var sent = {};
 		function send( m ) {
 			m.sc = 'preview';
 			if ( ready && frame.contentWindow ) { frame.contentWindow.postMessage( m, '*' ); } else { queue.push( m ); }
@@ -54,9 +67,20 @@
 		return {
 			frame: frame,
 			render: function ( html, p ) {
-				// Keep only the latest document while the frame is still loading.
-				queue = queue.filter( function ( m ) { return m.type !== 'html'; } );
-				send( { type: 'html', html: html, p: p } );
+				// The frame has no origin of its own (sandbox), so the engine could not fetch a scroll video from it. This page can:
+				// hand the frame the video's bytes first; it plays them from a local blob and the scrub works like on the website.
+				var urls = videoUrls( html ).filter( function ( u ) { return ! sent[ u ]; } );
+				Promise.all( urls.map( function ( u ) {
+					sent[ u ] = true;
+					return fetch( u, { credentials: 'same-origin' } ).then( function ( r ) { return r.ok ? r.arrayBuffer() : null; } ).then( function ( buf ) {
+						if ( buf && ! dead ) { send( { type: 'media', url: u, buf: buf } ); }
+					} ).catch( function () { delete sent[ u ]; } );
+				} ) ).then( function () {
+					if ( dead ) { return; }
+					// Keep only the latest document while the frame is still loading.
+					queue = queue.filter( function ( m ) { return m.type !== 'html'; } );
+					send( { type: 'html', html: html, p: p } );
+				} );
 			},
 			seek: function ( p ) {
 				queue = queue.filter( function ( m ) { return m.type !== 'seek'; } );

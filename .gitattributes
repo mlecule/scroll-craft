@@ -8,3 +8,8 @@ tests/fixtures/engine-0.3.1/* text eol=lf
 wordpress/scroll-craft-wp/** text eol=lf
 tools/*.mjs text eol=lf
 plugins/nateherk-design/LICENSE.txt text eol=lf
+
+# Binary media inside the plugin must never be line-ending converted (this rule must stay after the wordpress/** text rule).
+wordpress/scroll-craft-wp/assets/demo/** binary
+*.webp binary
+*.mp4 binary

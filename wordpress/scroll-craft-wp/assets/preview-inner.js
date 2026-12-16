@@ -12,6 +12,17 @@
 	var api = null;
 	var pos = 0.5;
 	var motion = 'auto';
+	var media = {};
+
+	/* This frame has no origin, so the engine's fetch of a scroll video would be blocked. The editor sends the bytes; play them from a local blob. */
+	function useLocalVideos( root ) {
+		[ 'data-sc-src', 'data-sc-src-mobile' ].forEach( function ( attr ) {
+			Array.prototype.forEach.call( root.querySelectorAll( '[' + attr + ']' ), function ( v ) {
+				var u = v.getAttribute( attr );
+				if ( media[ u ] ) { v.setAttribute( attr, media[ u ] ); }
+			} );
+		} );
+	}
 
 	function post( type, extra ) {
 		var m = { sc: 'preview-frame', type: type };
@@ -38,6 +49,7 @@
 	function show( html ) {
 		destroy();
 		mount.innerHTML = html || '';
+		useLocalVideos( mount );
 		var root = mount.querySelector( '.sc-root' );
 		var SC = window.ScrollCraft;
 		if ( ! root || ! SC || typeof SC.mount !== 'function' ) { post( 'state', { mounted: false } ); return; }
@@ -56,7 +68,9 @@
 		var d = e.data;
 		if ( ! d || d.sc !== 'preview' ) { return; }
 		if ( typeof d.p === 'number' && d.p >= 0 && d.p <= 1 ) { pos = d.p; }
-		if ( d.type === 'html' && typeof d.html === 'string' ) { show( d.html ); }
+		if ( d.type === 'media' && typeof d.url === 'string' && d.buf instanceof ArrayBuffer ) {
+			if ( ! media[ d.url ] ) { media[ d.url ] = URL.createObjectURL( new Blob( [ d.buf ], { type: /\.webm(\?|$)/i.test( d.url ) ? 'video/webm' : 'video/mp4' } ) ); }
+		} else if ( d.type === 'html' && typeof d.html === 'string' ) { show( d.html ); }
 		else if ( d.type === 'seek' && api && typeof api.seek === 'function' ) { api.seek( pos ); }
 		else if ( d.type === 'motion' && window.ScrollCraft && typeof window.ScrollCraft.setMotion === 'function' ) {
 			motion = d.value === 'off' ? 'off' : 'auto';

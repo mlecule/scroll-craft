@@ -278,8 +278,16 @@ final class Library_REST {
 	 * @phpstan-param \WP_REST_Request<array<string,mixed>> $request
 	 */
 	public static function preview( \WP_REST_Request $request ): \WP_REST_Response {
-		$b = self::body( $request );
-		$r = Scene::validate( $b['scene'] ?? null );
+		$b     = self::body( $request );
+		$input = $b['scene'] ?? null;
+		// The template gallery asks for a template by id: preview it with its sample pictures (nothing is imported).
+		if ( isset( $b['template'] ) && is_string( $b['template'] ) ) {
+			$tpl = Templates::find( sanitize_key( $b['template'] ) );
+			if ( null !== $tpl ) {
+				$input = Demo_Assets::for_preview( (string) $tpl['id'], (array) $tpl['scene'] );
+			}
+		}
+		$r = Scene::validate( $input );
 		if ( ! $r['ok'] || null === $r['scene'] ) {
 			return new \WP_REST_Response(
 				array(
@@ -295,7 +303,7 @@ final class Library_REST {
 				'ok'      => true,
 				'errors'  => array(),
 				'visible' => $visible,
-				'html'    => $visible > 0 ? Renderer::render( $r['scene'], new Media() ) : '',
+				'html'    => $visible > 0 ? Renderer::render( $r['scene'], new Demo_Media( new Media() ) ) : '',
 			)
 		);
 	}
