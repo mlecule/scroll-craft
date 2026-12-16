@@ -407,7 +407,7 @@ final class Renderer {
 	 * @return array{class:string,style:string}
 	 */
 	private static function slot_attrs( array $l ): array {
-		$num = static function ( $v, float $min, float $max ): ?string {
+		$num  = static function ( $v, float $min, float $max ): ?string {
 			return ( is_int( $v ) || is_float( $v ) ) && is_finite( (float) $v ) && $v >= $min && $v <= $max ? self::num( $v ) : null;
 		};
 		$type = (string) $l['type'];
@@ -468,9 +468,9 @@ final class Renderer {
 				$s .= '--sc-ls-' . $sfx . ':' . $ts . ';';
 			}
 			if ( isset( $o['anchor'] ) && is_string( $o['anchor'] ) && in_array( $o['anchor'], Scene::ANCHORS, true ) ) {
-				$dh = 'c' === $o['anchor'] ? 'c' : substr( $o['anchor'], 1, 1 );
-				$dv = 'c' === $o['anchor'] ? 'm' : substr( $o['anchor'], 0, 1 );
-				$s .= '--sc-ax-' . $sfx . ':' . $ax[ $dh ] . ';--sc-ay-' . $sfx . ':' . $ay[ $dv ] . ';';
+				$dh  = 'c' === $o['anchor'] ? 'c' : substr( $o['anchor'], 1, 1 );
+				$dv  = 'c' === $o['anchor'] ? 'm' : substr( $o['anchor'], 0, 1 );
+				$s  .= '--sc-ax-' . $sfx . ':' . $ax[ $dh ] . ';--sc-ay-' . $sfx . ':' . $ay[ $dv ] . ';';
 				$dc .= ' scroll-craft__slot--h' . $sfx . '-' . $dh;
 			}
 		}

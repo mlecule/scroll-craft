@@ -189,9 +189,9 @@ final class Demo_Assets {
 	 * A template's scene with its sample media filled in. $resolve turns a slug into an attachment id (or a reserved
 	 * preview id); a slug that cannot be resolved leaves that slot as the template had it.
 	 *
-	 * @param string                $template_id Template id.
-	 * @param array<string,mixed>   $scene       The template's scene (input form).
-	 * @param callable(string):int  $resolve     Slug to id.
+	 * @param string               $template_id Template id.
+	 * @param array<string,mixed>  $scene       The template's scene (input form).
+	 * @param callable(string):int $resolve     Slug to id.
 	 * @return array<string,mixed>
 	 */
 	public static function fill( string $template_id, array $scene, callable $resolve ): array {
@@ -348,6 +348,7 @@ final class Demo_Assets {
 	}
 }
 
+// phpcs:disable Generic.Files.OneObjectStructurePerFile.MultipleFound -- the preview source belongs with the sample-asset class it serves.
 /**
  * Media source for previews: answers the reserved ids from the plugin's sample files and hands every other id to the
  * real Media class.

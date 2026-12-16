@@ -14,3 +14,8 @@ parameters:
 	bootstrapFiles:
 		- tests/phpstan-bootstrap.php
 		- tests/phpstan-elementor-stubs.php
+
+	ignoreErrors:
+		-
+			identifier: requireOnce.fileNotFound
+			path: scroll-craft-wp/includes/class-demo-assets.php

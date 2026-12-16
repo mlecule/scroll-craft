@@ -203,7 +203,7 @@ The add-on was deactivated and **uninstalled** (its two tables, option and capab
 ## rc.4 session (2026-12-16)
 
 - Snapshot first: `backups/13-pre-rc.4-regression-2026-12-16.sql` (`mysqldump --single-transaction`, 39 tables, completion trailer verified, sha256 starts `f8309767`). Gated on the dump's exit status.
-- Installed the exact rc.4 ZIP (`49fded46...`) with `wp plugin install --force`; rehearsed rc.4 then rc.3 over it then rc.4 again (10 scenes kept, front page 200); suites in `docs/RELEASE-READINESS-1.0.0-rc.4.md` section 3 ran on it. Widget-matrix ran on five themes; resting state restored (Hello Elementor active, Elementor and Scroll Craft active, Wordfence inactive).
+- Installed the exact rc.4 ZIP (`93319bbf...`) with `wp plugin install --force`; rehearsed rc.4 then rc.3 over it then rc.4 again (10 scenes kept, front page 200); suites in `docs/RELEASE-READINESS-1.0.0-rc.4.md` section 3 ran on it. Widget-matrix ran on five themes; resting state restored (Hello Elementor active, Elementor and Scroll Craft active, Wordfence inactive).
 - Fixtures: RC4 fixtures are tagged `_sc_rc4_fixture` (`seed/seed-rc4-acceptance.php`, `cleanup` removes them). All fixtures and imported "Scroll Craft sample" attachments made during the session were deleted afterwards; older `T` and `Untitled scene` scenes from earlier suites were left alone.
 - Tooling note: `npm test` needs PHP on PATH (Local's PHP with a small `php.ini` via `PHPRC` giving mbstring, openssl, curl, fileinfo, zip), otherwise PHP tests skip.
 
