@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0-rc.3
+Stable tag: 1.0.0-rc.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -48,6 +48,9 @@ The plugin makes no outbound requests and stores no visitor data.
 Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 == Changelog ==
+
+= 1.0.0-rc.4 =
+* Release candidate 4: final usability corrections. Every template preview now plays (the three that failed showed black or blank because they had no pictures); templates that use pictures or video come with original sample media you can replace (see docs/DEMO-ASSETS.md); the gallery shows real still pictures of each template. New free placement: the blank scene and any scene can now be switched to free placement, where you drag, resize and turn every piece in the preview, set exact values in a Layout and position panel, and give tablet and phone their own layout. Scene format version 5 (free layout); older scenes open unchanged. The animation engine is unchanged. Elementor's own widget does not hold free placement: use the shortcode in an Elementor Shortcode widget.
 
 = 1.0.0-rc.3 =
 * Release candidate 3: the first-time experience. New Start here page with four choices, a visual template gallery (33 templates in nine categories, with a preview before you choose), the Scene Studio (Beginner and Advanced editing of the same scene, device previews, undo and redo, autosaving drafts, a plain Publish step and a Use this scene panel), a Learn page, and a clearer scene list. The animation engine and the scene format are unchanged; scenes made with any earlier version open as before. Includes the 1.0.0 candidate fix: if a browser cannot play a scroll-controlled video, the cover picture now stays visible instead of a black stage (engine 1.1.0). See docs/RELEASE-NOTES-1.0.0.md.

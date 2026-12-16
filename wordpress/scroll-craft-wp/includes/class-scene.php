@@ -316,7 +316,7 @@ final class Scene {
 		if ( 'image' === $was || 'video' === $was ) {
 			// Keep the intent: the importer is told a picture or video is still needed instead of quietly losing the choice.
 			$bg['want']       = $was;
-			$input['version'] = 4;
+			$input['version'] = max( 4, (int) ( $input['version'] ?? 4 ) ); // Never lower it: a free layout (version 5) would stop validating.
 		}
 		$input['background'] = $bg;
 		foreach ( $input['layers'] as $i => $row ) {

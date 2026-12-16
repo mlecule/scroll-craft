@@ -1,4 +1,4 @@
-# Scene schema v2 (v1 still accepted)
+# Scene schema (version 5 current; 1 to 4 still accepted)
 
 A **scene** is one scroll-driven section: a background, a palette, and up to 12 text layers that appear as the visitor scrolls. It is the single validated shape shared by the block editor, the PHP renderer, the shortcode, and import/export. Nothing else reaches the renderer.
 

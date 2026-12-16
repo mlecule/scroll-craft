@@ -26,7 +26,10 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
 page.on("console", (m) => { if (m.type() === "error" && !/favicon/.test(m.text())) errors.push("console: " + m.text()); });
-page.on("requestfailed", (r) => errors.push("requestfailed: " + r.url()));
+// A request the browser itself cancelled (Firefox and WebKit report this when the preview frame reloads while a cached file is
+// being revalidated) is recorded as a note, not an error: the frame still has to mount and draw, which is checked separately.
+const aborted = [];
+page.on("requestfailed", (r) => { const why = (r.failure() && r.failure().errorText) || ""; if (/ABORT|cancel/i.test(why)) aborted.push(r.url() + " :: " + why); else errors.push("requestfailed: " + r.url() + " :: " + why); });
 page.on("response", (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) errors.push(`http ${r.status()}: ${r.url()}`); });
 await page.goto(`${BASE}/wp-admin/edit.php?post_type=scroll_craft_scene&page=scroll-craft-templates`, { waitUntil: "load" });
 const ids = await page.$$eval(".scroll-craft-card", (a) => a.map((c) => c.getAttribute("data-id")));
@@ -78,7 +81,7 @@ for (const id of ids) {
 }
 // switching between templates without closing in between is covered by the loop; the final line is the matrix
 const failed = rows.filter((r) => !r.ok);
-console.log(JSON.stringify({ browser: KIND, device: DEV, total: rows.length, passed: rows.length - failed.length, failed: failed.map((r) => r.id) }));
+console.log(JSON.stringify({ browser: KIND, device: DEV, cancelledRequestsIgnored: aborted.length, total: rows.length, passed: rows.length - failed.length, failed: failed.map((r) => r.id) }));
 fs.writeFileSync(process.env.SC_OUT || `template-previews-${KIND}-${DEV}.json`, JSON.stringify(rows, null, 1));
 await browser.close();
 process.exit(failed.length ? 1 : 0);

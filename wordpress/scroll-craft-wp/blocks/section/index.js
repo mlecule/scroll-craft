@@ -398,6 +398,15 @@
 		return el( props.tag, common );
 	}
 
+	/* In the block editor MediaUploadCheck asks the core data store whether this person may upload. The Studio is a plain admin page where
+	   that question never gets an answer (so the Choose and Replace buttons never appeared); there the server has already said, in the
+	   page's own settings, whether the person has the upload_files capability. */
+	function studioUploadCheck() {
+		var st = window.ScrollCraftStudio;
+		if ( ! st ) { return be.MediaUploadCheck; }
+		return function ( p ) { return st.canUpload ? el( Fragment, null, p.children ) : null; };
+	}
+
 	function MediaPicker( props ) {
 		var media = useSelect(
 			function ( select ) {
@@ -414,7 +423,7 @@
 			el( 'p', { style: { margin: '0 0 4px', fontWeight: 600 } }, props.label ),
 			el( 'p', { style: { margin: '0 0 6px', fontSize: '12px' } }, label ),
 			el(
-				be.MediaUploadCheck,
+				studioUploadCheck(),
 				null,
 				el( be.MediaUpload, {
 					allowedTypes: props.allowedTypes,

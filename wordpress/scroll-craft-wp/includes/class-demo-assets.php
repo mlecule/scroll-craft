@@ -34,16 +34,25 @@ final class Demo_Assets {
 
 	/**
 	 * Which sample media each template uses. bg: background picture. video: scroll video (its cover picture comes from the
-	 * manifest). layers: layer index => picture.
+	 * manifest). layers: layer index => picture. overlay: how much a bright background picture is darkened (0 to 0.85).
 	 *
 	 * @var array<string,array<string,mixed>>
 	 */
 	private const PLAN = array(
 		'hero-banner'            => array( 'bg' => 'ridge-sunrise' ),
 		'hero-cinematic-dark'    => array( 'bg' => 'garage-night' ),
-		'hero-with-actions'      => array( 'bg' => 'resort-sunset' ),
-		'parallax-imagery'       => array( 'bg' => 'lake-peyto' ),
-		'image-reveal'           => array( 'bg' => 'infinity-sea' ),
+		'hero-with-actions'      => array(
+			'bg'      => 'resort-sunset',
+			'overlay' => 0.5,
+		),
+		'parallax-imagery'       => array(
+			'bg'      => 'lake-peyto',
+			'overlay' => 0.5,
+		),
+		'image-reveal'           => array(
+			'bg'      => 'infinity-sea',
+			'overlay' => 0.55,
+		),
 		'product-showcase'       => array( 'bg' => 'headphones-dark' ),
 		'product-three-benefits' => array( 'bg' => 'headphones-tan' ),
 		'pinned-storytelling'    => array( 'bg' => 'sunrise-hiker' ),
@@ -202,6 +211,9 @@ final class Demo_Assets {
 					)
 				);
 				unset( $scene['background']['want'] );
+				if ( isset( $plan['overlay'] ) ) {
+					$scene['background']['overlay'] = (float) $plan['overlay']; // A bright sample picture is darkened so the words stay readable.
+				}
 			}
 		}
 		if ( isset( $plan['video'] ) ) {

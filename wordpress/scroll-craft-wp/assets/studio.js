@@ -28,6 +28,11 @@
 	var c = wp.components;
 	var api = wp.apiFetch;
 	var NS = '/scroll-craft/v1';
+	/* Outside the block editor nothing supplies the Media Library dialog to the block editor's MediaUpload, so the Choose and Replace
+	   buttons were missing. The Studio supplies it from @wordpress/media-utils (wp_enqueue_media() loads the dialog itself). */
+	if ( wp.hooks && wp.mediaUtils && wp.mediaUtils.MediaUpload ) {
+		wp.hooks.addFilter( 'editor.MediaUpload', 'scroll-craft/studio-media-upload', function () { return wp.mediaUtils.MediaUpload; } );
+	}
 	var urls = cfg.urls || {};
 
 	if ( ! P || ! wp.blocks || ! wp.blockEditor ) {
@@ -406,8 +411,8 @@
 					if ( ! live || ! inst.current ) { return; }
 					if ( ! r.ok || ! r.html ) {
 						nt[ 1 ]( r.ok ? __( 'Nothing to show yet: every piece is hidden or empty.', 'scroll-craft-wp' ) : __( 'Some settings cannot be shown yet: ', 'scroll-craft-wp' ) + ( r.errors || [] ).slice( 0, 2 ).map( function ( e ) { return e.message; } ).join( ' ' ) );
-						inst.current.render( '', 1 );
-						return;
+						if ( r.ok ) { inst.current.render( '', 1 ); }
+						return; /* an invalid scene keeps the last good picture on screen, with the reason above it */
 					}
 					nt[ 1 ]( '' );
 					inst.current.render( r.html, latest.current.editMode ? 1 : latest.current.position );
@@ -635,7 +640,7 @@
 		var ctx = props.ctx;
 		var layers = ctx.layers;
 		function add( type ) {
-			var row = type === 'heading' ? { type: 'heading', text: __( 'New heading', 'scroll-craft-wp' ), level: 2 } : type === 'button' ? { type: 'button', text: __( 'Button', 'scroll-craft-wp' ), url: '#' } : type === 'image' ? { type: 'image', hidden: true, text: '' } : type === 'stat' ? { type: 'stat', value: 100, text: __( 'What it counts', 'scroll-craft-wp' ) } : { type: 'text', text: __( 'New text', 'scroll-craft-wp' ) };			if ( isFree( ctx.scene ) ) {
+			var row = type === 'heading' ? { type: 'heading', text: __( 'New heading', 'scroll-craft-wp' ), level: 2 } : type === 'button' ? { type: 'button', text: __( 'Button', 'scroll-craft-wp' ), url: '#top' } : type === 'image' ? { type: 'image', hidden: true, text: '' } : type === 'stat' ? { type: 'stat', value: 100, text: __( 'What it counts', 'scroll-craft-wp' ) } : { type: 'text', text: __( 'New text', 'scroll-craft-wp' ) };			if ( isFree( ctx.scene ) ) {
 				// New pieces land near the middle, each a little lower than the last, so they never hide one another completely.
 				var k = layers.length;
 				row.x = 50; row.y = clampN( 30 + ( k % 6 ) * 10, 10, 90 );
@@ -814,6 +819,8 @@
 		function onSelectPiece( i ) { if ( i >= 0 ) { ctx.setSelected( i ); } }
 		var free = isFree( scene );
 		var editing = free && mode === 'advanced' && editMode;
+		/* Selecting a piece brings its Layout and position to the top of the settings, where people look first. */
+		useEffect( function () { var a = document.querySelector( '.sc-right' ); if ( a && free && mode === 'advanced' ) { a.scrollTop = 0; } }, [ ctx.selected, free, mode ] );
 
 		function notify( msg ) { nt[ 1 ]( msg ); clearTimeout( notify.t ); notify.t = setTimeout( function () { nt[ 1 ]( '' ); }, 6000 ); }
 
@@ -928,13 +935,13 @@
 									el( 'label', { htmlFor: 'sc-pos' }, __( 'Scroll position', 'scroll-craft-wp' ) ),
 									el( 'input', { id: 'sc-pos', type: 'range', min: 0, max: 100, value: Math.round( ctx.position * 100 ), onChange: function ( e ) { ctx.setPlaying( false ); ctx.setPosition( parseInt( e.target.value, 10 ) / 100 ); } } ),
 									el( 'output', { htmlFor: 'sc-pos' }, Math.round( ctx.position * 100 ) + '%' ) ) ),
-					! editing ? el( 'p', { className: 'sc-hint' }, __( 'This is the real animation. Drag the slider to scroll through it, or press Play.', 'scroll-craft-wp' ) ) : null ),
+					! editing ? el( 'p', { className: 'sc-hint' }, mode === 'advanced' ? __( 'This is the real animation. Drag the playhead in the timeline below to scroll through it, or press Play.', 'scroll-craft-wp' ) : __( 'This is the real animation. Drag the slider to scroll through it, or press Play.', 'scroll-craft-wp' ) ) : null ),
 				el( 'aside', { className: 'sc-right', 'aria-label': __( 'Settings', 'scroll-craft-wp' ) },
 					mode === 'beginner'
 						? el( BeginnerPanel, { ctx: ctx, notify: notify, goAdvanced: function () { setMode( 'advanced' ); } } )
 						: el( 'div', { className: 'sc-advanced' }, el( LayoutPanel, { ctx: ctx, notify: notify } ), el( P.Inspector, { ctx: ctx } ) ) ) ),
 			mode === 'advanced' ? el( 'footer', { className: 'sc-timeline', 'aria-label': __( 'Timeline', 'scroll-craft-wp' ) },
-				el( P.Timeline, { layers: ctx.layers, span: ctx.spanFor( ctx.device ), device: ctx.device, selected: ctx.selected, position: ctx.position, onChange: ctx.onTimeline, onSeek: function ( p ) { ctx.setPlaying( false ); ctx.setPosition( p ); }, onSelect: ctx.setSelected } ) ) : null,
+				el( P.Timeline, { layers: ctx.layers, span: ctx.spanFor( ctx.device ), device: ctx.device, selected: ctx.selected, position: ctx.position, onChange: ctx.onTimeline, onSeek: function ( p ) { ctx.setPlaying( false ); ctx.setPosition( p ); if ( free && editMode ) { em[ 1 ]( false ); } }, onSelect: ctx.setSelected } ) ) : null,
 			dialog === 'help' ? el( HelpDialog, { onClose: function () { dlg[ 1 ]( '' ); } } ) : null,
 			dialog === 'use' ? el( UseDialog, { onClose: function () { dlg[ 1 ]( '' ); }, status: postStatus, busy: saveState === 'saving', dirty: dirty, scene: scene, onPublish: publish } ) : null,
 			dialog === 'name' ? el( Dialog, { title: __( 'Welcome to the Studio', 'scroll-craft-wp' ), onClose: function () { dlg[ 1 ]( '' ); } },

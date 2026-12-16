@@ -9,6 +9,7 @@ import path from "node:path";
 import { createRequire } from "node:module";
 const require = createRequire(new URL("../../package.json", import.meta.url));
 const pw = require("playwright-core");
+const AXE = (() => { try { return fs.readFileSync(require.resolve("axe-core/axe.min.js"), "utf8"); } catch { return null; } })();
 const BASE = process.env.SC_WP_BASE || "http://wordpress-plugin-lab.local";
 const SHOTS = process.env.SC_WP_SHOTS || "";
 const which = process.env.SC_BROWSER || "chromium";
@@ -55,6 +56,11 @@ try {
   await sleep(300);
   check("selecting a box in the preview selects the layer in the list and shows Layout and position", (await page.locator(".sc-lay").count()) === 1 && (await page.locator(".sc-box.is-on").count()) === 1);
   await shot("selected-with-handles");
+  if (AXE) {
+    await page.evaluate(AXE);
+    const v = await page.evaluate(async () => (await window.axe.run("#wpbody-content", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] } })).violations.map((x) => ({ id: x.id, n: x.nodes.length, first: x.nodes[0] && x.nodes[0].target.join(" ").slice(0, 100) })));
+    check("axe: the free-layout Studio (piece selected, handles shown) has no WCAG 2.1 A/AA violations", v.length === 0, JSON.stringify(v));
+  }
   const startX = await page.getByLabel(/Across: distance from the left/).first().inputValue();
 
   // 3. drag
@@ -122,7 +128,15 @@ try {
 
   // 10. timeline playhead and the preview's scroll position are one control
   await page.getByRole("button", { name: /Preview animation/ }).click(); await sleep(1500);
-  const sliders = await page.locator("input[type=range]").evaluateAll((els) => els.filter((e) => e.closest(".sc-timeline,.sc-scrub")).length);
+  const ph = page.locator(".sc-timeline input[type=range]").first();
+  await ph.fill("70"); await sleep(700);
+  const readout = await page.locator(".sc-scrub__pos output").innerText();
+  const slidersInScrub = await page.locator(".sc-scrub input[type=range]").count();
+  check("one scroll-position control: the timeline playhead and the preview readout agree, and the Studio adds no second slider", readout === "70%" && slidersInScrub === 0, `readout ${readout}, extra sliders ${slidersInScrub}`);
+  await page.getByRole("button", { name: /Edit layout/ }).click(); await sleep(500);
+  await ph.fill("20"); await sleep(600);
+  check("moving the playhead while editing the layout switches to the animation preview", (await page.locator(".sc-box").count()) === 0);
+  await page.getByRole("button", { name: /Preview animation/ }).click(); await sleep(500);
   check("Preview animation mode shows the real animation", (await page.locator(".sc-box").count()) === 0);
   await shot("preview-animation-mode");
   await page.getByRole("button", { name: /Edit layout/ }).click(); await sleep(1200);

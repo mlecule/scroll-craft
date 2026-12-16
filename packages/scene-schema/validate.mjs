@@ -12,6 +12,8 @@
  * scale, statistic layout, split proportion, picture ratio and height, portable heading and body typography),
  * background `want` (a picture or video still to be attached after an import), layer `together` (share the
  * previous piece's step), `x` `y` `w` (placement of a picture), `textSize`, `align` and stat `prefix`.
+ * New in 5 (1.0.0-rc.4): layout `free`: every piece may be placed (`x` `y` `w`), turned (`rot`), anchored (`anchor`), faded
+ * (`opacity`) and coloured (`color`), with `tablet` and `mobile` overrides of `x` `y` `w` `rot` `textSize` `anchor`.
  * Keys from a newer version are refused in an older document, so a document can
  * never claim to be version 2 while needing a version 3 reader. `minimalVersion()`
  * returns the lowest version that can express a scene: editors save that, so

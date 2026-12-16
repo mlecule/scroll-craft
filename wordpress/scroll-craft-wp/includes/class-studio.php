@@ -319,7 +319,7 @@ final class Studio {
 			wp_enqueue_style( generate_block_asset_handle( Block::NAME, 'editorStyle', $i ) );
 		}
 		wp_enqueue_style( 'scroll-craft-wp-studio', SCROLL_CRAFT_WP_URL . 'assets/studio.css', array( 'wp-components' ), Assets::version( 'assets/studio.css' ) );
-		wp_enqueue_script( self::SCRIPT, SCROLL_CRAFT_WP_URL . 'assets/studio.js', array( $block_script, 'wp-element', 'wp-components', 'wp-i18n', 'wp-api-fetch', 'wp-blocks', 'wp-block-editor', 'wp-data', 'wp-core-data' ), Assets::version( 'assets/studio.js' ), array( 'in_footer' => true ) );
+		wp_enqueue_script( self::SCRIPT, SCROLL_CRAFT_WP_URL . 'assets/studio.js', array( $block_script, 'wp-element', 'wp-components', 'wp-i18n', 'wp-api-fetch', 'wp-blocks', 'wp-block-editor', 'wp-data', 'wp-core-data', 'wp-hooks', 'wp-media-utils' ), Assets::version( 'assets/studio.js' ), array( 'in_footer' => true ) );
 		wp_set_script_translations( self::SCRIPT, 'scroll-craft-wp' );
 		$id = self::requested_scene();
 		wp_add_inline_script( self::SCRIPT, 'window.ScrollCraftStudio=' . wp_json_encode( self::studio_config( $id ) ) . ';', 'before' );
@@ -349,6 +349,7 @@ final class Studio {
 			'mode'       => 'advanced' === $mode ? 'advanced' : 'beginner',
 			'canPublish' => $can_pub,
 			'needs'      => is_array( $needs ) ? $needs : array(),
+			'canUpload'  => current_user_can( 'upload_files' ),
 			'elementor'  => defined( 'ELEMENTOR_VERSION' ),
 			'urls'       => array(
 				'templates' => self::url( self::PAGE_TEMPLATES ),

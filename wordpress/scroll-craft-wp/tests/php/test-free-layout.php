@@ -72,3 +72,11 @@ ok( ! str_contains( Renderer::render( $stage['scene'], $m ), 'scroll-craft__slot
 ok( str_contains( $html, '--sc-ax-m:50' ) && str_contains( $html, '--sc-ay-m:0' ) && str_contains( $html, 'scroll-craft__slot--hm-c' ), 'free: a per-device anchor sets that device\'s origin and its text alignment class' );
 ok( ! str_contains( $html, '--sc-ax-t' ), 'free: a device with no anchor of its own emits nothing (it follows the larger screen)' );
 ok( ! $val( $free( array( array( 'type' => 'text', 'text' => 'x', 'mobile' => array( 'anchor' => 'nowhere' ) ) ) ) )['ok'], 'free: a device anchor must be one of the nine' );
+
+// Exports strip media; that must keep a free scene a free (version 5) scene, with its placement, and re-validate.
+$with_bg = $val( $free( array( array( 'type' => 'heading', 'text' => 'Hi', 'x' => 10, 'y' => 20, 'rot' => 4 ), array( 'type' => 'image', 'text' => '', 'image' => 7, 'alt' => 'A', 'x' => 70, 'y' => 50 ) ), array( 'background' => array( 'type' => 'image', 'image' => 7, 'overlay' => 0.3 ) ) ) );
+ok( $with_bg['ok'], 'free: a free scene with a picture background is valid', wp_json_encode( $with_bg['errors'] ?? null ) );
+$stripped = Scene::strip_media( Scene::to_input( $with_bg['scene'] ) );
+$back     = $val( $stripped );
+ok( 5 === $stripped['version'] && $back['ok'], 'free: stripping media (export, presets) keeps version 5 so the exported scene still imports', wp_json_encode( $back['errors'] ?? null ) );
+ok( $back['ok'] && 'free' === $back['scene']['layout'] && 10.0 === (float) $back['scene']['layers'][0]['x'] && 4.0 === (float) $back['scene']['layers'][0]['rot'] && 'image' === ( $back['scene']['background']['want'] ?? '' ), 'free: placement and the still-needs-a-picture marker survive stripping' );
