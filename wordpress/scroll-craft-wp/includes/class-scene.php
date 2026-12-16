@@ -23,7 +23,7 @@ final class Scene {
 
 	/**
 	 * Versions this validator reads. 1 is Scroll Craft 0.1.x and 0.2.0 content, 2 is 0.3.x, 3 is 0.4.0 to 1.0.0-rc.1,
-	 * 4 adds the layout, typography and grouping controls of 1.0.0-rc.2.
+	 * 4 adds the layout, typography and grouping controls of 1.0.0.
 	 */
 	public const SUPPORTED_VERSIONS = array( 1, 2, 3, 4 );
 

@@ -343,7 +343,7 @@
 
 /*
  * ------------------------------------------------------------------------------------------
- * 1.0.0-rc.2, scene version 4: layout, typography and grouping controls.
+ * 1.0.0, scene version 4: layout, typography and grouping controls.
  * Every rule below is opt-in through a class or custom property the renderer only writes when
  * the scene sets the matching option, so scenes saved before rc.2 render exactly as before.
  * Tablet and mobile use the same breakpoints as the scroll length (1024 and 767 px).

@@ -1,6 +1,6 @@
 # Demonstration URLs
 
-Base: `http://wordpress-plugin-lab.local` (LocalWP, Hello Elementor + Elementor Free + Scroll Craft 1.0.0-rc.1). The lab must be running in LocalWP. Pages are addressed by slug; the IDs are those of the evidence run of 2026-12-14 and change when the seed is re-run.
+Base: `http://wordpress-plugin-lab.local` (LocalWP, Hello Elementor + Elementor Free + Scroll Craft 1.0.0). The lab must be running in LocalWP. Pages are addressed by slug; the IDs are those of the evidence run of 2026-12-14 and change when the seed is re-run.
 
 ## Showcase (in the navigation)
 

@@ -1,4 +1,4 @@
-# Scroll Craft for WordPress: developer guide (1.0.0-rc.2)
+# Scroll Craft for WordPress: developer guide (1.0.0)
 
 ## One pipeline
 
@@ -55,7 +55,7 @@ Not stable: PHP class names and methods under `includes/` (internal), CSS class 
 | `php wordpress/scroll-craft-wp/tests/php/run.php` | unit tests, simulated WordPress (481 checks) |
 | `npm test` | schema parity, ZIP, renderer in a browser, timeline component, HTML export, error comparison |
 | `wp eval-file tests/wp/seed/test-library-security.php` | real-WordPress security suite with synthetic users (62 checks); also runs in CI |
-| `node tests/wp/editor-lifecycle.mjs` / `editor-visual.mjs` / `block-editor.mjs` | real Elementor and Gutenberg editors |
+| `node tests/wp/editor-lifecycle.mjs` / `editor-visual.mjs` / `block-editor.mjs` | real Elementor and Gutenberg editors. **Re-run the seed script between `editor-lifecycle.mjs` and `editor-visual.mjs`**: the lifecycle test adds a widget and saves the page, so `editor-visual.mjs` on the same page sees two widgets and fails three instance-count checks (seen on 2026-12-15; fresh seed: 21/21). Cookies for the browser scripts last one hour. |
 | `node tests/wp/widget-matrix.mjs` | front end across themes, viewports, reduced motion, no-JS |
 
 Mutation checks: the security suite was run against seven deliberate breaks of the permission, ownership, media and draft protections; each is caught (and one initially survived, which added the MIME cases).

@@ -50,3 +50,22 @@ What the fork shows:
 All of these, in order: (1) the owner decides the anonymous-maintainer and update-channel risk is acceptable for an isolated, non-public lab; (2) the CVE's mechanism is read from the primary advisory and shown closed in 4.4.2 (or the lab never creates a Form with an upload field and the Forms module is disabled, which limits but does not remove the exposure); (3) the updater is neutralised (`auto_update_plugin` false, plus blocking `api.github.com` / `raw.githubusercontent.com` update checks while it is installed). Then: snapshot, install the verified asset, record network behaviour, test, restore the snapshot. Never on a client or production site.
 
 Tracked as SC-07 in the central backlog.
+
+## Re-check for the 1.0.0 release validation (2026-12-15)
+
+**Outcome unchanged: not installed, not activated, compatibility untested.** Nothing was installed or downloaded for this re-check; only the public GitHub release list and commit list were read.
+
+- Latest release is still **v4.4.2 (2026-11-27)**; the previous ones are v4.4.0 (2026-11-11) and v4.3.2 (2026-10-22). The newest commit is the v4.4.2 tag. So the package evaluated above is still the current one, and its recorded SHA-256 (`9e0b51e4…6097531`) still applies.
+- No new information about the maintainers, a signed release, a checksum file or the legal status of the derivative was found, so none of the concerns below is resolved.
+
+**Concerns that need an owner decision before PRO Elements is installed anywhere in the lab** (these are the same as above, restated as decisions):
+
+1. **Provenance.** Anonymous maintainers; no second independent confirmation that this repository is the official continuation.
+2. **Update channel.** The updater installs from a GitHub archive with no checksum or signature verification. Whoever controls that account controls every site that runs it.
+3. **Licensing.** A GPLv3 derivative of Elementor Pro by Elementor Ltd. with "Modifications Copyright PRO Elements team"; GitHub's detector reports `NOASSERTION`; the legal status is a question for the owner (or counsel), not for a test.
+4. **Retained calls to Elementor's servers** in the licence code (not observed at run time).
+5. **Security history.** The reported upload flaw in Elementor Pro's Forms module (CVE-2026-32475) looks closed in 4.4.2 by reading the code only; the primary advisory could not be read and nothing was run.
+
+**What Scroll Craft's release needs from this:** nothing. Scroll Craft has no dependency on Elementor Pro or PRO Elements; the Elementor widget is built on Elementor Free's public widget API (tested on 3.28.4 and 4.4.3), and the plugin makes no Pro-only calls. PRO Elements compatibility is therefore labelled **untested** in `docs/COMPATIBILITY.md` and in the release report, not "supported".
+
+**Options for the owner** (recommended first): (a) leave it untested and say so (no action); (b) approve a time-boxed test in a **disposable wp-env** (not the shared lab), with automatic updates off and `api.github.com` / `raw.githubusercontent.com` blocked for the duration, then delete the environment; (c) approve installation in the shared lab with the same safeguards after a snapshot. Elementor Pro itself is a paid product and was not purchased.

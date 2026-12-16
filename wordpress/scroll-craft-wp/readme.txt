@@ -4,7 +4,7 @@ Tags: scroll, animation, block, parallax, video
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.0.0-rc.2
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -46,6 +46,9 @@ The plugin makes no outbound requests and stores no visitor data.
 Deleting the plugin removes only its own option. Your pages and saved scenes are kept. To also delete saved scenes, add `define( 'SCROLL_CRAFT_WP_DELETE_DATA', true );` to wp-config.php before deleting the plugin.
 
 == Changelog ==
+
+= 1.0.0 =
+* First stable release. Same as 1.0.0-rc.2 plus one fix: if a browser cannot play a scroll-controlled video, the cover picture now stays visible instead of a black stage (engine 1.1.0). See docs/RELEASE-NOTES-1.0.0.md.
 
 = 1.0.0-rc.2 =
 * Release candidate 2: resolves the findings of the product showcase. See docs/RELEASE-NOTES-1.0.0-rc.2.md.

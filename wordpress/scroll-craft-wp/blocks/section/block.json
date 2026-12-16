@@ -2,7 +2,7 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "scroll-craft/section",
-	"version": "1.0.0-rc.2",
+	"version": "1.0.0",
 	"title": "Scroll Craft Section",
 	"category": "design",
 	"icon": "images-alt2",

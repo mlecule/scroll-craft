@@ -1,11 +1,11 @@
-# Scenes: format versions, import/export and the HTML Edition bridge (Scroll Craft 1.0.0-rc.2)
+# Scenes: format versions, import/export and the HTML Edition bridge (Scroll Craft 1.0.0)
 
 ## Scene schema versions
 
 | Version | Status | What it adds |
 |---|---|---|
 | 1 | valid forever | Everything shipped in 0.1.x and 0.2.0 |
-| 4 | current (1.0.0-rc.2) | root `design` (see below); typography keys on every text piece; `background.want`; layer keys `together`, `x`, `y`, `w`, `textSize`, `align`, stat `prefix`. A scene is saved as the lowest version that can express it, so a scene that uses none of these stays version 3 (or lower) and opens in older plugins. |
+| 4 | current (1.0.0) | root `design` (see below); typography keys on every text piece; `background.want`; layer keys `together`, `x`, `y`, `w`, `textSize`, `align`, stat `prefix`. A scene is saved as the lowest version that can express it, so a scene that uses none of these stays version 3 (or lower) and opens in older plugins. |
 | 3 | valid (0.4.0 to rc.1) | root `layout` (stage, hero, cta, split, gallery, horizontal, sequence, typographic, parallax, product, reveal), `motionControl` and `inlineFormat` (booleans); layer types `image` (a picture: `image` attachment, `alt` or `decorative`, `direction`, `depth`, `scaleTo`, `rotateTo`, caption in `text`) and `stat` (a number that counts up: `value`, `suffix`, label in `text`); per-layer `ease` and `fx`. Version 3 keys are refused in version 1 and 2 documents. **Rollback safety:** a scene that uses none of these is saved as version 2, so 0.3.x can still read it. A picture layer with no file yet may be saved as a hidden placeholder, which is how presets and imports leave pictures for the person to add. |
 | 2 | valid (0.3.0) | per-layer `name` (editor label, at most 60 plain characters) and `hidden` (boolean); root `spans` `{tablet, mobile}` (per-device scroll length) |
 

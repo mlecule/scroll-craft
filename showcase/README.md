@@ -1,12 +1,12 @@
 # Scroll Craft product showcase (Plugin Lab)
 
-A professional demonstration site inside the shared **WordPress Plugin Lab** (LocalWP, `http://wordpress-plugin-lab.local`). It shows what Scroll Craft 1.0.0-rc.1 can do on realistic commercial pages, and it doubles as a product-evaluation harness: every animation is a **native setting of the Scroll Craft Elementor widget**. There is no custom JavaScript, no GSAP, no Slider Revolution and no other animation library. The only custom CSS on the site styles the Hello Elementor header and footer (WordPress Additional CSS).
+A professional demonstration site inside the shared **WordPress Plugin Lab** (LocalWP, `http://wordpress-plugin-lab.local`). It shows what Scroll Craft 1.0.0 can do on realistic commercial pages, and it doubles as a product-evaluation harness: every animation is a **native setting of the Scroll Craft Elementor widget**. There is no custom JavaScript, no GSAP, no Slider Revolution and no other animation library. The only custom CSS on the site styles the Hello Elementor header and footer (WordPress Additional CSS).
 
 Findings, defects and the evaluation are in [`docs/FINDINGS.md`](docs/FINDINGS.md). All URLs are in [`docs/DEMO-URLS.md`](docs/DEMO-URLS.md).
 
 ## Stack
 
-Hello Elementor 3.5.2 (active theme) + Elementor Free 4.4.3 + Scroll Craft 1.0.0-rc.1. Nothing else is needed. Wordfence stays installed and inactive. PRO Elements is not installed.
+Hello Elementor 3.5.2 (active theme) + Elementor Free 4.4.3 + Scroll Craft 1.0.0. Nothing else is needed. Wordfence stays installed and inactive. PRO Elements is not installed.
 
 ## Site structure
 

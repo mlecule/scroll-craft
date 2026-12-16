@@ -8,7 +8,7 @@
  * New in 3: root `layout` and `motionControl`; layer `ease` and `fx`; layer
  * types `image` and `stat` with their own keys (`image`, `alt`, `decorative`,
  * `direction`, `depth`, `scaleTo`, `rotateTo`, `value`, `suffix`).
- * New in 4 (1.0.0-rc.2): root `design` (vertical and responsive text position, text width, relative type
+ * New in 4 (1.0.0): root `design` (vertical and responsive text position, text width, relative type
  * scale, statistic layout, split proportion, picture ratio and height, portable heading and body typography),
  * background `want` (a picture or video still to be attached after an import), layer `together` (share the
  * previous piece's step), `x` `y` `w` (placement of a picture), `textSize`, `align` and stat `prefix`.

@@ -21,7 +21,9 @@ test.afterEach(async () => { for (const c of opened.splice(0)) await c().catch((
 // Records what the page's code does through the APIs that need explicit cleanup.
 const PROBE = `(() => {
   const P = window.__probe = { listeners: [], pendingRaf: new Map(), observers: [], created: [], revoked: [] };
-  const key = (t, type, fn, o) => ({ t, type, fn, cap: typeof o === "boolean" ? o : !!(o && o.capture), once: !!(o && typeof o === "object" && o.once) });
+  const ids = new WeakMap(); let nextId = 0;
+  const fid = (fn) => { if (!ids.has(fn)) ids.set(fn, ++nextId); return ids.get(fn); };
+  const key = (t, type, fn, o) => ({ t, type, fn, id: fid(fn), cap: typeof o === "boolean" ? o : !!(o && o.capture), once: !!(o && typeof o === "object" && o.once) });
   const add = EventTarget.prototype.addEventListener, rem = EventTarget.prototype.removeEventListener;
   EventTarget.prototype.addEventListener = function (type, fn, o) {
     if ((this === window || this === document) && fn) { const k = key(this, type, fn, o); if (!k.once) P.listeners.push(k); }
@@ -68,6 +70,9 @@ async function open(markup, { reducedMotion = "no-preference", route } = {}) {
 
 const snapshot = (p) => p.evaluate(() => ({
   listeners: window.__probe.listeners.length,
+  // identity of every registered window/document listener (target, type, capture, function): a count alone cannot tell
+  // "the instance leaked one" from "an engine-wide one-shot listener removed itself meanwhile"
+  listenerKeys: window.__probe.listeners.map((k) => (k.t === window ? "window" : "document") + ":" + k.type + ":" + (k.cap ? "capture" : "bubble") + ":#" + k.id),
   rafs: window.__probe.pendingRaf.size,
   liveObservers: window.__probe.observers.filter((o) => o.__live).length,
   created: window.__probe.created.length, revoked: window.__probe.revoked.length,
@@ -83,12 +88,39 @@ test("destroy() removes every window/document listener, frame callback and obser
   assert.ok(during.liveObservers > before.liveObservers, "sanity: mounting creates observers");
   await t.p.evaluate(() => window.__api.destroy());
   const after = await snapshot(t.p);
-  assert.equal(after.listeners, before.listeners, "window/document listeners left behind after destroy()");
+  // Compare identities, not counts. The engine's clip gate holds one window scroll listener from script load that removes
+  // itself once the page has been idle 3 s (or on the first scroll); a slow machine can cross that moment between the two
+  // snapshots, so the count may fall. What must never happen is a listener the instance added surviving destroy().
+  const leaked = after.listenerKeys.filter((k) => !before.listenerKeys.includes(k));
+  assert.deepEqual(leaked, [], "window/document listeners left behind after destroy()");
   assert.equal(after.rafs, 0, "a frame callback is still pending after destroy()");
   assert.equal(after.liveObservers, before.liveObservers, "an observer was not disconnected by destroy()");
   // and nothing wakes up later
   await t.p.waitForTimeout(250);
   assert.equal((await snapshot(t.p)).rafs, 0, "the frame loop restarted after destroy()");
+  assert.deepEqual(t.errors, []);
+  await t.close();
+});
+
+// Regression for the intermittent Windows CI failure ("window/document listeners left behind after destroy(): 0 !== 1").
+// The failure was the test's, not the engine's: its before-count included the clip gate's one-shot scroll listener, which
+// removed itself during the test on a slow runner. Here the gate is opened deterministically between the snapshots.
+test("destroy() cleanup is judged by listener identity: the clip gate removing its own listener is not a leak, and a real leak is still caught", { skip: SKIP }, async () => {
+  const t = await open(section("v1"));
+  const before = await snapshot(t.p);
+  const gate = before.listenerKeys.filter((k) => k.startsWith("window:scroll:capture:"));
+  assert.equal(gate.length, 1, "sanity: the clip gate's capture scroll listener is registered at load");
+  await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); window.dispatchEvent(new Event("scroll")); }); // opens the gate
+  await settle(t.p, 100);
+  await t.p.evaluate(() => window.__api.destroy());
+  const after = await snapshot(t.p);
+  assert.equal(after.listeners, before.listeners - 1, "the gate listener, and only that, is gone");
+  assert.deepEqual(before.listenerKeys.filter((k) => !after.listenerKeys.includes(k)), gate, "exactly the gate listener disappeared");
+  assert.deepEqual(after.listenerKeys.filter((k) => !before.listenerKeys.includes(k)), [], "nothing was added and left behind");
+  // a genuine leak must still be reported: add a listener the way a leaking instance would and apply the same judgement
+  await t.p.evaluate(() => window.addEventListener("resize", window.__leak = () => {}, { passive: true }));
+  const leaky = await snapshot(t.p);
+  assert.equal(leaky.listenerKeys.filter((k) => !before.listenerKeys.includes(k)).length, 1, "the identity comparison reports a surviving listener");
   assert.deepEqual(t.errors, []);
   await t.close();
 });
@@ -133,6 +165,54 @@ test("a clip fetch that is still in flight when destroy() runs never attaches or
   assert.equal(s.created, 0, "a blob URL was created after destroy()");
   assert.equal(await t.p.evaluate(() => document.querySelector("#v1 video").hasAttribute("src")), false);
   assert.deepEqual(t.errors, []);
+  await t.close();
+});
+
+// A clip the browser cannot decode (corrupt file, unsupported codec, a browser that refuses blob media) must leave the cover
+// picture on screen. Found by the final cross-browser validation: the reveal timer used to show the dead <video> after 2.5 s
+// regardless, hiding the poster behind a black element. Markup with a real poster element, as the WordPress and HTML editions emit.
+const withPoster = (markup) => markup.replace('<div class="sc-stage">', '<div class="sc-stage"><img class="sc-stage__poster" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAUEBAAAACwAAAAAAQABAAACAkQBADs=">');
+const posterState = (p) => p.evaluate(() => {
+  const v = document.querySelector("#v1 video"), host = document.querySelector("#v1 .sc-stage"), poster = document.querySelector("#v1 .sc-stage__poster");
+  return { videoError: v.error ? v.error.code : 0, clipClassOnHost: host.classList.contains("sc-has-clip") || document.getElementById("v1").classList.contains("sc-has-clip"), clipClassOnVideo: v.classList.contains("sc-has-clip"),
+    videoOpacity: getComputedStyle(v).opacity, posterOpacity: getComputedStyle(poster).opacity };
+});
+
+test("a clip that cannot be decoded leaves the cover picture showing (no black stage after the reveal timer)", { skip: SKIP }, async () => {
+  const t = await open(withPoster(section("v1", { withVideo: true })), { route: (route) => route.fulfill({ status: 200, contentType: "video/mp4", body: Buffer.alloc(200000, 7) }) });
+  await t.p.evaluate(() => { window.__decodeErrors = []; document.addEventListener("error", (e) => { if (e.target && e.target.tagName === "VIDEO") window.__decodeErrors.push(e.target.error ? e.target.error.code : -1); }, true); });
+  await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); window.dispatchEvent(new Event("scroll")); });
+  await t.p.waitForFunction(() => window.__probe.created.length > 0, null, { timeout: 8000 });
+  await t.p.waitForTimeout(3300); // past the 2.5 s "never wait for an event" reveal timer and the 380 ms fade
+  const s = await posterState(t.p);
+  assert.ok((await t.p.evaluate(() => window.__decodeErrors)).length > 0, "sanity: the browser really did fail to decode the clip");
+  assert.equal(s.clipClassOnHost, false, "the stage was still marked as showing a clip");
+  assert.equal(s.clipClassOnVideo, false, "the dead video element was still marked as showing a clip");
+  assert.equal(s.videoOpacity, "0", "the dead video is visible");
+  assert.equal(s.posterOpacity, "1", "the cover picture was hidden behind a clip that never decoded");
+  // nothing leaks: the blob URL of the failed clip is released
+  const { created, revoked } = await t.p.evaluate(() => ({ created: window.__probe.created.slice(), revoked: window.__probe.revoked.slice() }));
+  for (const u of created) assert.ok(revoked.includes(u), `blob URL ${u} of the failed clip was not revoked`);
+  // and teardown after a failure still works and does not throw
+  assert.equal(await t.p.evaluate(() => { try { window.__api.destroy(); return "ok"; } catch (e) { return String(e); } }), "ok");
+  assert.deepEqual(t.errors, []);
+  await t.close();
+});
+
+test("a healthy clip still replaces the cover picture (control for the failure test above)", { skip: SKIP }, async (tc) => {
+  const t = await open(withPoster(section("v1", { withVideo: true })));
+  const playable = await t.p.evaluate(async (b64) => {
+    const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return new Promise((res) => { const v = document.createElement("video"); v.muted = true; v.onloadedmetadata = () => res(true); v.onerror = () => res(false); setTimeout(() => res(false), 4000); v.src = URL.createObjectURL(new Blob([bytes], { type: "video/mp4" })); });
+  }, CLIP.toString("base64"));
+  if (!playable) { await t.close(); return tc.skip("this browser build cannot play a blob: video URL at all (Playwright WebKit on Windows); the failure test above covers it"); }
+  await t.p.evaluate(() => { window.__api = ScrollCraft.mount(document.getElementById("v1")); window.dispatchEvent(new Event("scroll")); });
+  await t.p.waitForFunction(() => document.querySelector("#v1 video").classList.contains("sc-has-clip"), null, { timeout: 10000 });
+  await t.p.waitForTimeout(600);
+  const s = await posterState(t.p);
+  assert.equal(s.videoError, 0);
+  assert.equal(s.videoOpacity, "1", "a clip that decoded must be visible");
+  assert.equal(s.posterOpacity, "0", "the cover picture should step aside once a real frame has painted");
   await t.close();
 });
 

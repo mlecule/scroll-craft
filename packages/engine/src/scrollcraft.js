@@ -1013,12 +1013,27 @@
           // never-played muted video blank, so hiding the poster on metadata
           // alone flashes an empty stage.
           var reveal = function () {
-            if (V.painted) return;
+            if (V.painted || V.failed) return;
             V.painted = true;
             V.host.classList.add('sc-has-clip');
             V.el.classList.add('sc-has-clip');
           };
           V.el.addEventListener('seeked', reveal, { once: true });
+          // A clip the browser cannot decode (corrupt file, a codec it lacks, a
+          // browser that refuses blob media) must leave the cover picture up. The
+          // timer below would otherwise reveal a dead, black <video> over it.
+          // Release the blob, stop scrubbing this clip, and let the poster stay.
+          V.el.addEventListener('error', function () {
+            if (scDead || V.failed) return;
+            V.failed = true; V.ready = false; V.painted = false;
+            V.host.classList.remove('sc-has-clip');
+            V.el.classList.remove('sc-has-clip');
+            if (V.objectURL) {
+              try { V.el.removeAttribute('src'); V.el.load(); } catch (e) {}
+              try { URL.revokeObjectURL(V.objectURL); } catch (e) {}
+              V.objectURL = null;
+            }
+          });
           // Never let visibility depend only on an event that may not arrive.
           // On iOS a clip that has not been played can accept a seek and never
           // fire 'seeked', which leaves the element at opacity 0 for the life of
@@ -1906,7 +1921,7 @@
   // frame the page never actually holds, so the harness has to be able to ask
   // whether the playhead has arrived rather than guess with a timeout.
   global.ScrollCraft = {
-    version: '1.1.0-rc.2', apiVersion: 1,
+    version: '1.1.0', apiVersion: 1,
     mount: mount, mountAll: mountAll, mountLazy: mountLazy, prune: prune, setMotion: setMotion,
     diagnose: diagnose, reduce: reduce, instances: [], pending: pending,
     // Runtime counters, for tests and benchmarks: real window listeners held by

@@ -8,6 +8,8 @@ Follow the shared **WordPress Plugin Lab** standard, maintained in
 Fetch the latest version at the start of each session, e.g.
 `gh api repos/mlecule/Website-Development-Roadmap/contents/standards/wordpress-plugin-lab.md --jq .content | base64 -d`.
 
+Also read, at session startup, the central **plugin usability standard** (`standards/plugin-usability.md`) and **plugin release checklist** (`standards/plugin-release-checklist.md`) in the same repository. For Scroll Craft the usability standard says to hold the stable release until novice-workflow acceptance has been reviewed; developer or automated walkthroughs must be reported as such, never as human usability validation. The release evidence for each version is in `docs/RELEASE-READINESS-<version>.md`.
+
 Key rules (the standard is authoritative if this summary differs):
 
 - Use the one shared LocalWP site **WordPress Plugin Lab** (`wp-plugin-lab.local`). Discover and validate it (URL, path, DB) and reuse it. Do **not** create a Scroll Craft-specific WordPress install, and never reset or replace the shared lab without approval.

@@ -1,4 +1,4 @@
-# Scroll Craft user guide (1.0.0 release candidate)
+# Scroll Craft user guide (1.0.0)
 
 For people who build pages. No code needed. Statements marked **[tested]** are covered by automated tests or recorded manual checks named in `docs/COMPATIBILITY.md` and `docs/ACCESSIBILITY.md`; **[not verified]** means the project could not test it. Developers: see `docs/DEVELOPER-GUIDE.md`.
 
@@ -31,7 +31,7 @@ Upgrading and going back: `docs/UPGRADE-AND-ROLLBACK.md`. Deactivating never del
 2. **Content** tab: add text pieces, choose how and when each appears, pick a preset or save your own. **Scrolling**: length per device, and **Play the animation in this editor** for a real preview. **Style**: colours (Elementor global colours work), alignment, typography.
 3. Elementor Pro is not needed. Tested with Elementor Free 3.28.4 and the current release, with external and internal CSS printing **[tested]**. See `docs/ELEMENTOR-COMPATIBILITY.md` for limits.
 
-**New in rc.2, Layout and Style:** *Text height* (top, middle, bottom, per device) and *Text side* per device; *Text size* (whole section) and per-piece size; *Statistics layout* (stack, row, grid) with prefix and suffix; *Split picture share*; *Picture shape* and *height*; typography per piece (font name, weight, size per device, line height, letter spacing, case). **Layer settings** show a short summary in the list (kind, text, ↳ marker, timing range). Turn on **More options for this piece** to reveal size, alignment, *Appear together with the previous piece*, and picture position and width. Everything beyond the defaults is optional; a section that uses none of it is unchanged. The **Preview the animation** button on the canvas turns the real animation on and off in the editor (remembered in this browser; Esc to stop); otherwise the editor shows a still view that matches the live layout.
+**Layout and Style (added in 1.0.0-rc.2):** *Text height* (top, middle, bottom, per device) and *Text side* per device; *Text size* (whole section) and per-piece size; *Statistics layout* (stack, row, grid) with prefix and suffix; *Split picture share*; *Picture shape* and *height*; typography per piece (font name, weight, size per device, line height, letter spacing, case). **Layer settings** show a short summary in the list (kind, text, ↳ marker, timing range). Turn on **More options for this piece** to reveal size, alignment, *Appear together with the previous piece*, and picture position and width. Everything beyond the defaults is optional; a section that uses none of it is unchanged. The **Preview the animation** button on the canvas turns the real animation on and off in the editor (remembered in this browser; Esc to stop); otherwise the editor shows a still view that matches the live layout.
 
 ## 5. Presets, scenes and the shortcode
 

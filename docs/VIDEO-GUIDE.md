@@ -1,4 +1,4 @@
-# Scroll-controlled video: a practical guide (1.0.0-rc.2)
+# Scroll-controlled video: a practical guide (1.0.0)
 
 A scroll-controlled video is not played, it is **seeked**: every time the visitor scrolls, the browser jumps to a new moment of the file. How fast it can do that depends almost entirely on how the file was encoded.
 
@@ -45,7 +45,7 @@ ffmpeg -i output.mp4 -frames:v 1 -q:v 3 poster.jpg
 
 No ffmpeg? Use the same script through Docker (`docker run --rm -v "$PWD:/w" -w /w --entrypoint sh linuxserver/ffmpeg tools/optimise-scroll-video.sh input.mov`). Scroll Craft itself never runs ffmpeg or re-encodes anything on your server.
 
-## Different media for phones: evaluated, not built in rc.2
+## Different media for phones: evaluated, not built in 1.0.0
 
 The engine already supports a second source for small screens (`data-sc-src-mobile`, used by the HTML Edition's `encode.sh` phone variant: 720p, a keyframe every 4 frames). Adding it to WordPress would need a new scene field (a second media attachment), new upload controls in three editors, and an extra remap entry in the exchange format, that is a further scene-format version for a benefit that a single well-encoded file already delivers (2.4 MB at 960x540 is fine on a phone). **Decision:** not in rc.2. Use one small file; if a section really needs a heavier desktop clip, use the HTML Edition's two-file output. Revisit after real-world feedback.
 

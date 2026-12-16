@@ -27,4 +27,4 @@ A video that is scrubbed by scrolling needs a keyframe every few frames. Re-enco
 
 ## Centred text is cut off on a phone (rc.1 only)
 
-Fixed in 1.0.0-rc.2 (engine 1.1.0-rc.2). On rc.1 use the **Left** text position for tablets and phones.
+Fixed in 1.0.0-rc.2 and in 1.0.0 (engine 1.1.0). On rc.1 use the **Left** text position for tablets and phones.

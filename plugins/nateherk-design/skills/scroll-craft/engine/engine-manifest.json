@@ -1,7 +1,7 @@
 {
   "manifestSchema": 1,
   "name": "@scroll-craft/engine",
-  "version": "1.1.0-rc.2",
+  "version": "1.1.0",
   "apiVersion": 1,
   "edition": "html",
   "sceneSchema": {
@@ -21,8 +21,8 @@
     },
     {
       "path": "scrollcraft.js",
-      "bytes": 94209,
-      "sha256": "3815471ac2a627da4f5dfb8d9b6685500b53105b1575bb08b1a44555b9cbbcd9"
+      "bytes": 95046,
+      "sha256": "81d892c7b36fc7a8e9c5f491fa524c1945d379c32f6efa0f2309797177b7196e"
     }
   ]
 }
