@@ -68,7 +68,7 @@ export const KEYS = { root: ["version", "title", "span", "spans", "align", "back
 const V4_ROOT = ["design"];
 const V4_LAYER = ["together", "x", "y", "w", "textSize", "align", "prefix"];
 const V5_LAYER = ["rot", "anchor", "opacity", "color", "tablet", "mobile"];
-const DEVICE_KEYS = ["x", "y", "w", "rot", "textSize"];
+const DEVICE_KEYS = ["x", "y", "w", "rot", "textSize", "anchor"];
 const V2_ROOT = ["spans"];
 const V2_LAYER = ["name", "hidden"];
 const V3_ROOT = ["layout", "motionControl", "inlineFormat"];
@@ -356,6 +356,7 @@ export function validateScene(input) {
             const v = num(l[dev][k], lo, hi, `${path}.${dev}.${k}`, null);
             if (v !== null) o[k] = v;
           }
+          if (l[dev].anchor !== undefined) o.anchor = enumOf(l[dev].anchor, ANCHORS, `${path}.${dev}.anchor`, "c");
           out[dev] = Object.keys(o).length ? o : null;
         }
       }

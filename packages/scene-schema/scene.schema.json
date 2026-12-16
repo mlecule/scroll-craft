@@ -367,6 +367,19 @@
                 "type": "number",
                 "minimum": 0.5,
                 "maximum": 2.5
+              },
+              "anchor": {
+                "enum": [
+                  "tl",
+                  "tc",
+                  "tr",
+                  "ml",
+                  "c",
+                  "mr",
+                  "bl",
+                  "bc",
+                  "br"
+                ]
               }
             },
             "description": "v5, free layout. Placement override for this screen size; anything left out follows the larger screen."
@@ -399,6 +412,19 @@
                 "type": "number",
                 "minimum": 0.5,
                 "maximum": 2.5
+              },
+              "anchor": {
+                "enum": [
+                  "tl",
+                  "tc",
+                  "tr",
+                  "ml",
+                  "c",
+                  "mr",
+                  "bl",
+                  "bc",
+                  "br"
+                ]
               }
             },
             "description": "v5, free layout. Placement override for this screen size; anything left out follows the larger screen."

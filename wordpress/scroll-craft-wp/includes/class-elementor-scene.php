@@ -225,7 +225,7 @@ final class Elementor_Scene {
 			'align'   => self::pick( isset( $s['text_position'] ) ? $s['text_position'] : '', array( 'left', 'center', 'right' ), 'left' ),
 			'layers'  => $layers,
 		);
-		$layout = self::pick( isset( $s['scene_layout'] ) ? $s['scene_layout'] : '', Scene::LAYOUTS, 'stage' );
+		$layout = self::pick( isset( $s['scene_layout'] ) ? $s['scene_layout'] : '', array_values( array_diff( Scene::LAYOUTS, array( 'free' ) ) ), 'stage' ); // Free placement is not an Elementor control.
 		if ( 'stage' !== $layout ) {
 			$scene['layout'] = $layout;
 		}

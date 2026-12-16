@@ -539,6 +539,19 @@ final class Library_REST {
 		if ( ! $r['ok'] || null === $r['scene'] ) {
 			return self::errors( $r['errors'] );
 		}
+		if ( 'free' === ( $r['scene']['layout'] ?? 'stage' ) ) {
+			// The widget's controls cannot hold free placement; refusing is better than quietly flattening someone's layout.
+			return self::errors(
+				array(
+					array(
+						'path'    => 'layout',
+						'code'    => 'not_supported',
+						'message' => __( 'This scene uses free placement, which the Elementor controls cannot hold without losing it. Put it on the page with the Scroll Craft block, or add an Elementor Shortcode widget with the scene shortcode (Studio: Use this scene).', 'scroll-craft-wp' ),
+					),
+				),
+				422
+			);
+		}
 		return new \WP_REST_Response(
 			array(
 				'ok'       => true,

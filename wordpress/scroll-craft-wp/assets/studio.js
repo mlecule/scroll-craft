@@ -265,7 +265,7 @@
 	/* The free layout places every piece by percentages of the stage (see Scene version 5). Desktop values live on the piece; tablet and
 	   mobile may override x, y, width, rotation and size in piece.tablet / piece.mobile, falling back to the larger screen. */
 	var ANCHORS = [ 'tl', 'tc', 'tr', 'ml', 'c', 'mr', 'bl', 'bc', 'br' ];
-	var DEV_KEYS = [ 'x', 'y', 'w', 'rot', 'textSize' ];
+	var DEV_KEYS = [ 'x', 'y', 'w', 'rot', 'textSize', 'anchor' ];
 	var DEVICE_SIZE = { desktop: [ 1280, 720 ], tablet: [ 820, 1000 ], mobile: [ 390, 780 ] };
 	var DEFAULT_W = { heading: 60, text: 42, button: 24, stat: 30, image: 30 };
 	function isFree( scene ) { return !! scene && scene.layout === 'free'; }
@@ -278,10 +278,10 @@
 		return l[ key ] !== undefined ? l[ key ] : def;
 	}
 	function geo( l, dev ) {
-		return { x: eff( l, dev, 'x', 50 ), y: eff( l, dev, 'y', 50 ), w: eff( l, dev, 'w', DEFAULT_W[ l.type ] || 40 ), rot: eff( l, dev, 'rot', 0 ), anchor: l.anchor || 'c' };
+		return { x: eff( l, dev, 'x', 50 ), y: eff( l, dev, 'y', 50 ), w: eff( l, dev, 'w', DEFAULT_W[ l.type ] || 40 ), rot: eff( l, dev, 'rot', 0 ), anchor: eff( l, dev, 'anchor', 'c' ) || 'c' };
 	}
 	function hasOverride( l, dev ) { return dev !== 'desktop' && !! l[ dev ] && Object.keys( l[ dev ] ).length > 0; }
-	/** A piece with a change applied for one device. Position, width, turn and size follow the device; anchor, opacity, colour and alignment are global. */
+	/** A piece with a change applied for one device. Position, width, turn, size and anchor follow the device; opacity, colour and alignment are global. */
 	function withGeo( l, dev, patch ) {
 		var n = Object.assign( {}, l );
 		Object.keys( patch ).forEach( function ( k ) {
@@ -308,6 +308,10 @@
 			var o = l[ p[ 0 ] ] || {};
 			[ 'x', 'y', 'w', 'rot' ].forEach( function ( k ) { if ( typeof o[ k ] === 'number' ) { css += '--sc-' + k + '-' + p[ 1 ] + ':' + o[ k ] + ';'; } } );
 			if ( typeof o.textSize === 'number' ) { css += '--sc-ls-' + p[ 1 ] + ':' + o.textSize + ';'; }
+			if ( ANCHORS.indexOf( o.anchor ) >= 0 ) {
+				var da = o.anchor;
+				css += '--sc-ax-' + p[ 1 ] + ':' + { l: 0, c: 50, r: 100 }[ da === 'c' ? 'c' : da.charAt( 1 ) ] + ';--sc-ay-' + p[ 1 ] + ':' + { t: 0, m: 50, b: 100 }[ da === 'c' ? 'm' : da.charAt( 0 ) ] + ';';
+			}
 		} );
 		return css;
 	}
@@ -597,7 +601,7 @@
 			field( __( 'Width', 'scroll-craft-wp' ), 'w', 8, 100, '% of the screen' ),
 			field( __( 'Turn', 'scroll-craft-wp' ), 'rot', -180, 180, 'degrees' ),
 			el( 'fieldset', { className: 'sc-anchor' },
-				el( 'legend', { className: 'sc-label' }, __( 'Anchor: the point of the piece that the position and turning refer to', 'scroll-craft-wp' ) ),
+				el( 'legend', { className: 'sc-label' }, __( 'Anchor: the point of the piece that the position and turning refer to (set separately for each screen size)', 'scroll-craft-wp' ) ),
 				el( 'div', { className: 'sc-anchor__grid' }, ANCHORS.map( function ( a ) {
 					return el( 'button', { key: a, type: 'button', className: 'sc-anchor__btn' + ( g.anchor === a ? ' is-on' : '' ), 'aria-pressed': g.anchor === a ? 'true' : 'false', 'aria-label': sprintf( /* translators: %s: for example "top left" */ __( 'Anchor at the %s', 'scroll-craft-wp' ), NAMES[ a ] ), onClick: function () { setGeoPatch( { anchor: a === 'c' ? undefined : a } ); } }, el( 'span', { 'aria-hidden': 'true' } ) );
 				} ) ) ),
@@ -748,7 +752,9 @@
 			el( 'p', null, __( 'Paste this into a Shortcode block, a text widget, or Elementor\'s Shortcode widget. The page always shows the latest published version, so you can change the scene here and every page that uses it updates.', 'scroll-craft-wp' ) ),
 			el( CopyBox, { text: code } ),
 			el( 'h3', null, __( 'In Elementor', 'scroll-craft-wp' ) ),
-			cfg.elementor
+			props.scene && props.scene.layout === 'free'
+				? el( 'p', null, __( 'This scene uses free placement, which the Scroll Craft Section widget\'s own controls cannot hold. In Elementor, add a Shortcode widget and paste the shortcode above: the scene looks exactly as it does here.', 'scroll-craft-wp' ) )
+				: cfg.elementor
 				? el( 'ol', null,
 					el( 'li', null, __( 'Open the page in Elementor and add the "Scroll Craft Section" widget (search the widgets for "Scroll Craft").', 'scroll-craft-wp' ) ),
 					el( 'li', null, __( 'In the widget panel open "Presets, reuse and export". Under "Reuse a scene made in the block editor or with a shortcode", choose this scene and press Load.', 'scroll-craft-wp' ) ),

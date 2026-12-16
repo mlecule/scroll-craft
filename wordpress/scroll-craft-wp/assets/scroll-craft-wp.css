@@ -561,8 +561,15 @@
 		left: calc(var(--sc-x-t, var(--sc-x)) * 1%);
 		top: calc(var(--sc-y-t, var(--sc-y)) * 1%);
 		width: calc(var(--sc-w-t, var(--sc-w)) * 1%);
-		transform: translate(calc(var(--sc-ax) * -1%), calc(var(--sc-ay) * -1%)) rotate(calc(var(--sc-rot-t, var(--sc-rot)) * 1deg));
+		transform-origin: calc(var(--sc-ax-t, var(--sc-ax)) * 1%) calc(var(--sc-ay-t, var(--sc-ay)) * 1%);
+		transform: translate(calc(var(--sc-ax-t, var(--sc-ax)) * -1%), calc(var(--sc-ay-t, var(--sc-ay)) * -1%)) rotate(calc(var(--sc-rot-t, var(--sc-rot)) * 1deg));
 	}
+	.scroll-craft__slot--ht-l { text-align: left; }
+	.scroll-craft__slot--ht-c { text-align: center; }
+	.scroll-craft__slot--ht-r { text-align: right; }
+	.scroll-craft__slot--ht-l .scroll-craft__stat { align-items: flex-start; }
+	.scroll-craft__slot--ht-c .scroll-craft__stat { align-items: center; }
+	.scroll-craft__slot--ht-r .scroll-craft__stat { align-items: flex-end; }
 }
 @media (max-width: 767px) {
 	.scroll-craft__slot {
@@ -570,8 +577,15 @@
 		left: calc(var(--sc-x-m, var(--sc-x-t, var(--sc-x))) * 1%);
 		top: calc(var(--sc-y-m, var(--sc-y-t, var(--sc-y))) * 1%);
 		width: calc(var(--sc-w-m, var(--sc-w-t, var(--sc-w))) * 1%);
-		transform: translate(calc(var(--sc-ax) * -1%), calc(var(--sc-ay) * -1%)) rotate(calc(var(--sc-rot-m, var(--sc-rot-t, var(--sc-rot))) * 1deg));
+		transform-origin: calc(var(--sc-ax-m, var(--sc-ax-t, var(--sc-ax))) * 1%) calc(var(--sc-ay-m, var(--sc-ay-t, var(--sc-ay))) * 1%);
+		transform: translate(calc(var(--sc-ax-m, var(--sc-ax-t, var(--sc-ax))) * -1%), calc(var(--sc-ay-m, var(--sc-ay-t, var(--sc-ay))) * -1%)) rotate(calc(var(--sc-rot-m, var(--sc-rot-t, var(--sc-rot))) * 1deg));
 	}
+	.scroll-craft__slot--hm-l { text-align: left; }
+	.scroll-craft__slot--hm-c { text-align: center; }
+	.scroll-craft__slot--hm-r { text-align: right; }
+	.scroll-craft__slot--hm-l .scroll-craft__stat { align-items: flex-start; }
+	.scroll-craft__slot--hm-c .scroll-craft__stat { align-items: center; }
+	.scroll-craft__slot--hm-r .scroll-craft__stat { align-items: flex-end; }
 }
 /* Before the engine starts (and without JavaScript) the pieces simply stack, in order, so nothing is lost. */
 .scroll-craft:not(.sc-ready):not(.scroll-craft--frame) .scroll-craft__free { position: static; display: flex; flex-direction: column; gap: 1rem; padding: 3rem var(--sc-gutter, 1.5rem); }

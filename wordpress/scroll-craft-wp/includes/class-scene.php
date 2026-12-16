@@ -69,7 +69,7 @@ final class Scene {
 	private const V4_ROOT         = array( 'design' );
 	private const V4_LAYER        = array( 'together', 'x', 'y', 'w', 'textSize', 'align', 'prefix' );
 	private const V5_LAYER        = array( 'rot', 'anchor', 'opacity', 'color', 'tablet', 'mobile' );
-	private const DEVICE_KEYS     = array( 'x', 'y', 'w', 'rot', 'textSize' );
+	private const DEVICE_KEYS     = array( 'x', 'y', 'w', 'rot', 'textSize', 'anchor' );
 	public const ANCHORS          = array( 'tl', 'tc', 'tr', 'ml', 'c', 'mr', 'bl', 'bc', 'br' );
 	private const DESIGN_KEYS     = array( 'vpos', 'vposTablet', 'vposMobile', 'alignTablet', 'alignMobile', 'measure', 'scale', 'stats', 'statCols', 'split', 'ratio', 'mediaHeight', 'fit', 'heading', 'body' );
 	private const TYPE_KEYS       = array( 'font', 'weight', 'size', 'sizeTablet', 'sizeMobile', 'unit', 'lh', 'ls', 'transform' );
@@ -962,6 +962,9 @@ final class Scene {
 				if ( null !== $v ) {
 					$o[ $k ] = $v;
 				}
+			}
+			if ( array_key_exists( 'anchor', $l[ $dev ] ) ) {
+				$o['anchor'] = $this->enum_of( $l[ $dev ], 'anchor', self::ANCHORS, $path . '.' . $dev . '.anchor', 'c' );
 			}
 			$layer[ $dev ] = $o ? $o : null;
 		}

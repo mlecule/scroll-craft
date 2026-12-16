@@ -15,7 +15,7 @@
         "opacity": 0.9,
         "color": "#FFAA00",
         "tablet": { "x": 40, "w": 70 },
-        "mobile": { "y": 30, "textSize": 0.8 }
+        "mobile": { "y": 30, "textSize": 0.8, "anchor": "tc" }
       },
       {
         "type": "image",
@@ -47,6 +47,7 @@
       "layers[0].color": "#ffaa00",
       "layers[0].tablet.w": 70,
       "layers[0].mobile.textSize": 0.8,
+      "layers[0].mobile.anchor": "tc",
       "layers[1].rot": 8,
       "layers[2].anchor": "bl",
       "layers[2].x": 10,

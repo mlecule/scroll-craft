@@ -446,6 +446,7 @@ final class Renderer {
 		if ( null !== $base && 'image' !== $type ) {
 			$s .= '--sc-ls-d:' . $base . ';';
 		}
+		$dc = '';
 		foreach ( array(
 			'tablet' => 't',
 			'mobile' => 'm',
@@ -466,9 +467,15 @@ final class Renderer {
 			if ( null !== $ts ) {
 				$s .= '--sc-ls-' . $sfx . ':' . $ts . ';';
 			}
+			if ( isset( $o['anchor'] ) && is_string( $o['anchor'] ) && in_array( $o['anchor'], Scene::ANCHORS, true ) ) {
+				$dh = 'c' === $o['anchor'] ? 'c' : substr( $o['anchor'], 1, 1 );
+				$dv = 'c' === $o['anchor'] ? 'm' : substr( $o['anchor'], 0, 1 );
+				$s .= '--sc-ax-' . $sfx . ':' . $ax[ $dh ] . ';--sc-ay-' . $sfx . ':' . $ay[ $dv ] . ';';
+				$dc .= ' scroll-craft__slot--h' . $sfx . '-' . $dh;
+			}
 		}
 		return array(
-			'class' => ' scroll-craft__slot--' . $type . ' scroll-craft__slot--h-' . ( 'c' === $anch ? 'c' : $hx ) . ( isset( $l['color'] ) && 'image' !== $type ? ' scroll-craft__slot--tinted' : '' ),
+			'class' => ' scroll-craft__slot--' . $type . ' scroll-craft__slot--h-' . ( 'c' === $anch ? 'c' : $hx ) . $dc . ( isset( $l['color'] ) && 'image' !== $type ? ' scroll-craft__slot--tinted' : '' ),
 			'style' => $s,
 		);
 	}
