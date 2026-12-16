@@ -168,6 +168,10 @@ final class Studio {
 	 * fires during bulk activation, for people who cannot edit posts, in the network admin, or more than once.
 	 */
 	public static function maybe_first_run_redirect(): void {
+		// Only a person in a browser is sent anywhere. WP-CLI fires admin_init too, and an exit there would silently end `wp plugin deactivate`.
+		if ( ( defined( 'WP_CLI' ) && WP_CLI ) || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || wp_doing_cron() || ! is_admin() ) {
+			return;
+		}
 		if ( ! get_transient( self::REDIRECT ) || wp_doing_ajax() || is_network_admin() || ! current_user_can( 'edit_posts' ) ) {
 			return;
 		}

@@ -109,12 +109,12 @@ Clean install, minimum versions (WordPress 6.6, PHP 8.2) and uninstall run in di
 
 | Package | Version | SHA-256 |
 |---|---|---|
-| scroll-craft-wp-1.0.0-rc.3.zip | 1.0.0-rc.3 | `5e12d702581aa9af0676e35b8893f2acbacfd6ea2bcbddc738395fda54196d80` (236,062 bytes; two builds identical) |
+| scroll-craft-wp-1.0.0-rc.3.zip | 1.0.0-rc.3 | `41f55101ecedf3bf7a50396d4c99a08d1546200b6030a89a9d4876331a702a31` (236,178 bytes; two builds identical) |
 | scroll-craft-ai-0.5.0-rc.1.zip | 0.5.0-rc.1, **experimental**, independently versioned | `988453ff4f61952bd16155165a2af73ae3ad7c69e36e4aef5d169bf01b53adde` (unchanged) |
 | scroll-craft-engine-1.1.0.tgz | 1.1.0 | `aa50f15fde23b7b0a069d891bbc4ac6a947a0f037abebe28b5e31c78b767adb0` (unchanged) |
 | scroll-craft-html-0.4.0.zip | 0.4.0 | `82288361291f921006bee73d589ac9c9c24c9cec006582ba2402ca39c4e5d8ee` (unchanged) |
 
-`node tools/release-manifest.mjs verify` and `sha256sum -c` both pass. The lab runs above used this exact core ZIP.
+`node tools/release-manifest.mjs verify` and `sha256sum -c` both pass. **Bytes tested, honestly.** The full lab regression in section 3 ran on the first rc.3 build (`5e12d702…`). CI then found a real defect (section 9a), fixed by one guard in `class-studio.php`; the final package above differs from the first only by that guard. On the final bytes I re-ran: the real-WordPress suite in a local disposable wp-env (WordPress latest, PHP 8.3, Elementor 3.28.4): 38/38; the lab install, activate, deactivate, reactivate sequence; and the Studio walkthrough 49/49. The editor, matrix and browser suites were not repeated on the final bytes because nothing they exercise changed.
 
 ## 9. Known limitations and what was not tested
 
@@ -125,6 +125,10 @@ Clean install, minimum versions (WordPress 6.6, PHP 8.2) and uninstall run in di
 5. Template "Preview" runs the real engine in a sandboxed frame; heavy templates on slow machines may take a moment (a loading line is shown).
 6. A security plugin that blocks REST for logged-in users would block Studio saving; the Studio shows the error and offers the block editor.
 7. Version ordering: `1.0.0-rc.3` sorts below `1.0.0`; irrelevant for new installs, noted for anyone who installed the local 1.0.0 candidate.
+
+### 9a. A defect CI found in my first push (fixed)
+
+The first push (`4147d89`) failed the "uninstall is non-destructive" test in all five real-WordPress CI cells. Cause: the first-run redirect I added ran `exit` from `admin_init`, which WP-CLI also fires; so the WP-CLI command right after activation (`wp plugin deactivate`) ended silently with success and the plugin stayed active, and the following `wp plugin uninstall` refused. Real impact beyond the test: scripted installs that activate and then deactivate would misbehave. I reproduced it in a local wp-env, fixed it (the redirect now only happens for a person in a browser: never in WP-CLI, REST or cron), added a regression test (`tests/studio-ux.test.mjs`), and re-ran. The local lab suites did not catch it because they never deactivate straight after a fresh activation, which is the lesson: CI's disposable environment is not redundant.
 
 ## 10. Changes outside the plugin
 

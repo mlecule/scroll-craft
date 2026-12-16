@@ -52,3 +52,10 @@ test("the Learn page is in the product, not only in a repository document", () =
   assert.match(p, /function render_learn/);
   assert.ok((p.match(/<details/g) || []).length >= 1);
 });
+test("the first-run redirect never fires in WP-CLI, REST or cron (an exit there silently ended `wp plugin deactivate`)", () => {
+  const p = read("includes/class-studio.php");
+  const fn = p.slice(p.indexOf("function maybe_first_run_redirect"));
+  assert.match(fn.slice(0, 900), /WP_CLI/);
+  assert.match(fn.slice(0, 900), /REST_REQUEST/);
+  assert.match(fn.slice(0, 900), /wp_doing_cron/);
+});
