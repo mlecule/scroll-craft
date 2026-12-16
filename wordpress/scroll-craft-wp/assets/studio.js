@@ -365,11 +365,12 @@
 		var scale = Math.min( 1, avail.w / size[ 0 ], avail.h / size[ 1 ] );
 		var editMode = props.editMode;
 
+		useEffect( function () { if ( wrapRef.current ) { window.dispatchEvent( new Event( 'resize' ) ); } }, [ props.maxH ] );
 		useEffect( function () {
 			if ( ! wrapRef.current ) { return undefined; }
 			function measure() {
 				var r = wrapRef.current.getBoundingClientRect();
-				av[ 1 ]( { w: Math.max( 200, r.width - 8 ), h: Math.max( 260, Math.min( window.innerHeight - 330, 760 ) ) } );
+				av[ 1 ]( { w: Math.max( 200, r.width - 8 ), h: Math.max( 200, latest.current.maxH || 460 ) } );
 			}
 			measure();
 			var ro = window.ResizeObserver ? new window.ResizeObserver( measure ) : null;
@@ -908,7 +909,7 @@
 						free && mode === 'advanced' && ctx.device !== 'desktop' ? el( 'span', { className: 'sc-devtag', role: 'status' }, sprintf( /* translators: %s: Tablet or Mobile */ __( 'Editing the %s layout only', 'scroll-craft-wp' ), ctx.device === 'tablet' ? __( 'Tablet', 'scroll-craft-wp' ) : __( 'Mobile', 'scroll-craft-wp' ) ) ) : null ),
 					el( 'div', { className: 'sc-stage' + ( free ? ' sc-stage--free' : '' ), 'data-device': ctx.device },
 						free
-							? el( FreeStage, { scene: scene, layers: ctx.layers, device: ctx.device, position: ctx.position, editMode: editing, selected: ctx.selected, onSelect: onSelectPiece, onGeo: onGeo } )
+							? el( FreeStage, { maxH: previewH, scene: scene, layers: ctx.layers, device: ctx.device, position: ctx.position, editMode: editing, selected: ctx.selected, onSelect: onSelectPiece, onGeo: onGeo } )
 							: el( P.LiveFrame, { key: ctx.device + ':' + previewH, scene: scene, position: ctx.position, device: ctx.device, sizes: sizes } ) ),
 					editing
 						? el( 'div', { className: 'sc-scrub sc-scrub--edit' }, el( 'p', { className: 'sc-hint', role: 'status' }, __( 'Editing the layout: every piece is shown finished and still. Drag a piece, pull its side handles to resize it, or use the round handle to turn it. Alt keeps it from snapping. Choose "Preview animation" to watch it move.', 'scroll-craft-wp' ) ),
