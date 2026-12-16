@@ -199,3 +199,11 @@ The add-on was deactivated and **uninstalled** (its two tables, option and capab
 - Tooling: WP-CLI through Local's PHP 8.3.17 (php.exe with `extension_dir` as a `C:/...` path; `/c/...` paths are not understood by native PHP in Git Bash). Cookies from `showcase/tools/make-auth-cookies.php` last one hour: regenerate them for long batches (one batch step failed at login on an expired cookie and was re-run). Seed scripts re-run (new fixture IDs). `editor-visual.mjs` must run on a fresh seed after `editor-lifecycle.mjs` (see `docs/DEVELOPER-GUIDE.md`).
 - Temporary state changes and their restoration: themes switched through the five test themes and back to Hello Elementor; Elementor deactivated for the Gutenberg run and reactivated; Wordfence activated for the combination run and deactivated; the draft test page deleted. Resting state at the end of the session is recorded in the readiness report.
 - PRO Elements: still not installed (`docs/PRO-ELEMENTS-EVALUATION.md`, re-check section).
+
+## rc.4 session (2026-12-16)
+
+- Snapshot first: `backups/13-pre-rc.4-regression-2026-12-16.sql` (`mysqldump --single-transaction`, 39 tables, completion trailer verified, sha256 starts `f8309767`). Gated on the dump's exit status.
+- Installed the exact rc.4 ZIP (`49fded46...`) with `wp plugin install --force`; rehearsed rc.4 then rc.3 over it then rc.4 again (10 scenes kept, front page 200); suites in `docs/RELEASE-READINESS-1.0.0-rc.4.md` section 3 ran on it. Widget-matrix ran on five themes; resting state restored (Hello Elementor active, Elementor and Scroll Craft active, Wordfence inactive).
+- Fixtures: RC4 fixtures are tagged `_sc_rc4_fixture` (`seed/seed-rc4-acceptance.php`, `cleanup` removes them). All fixtures and imported "Scroll Craft sample" attachments made during the session were deleted afterwards; older `T` and `Untitled scene` scenes from earlier suites were left alone.
+- Tooling note: `npm test` needs PHP on PATH (Local's PHP with a small `php.ini` via `PHPRC` giving mbstring, openssl, curl, fileinfo, zip), otherwise PHP tests skip.
+

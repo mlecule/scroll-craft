@@ -92,8 +92,13 @@ try {
   check("gallery: category tabs for the nine kinds of animation", cats.length >= 9 && ["Hero banners", "Scroll-controlled video", "Parallax images", "Animated typography", "Product showcases", "Image galleries", "Animated statistics", "Storytelling", "Blank"].every((c) => cats.includes(c)), JSON.stringify(cats));
   const total = await page.$$eval(".scroll-craft-card", (a) => a.length);
   check("gallery: at least 30 templates, each with Preview and Use buttons", total >= 30 && (await page.$$eval(".scroll-craft-card", (a) => a.every((c) => c.querySelector(".scroll-craft-preview-btn") && c.querySelector("button[type=submit]")))), `cards=${total}`);
-  const bare = await page.$$eval(".scroll-craft-card", (a) => a.filter((c) => !c.querySelector("svg text")).map((c) => c.dataset.id));
-  check("gallery: every card shows a picture of the template", bare.length === 0, JSON.stringify(bare));
+  // rc.4: cards show a real rendered still (a lazy-loaded <img>), not a wireframe; no video is requested while browsing.
+  const bare = await page.$$eval(".scroll-craft-card", (a) => a.filter((c) => { const i = c.querySelector("img"); return !(i && i.getAttribute("src") && i.getAttribute("loading") === "lazy"); }).map((c) => c.dataset.id));
+  check("gallery: every card shows a real still of the template (lazy-loaded picture)", bare.length === 0, JSON.stringify(bare));
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await page.waitForTimeout(1500);
+  const broken = await page.$$eval(".scroll-craft-card img", (a) => a.filter((i) => i.complete && i.naturalWidth === 0).map((i) => i.src));
+  check("gallery: every still loads (none broken)", broken.length === 0, JSON.stringify(broken));
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('.scroll-craft-tabs button[data-cat="stats"]');
   const statCards = await page.$$eval(".scroll-craft-card:not([hidden])", (a) => a.length);
   check("gallery: choosing a category shows only that category", statCards >= 3 && statCards < total, `stats=${statCards} of ${total}`);

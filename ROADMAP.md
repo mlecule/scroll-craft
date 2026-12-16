@@ -400,6 +400,11 @@ Scroll Craft 1.0.0-rc.3 (engine 1.1.0, HTML Edition 0.4.0 and AI add-on 0.5.0-rc
 | Evidence | Automated only: PHP 1238 passed, Node 478 passed with 0 failed, lab suites all green (see the report); **developer walkthrough** timings recorded and labelled as such |
 | Not done | **Human novice acceptance** (the release gate), real Safari, devices and screen readers, PRO Elements (not installed) |
 
+
+### Phase 9: 1.0.0-rc.4, final usability corrections (2026-12-16, `development`; not merged, not released)
+
+Scroll Craft 1.0.0-rc.4 (engine 1.1.0 code, HTML Edition 0.4.0 and AI add-on 0.5.0-rc.1 unchanged; the engine metadata now states scene schema 1 to 5). Scope: every one of the 33 template previews works (root cause: empty picture placeholders, plus a sandbox/CORS block on scroll video), original or CC0 sample media with a licence manifest, real gallery stills, and **free placement of pieces** (scene format 5: Edit layout mode, Layout and position panel, independent tablet and mobile layouts, one scroll control; the blank scene is a free canvas). Workflow A and B scripted walkthroughs found and fixed a real blocker (no media dialog in the Studio). **Still held for human acceptance** (`docs/NOVICE-ACCEPTANCE-TEST.md`, `docs/ADVANCED-ACCEPTANCE-TEST.md`). Evidence: `docs/RELEASE-READINESS-1.0.0-rc.4.md`; notes: `docs/RELEASE-NOTES-1.0.0-rc.4.md`.
+
 ### Phase 7: 1.0.0 final validation (2026-12-15, `development`; not merged, not released)
 
 Scroll Craft 1.0.0, engine 1.1.0, HTML Edition 0.4.0 (AI add-on unchanged at 0.5.0-rc.1, experimental). Scope was closing release blockers, not features. Evidence: `docs/RELEASE-READINESS-1.0.0.md`; notes: `docs/RELEASE-NOTES-1.0.0.md`; reuse guide: `docs/PROJECT-INTEGRATION-GUIDE.md`.
