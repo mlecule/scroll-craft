@@ -131,6 +131,12 @@ Canonical engine 1.0.0 (`packages/engine`): shared scheduler and listener hub, l
 - **WordPress plugin only (not in the HTML Edition or the engine):** scene format 4 (design, typography, background intent, grouping, placement, stat prefix), the renderer and plugin stylesheet rules for it, the Elementor controls, block-editor panels, exchange fidelity, the Elementor still view and preview button, video guidance. These add no animation engine and no library; they are CSS classes and custom properties written only when a scene sets an option.
 - **Tooling:** `tools/optimise-scroll-video.sh`, `showcase/tools/measure-video-seek.mjs`, `showcase/tests/clip-check.mjs`; WCAG text-spacing, target-size and reflow tests; ZIP hygiene test.
 
+## 1.0.0 (2026-12-15): final validation
+
+- **Engine JavaScript (a change to upstream's classic engine, shared by both editions):** when the browser cannot decode a scroll-controlled clip, the video's `error` is handled: the clip is marked failed, its blob URL released, and the reveal timer no longer shows the dead `<video>` over the cover picture. Upstream's classic engine has the same code path; the fix is generated into the HTML Edition copy too (`npm run engine:build`).
+- **Added file:** `plugins/nateherk-design/LICENSE.txt`, the upstream MIT notice, so the HTML Edition package carries it (earlier packages did not).
+- Version strings only otherwise (1.0.0, engine 1.1.0, HTML Edition 0.4.0).
+
 ## Staying in sync with upstream
 
 ```bash

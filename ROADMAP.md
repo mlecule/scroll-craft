@@ -386,6 +386,19 @@ Local packages (`dist/release/`, gitignored): `scroll-craft-wp-1.0.0-rc.1.zip` s
 
 Acceptance not met (stated, not hidden): clean-room install passes on wp-env and CI but real-device, Safari, screen-reader and live-provider checks were not possible here; legal sign-off, naming, channel and pricing are owner decisions.
 
+### Phase 7: 1.0.0 final validation (2026-12-15, `development`; not merged, not released)
+
+Scroll Craft 1.0.0, engine 1.1.0, HTML Edition 0.4.0 (AI add-on unchanged at 0.5.0-rc.1, experimental). Scope was closing release blockers, not features. Evidence: `docs/RELEASE-READINESS-1.0.0.md`; notes: `docs/RELEASE-NOTES-1.0.0.md`; reuse guide: `docs/PROJECT-INTEGRATION-GUIDE.md`.
+
+| Item | Outcome |
+|---|---|
+| Intermittent Windows test (`engine-cleanup`, "listeners left behind: 0 !== 1") | **Test defect, engine correct.** The engine's clip-gate scroll listener removes itself after 3 s idle; a count-based assertion saw it vanish on slow runners. Now compares listener identity (stricter) plus a deterministic regression test; reproduced the failure on the old test with a forced delay; 10 repeated passes; mutation still killed |
+| Engine defect found by Firefox/WebKit showcase run | **Fixed in 1.0.0.** A clip the browser cannot decode left a black stage (reveal timer showed the dead video over the cover picture). Engine now handles the video error, releases the blob and keeps the cover picture; tests on three engines, two mutations. Deviates from the "final changes nothing" rule (recorded in `docs/VERSIONING.md`) |
+| Packaging review | HTML Edition ZIP lacked the upstream MIT notice (legal doc said it shipped); fixed with a test. Packages reproducible, checksums in the readiness report, no secrets or dev files |
+| WordPress compatibility (shared lab, final ZIP) | lifecycle 27/27, visual 21/21, block editor 18/18, matrix 41/41 on five themes and with Wordfence, library security 65/65; upgrade, deactivate, rollback tested |
+| PRO Elements | Re-checked (still v4.4.2); **not installed**; owner decision (provenance, update channel, licence status) pending |
+| Not done | Novice usability acceptance (required by the central usability standard before a stable release), real Safari/devices/screen readers, live AI provider |
+
 ### Phase 6C: rc.2, resolving the showcase findings (2026-12-14, `development`; not merged, not released)
 
 Scroll Craft 1.0.0-rc.2, engine 1.1.0-rc.2, HTML Edition 0.4.0-rc.2 (AI add-on unchanged at 0.5.0-rc.1). All eleven findings below were addressed in one pass; evidence per finding is in `docs/RELEASE-READINESS-1.0.0-rc.2.md`, user-facing summary in `docs/RELEASE-NOTES-1.0.0-rc.2.md`, showcase re-evaluation in `showcase/docs/FINDINGS.md` (second half).

@@ -5,6 +5,7 @@
 //
 //   SCROLLCRAFT_BROWSER=chromium|firefox|webkit node showcase/tests/cross-browser.mjs <base-url> [--pages a,b] [--out report.json]
 //
+// A calibration step first records what this browser BUILD cannot do (Tab to links, blob video) so those results read "inconclusive".
 // Per page and viewport it records: HTTP status, console errors, page errors, failed or 4xx/5xx requests, horizontal overflow,
 // Scroll Craft sections found and ready, scroll smoothness (requestAnimationFrame gaps while the page is scrolled top to
 // bottom; headless software rendering is a pessimistic proxy, not a device measurement), scroll-controlled video (does the
@@ -38,6 +39,25 @@ function listen(p, bag) {
 }
 
 const browser = await launch();
+
+// Calibration: two things some browser BUILDS (not Scroll Craft) cannot do, so a result there must read "inconclusive", not "pass" or "fail".
+//  - Tab does not move focus to links (Safari's default; Playwright's Windows WebKit behaves the same): the keyboard check cannot judge links.
+//  - A blob: video URL does not play (Playwright's Windows WebKit): the engine loads clips as blobs, so scrubbing cannot be exercised.
+const calib = await (async () => {
+  const ctx = await browser.newContext(); const p = await ctx.newPage();
+  await p.setContent('<a href="#a">a</a><button>b</button><a href="#c">c</a>');
+  const seen = []; for (let i = 0; i < 4; i++) { await p.keyboard.press("Tab"); seen.push(await p.evaluate(() => document.activeElement.tagName)); }
+  const tabsToLinks = seen.includes("A");
+  await p.goto(base + "/", { waitUntil: "load" });
+  const blobPlays = await p.evaluate(async () => {
+    const v0 = document.querySelector("video[data-sc-scrub]"); const src = v0 && v0.getAttribute("data-sc-src"); if (!src) return null;
+    const buf = await (await fetch(src)).arrayBuffer();
+    return new Promise((res) => { const v = document.createElement("video"); v.muted = true; v.onloadedmetadata = () => res(true); v.onerror = () => res(false); setTimeout(() => res(false), 5000); v.src = URL.createObjectURL(new Blob([buf], { type: "video/mp4" })); });
+  });
+  await ctx.close();
+  return { tabsToLinks, blobPlays };
+})();
+console.log(`calibration (${BROWSER}): Tab reaches links: ${calib.tabsToLinks}; blob video plays: ${calib.blobPlays}`);
 for (const key of wanted) {
   const path = ALL[key]; if (!path) continue;
   for (const vn of Object.keys(VPS)) {
@@ -80,6 +100,8 @@ for (const key of wanted) {
           v.push(r);
         }
         row.video = { a: v[0], b: v[1], follows: v[0].src && v[1].t !== v[0].t };
+        // Whatever the browser can decode, the stage must never be a blank/black rectangle: either the clip shows, or the cover picture does.
+        row.video.stageVisible = await p.evaluate(() => { const vid = document.querySelector("video[data-sc-scrub]"); const poster = vid.closest(".sc-root").querySelector(".sc-stage__poster"); const vo = parseFloat(getComputedStyle(vid).opacity); const po = poster ? parseFloat(getComputedStyle(poster).opacity) : 0; return { videoOpacity: vo, posterOpacity: po, ok: vo > 0.5 || po > 0.5 }; });
       }
       // Keyboard: Tab 80 times; the focused element must keep changing (no trap) and carry a visible focus indicator.
       await p.evaluate(() => { scrollTo(0, 0); document.activeElement && document.activeElement.blur(); });
@@ -123,16 +145,19 @@ for (const key of wanted) {
     if (bag.failed.length || bag.bad.length) note(key, vn, `failed/bad requests: ${[...bag.failed, ...bag.bad].slice(0, 2).join(" | ")}`);
     if (row.overflowX > 0) note(key, vn, `horizontal overflow ${row.overflowX}px`);
     if (row.sections && row.ready !== row.sections) note(key, vn, `${row.ready}/${row.sections} sections ready`);
-    if (row.keyboard && row.keyboard.distinctStops < 5 && row.keyboard.tabs > 0) note(key, vn, "keyboard: fewer than 5 distinct stops in 80 Tabs");
+    if (row.keyboard && calib.tabsToLinks && row.keyboard.distinctStops < 5) note(key, vn, "keyboard: fewer than 5 distinct stops in 80 Tabs");
+    if (row.keyboard && !calib.tabsToLinks) row.keyboard.inconclusive = "this browser build does not Tab to links (calibration); links were not judged";
     if (row.reduced && row.sections && row.reduced.engineSaysReduced === false) note(key, vn, "reduced motion not detected by the engine");
     if (row.noJs && row.noJs.hidden > 0) note(key, vn, `${row.noJs.hidden} text blocks hidden with JavaScript off`);
-    if (row.video && !row.video.follows) note(key, vn, `video did not follow the scroll (${JSON.stringify(row.video.a)} -> ${JSON.stringify(row.video.b)})`);
+    if (row.video && calib.blobPlays !== false && !row.video.follows) note(key, vn, `video did not follow the scroll (${JSON.stringify(row.video.a)} -> ${JSON.stringify(row.video.b)})`);
+    if (row.video && calib.blobPlays === false) row.video.inconclusive = "this browser build cannot play blob: video (calibration); scrubbing was not exercised, only the fallback";
+    if (row.video && row.video.stageVisible && !row.video.stageVisible.ok) note(key, vn, `blank stage: neither the video nor the cover picture is visible (${JSON.stringify(row.video.stageVisible)})`);
   }
 }
 const version = browser.version();
 await browser.close();
 
-const out = { browser: BROWSER, browserVersion: version, base, pages: wanted, rows, problems };
+const out = { browser: BROWSER, browserVersion: version, calibration: calib, base, pages: wanted, rows, problems };
 if (opt("out")) fs.writeFileSync(opt("out"), JSON.stringify(out, null, 1));
 console.log(JSON.stringify({ browser: BROWSER, version, cases: rows.length, problems: problems.length }));
 for (const p of problems.slice(0, 40)) console.log(" - " + p);

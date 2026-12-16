@@ -234,7 +234,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macos-latest is the arm64 pool, which GitHub reports as capacity-constrained (annotation on the cancelled jobs: "The job was not
+        # acquired by Runner of type hosted even after multiple attempts"; same finding as in ci.yml). The Intel pool is separate.
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

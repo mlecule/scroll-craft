@@ -104,3 +104,20 @@ Real Safari on macOS or iOS, physical phones and tablets, Samsung Internet, assi
 - Tested in rc.2: WordPress 7.2 on PHP 8.3.17 with Elementor 4.4.3 and Hello Elementor (shared lab: editor lifecycle 24/24, visual 21/21, widget matrix 41/41, library security 65/65), Twenty Twenty-Four with the block editor (18/18); Chromium (Edge) for everything, **Firefox and WebKit (Playwright builds, not Safari)** for the position, engine, renderer, export, design and accessibility suites. CI (GitHub Actions) covers wp-env on WordPress 6.6.2, 6.8.13 and latest, PHP 8.2 to 8.4, Elementor 3.28.4 and current.
 - Not re-run in rc.2: the other four lab themes, wp-env minimum-version and uninstall tests locally (CI runs them), macOS functional jobs in CI (no runner was assigned on four attempts; the macOS release-package job in Quality gates passed).
 - Scene format 4 is read by rc.2 only. Scenes saved by rc.2 that use none of the new features keep an older format version and open in 0.4.0 to 1.0.0-rc.1; a scene that uses them is refused by an older validator as an unsupported version rather than rendered wrongly (in rc.1 the "wrong version" fixture was version 4, so this is by construction; no older plugin build was installed to confirm it end to end).
+
+## 1.0.0 closeout (2026-12-15)
+
+Evidence and numbers: `docs/RELEASE-READINESS-1.0.0.md` sections 4 to 6.
+
+| Item | 1.0.0 status |
+|---|---|
+| WordPress 7.2, PHP 8.3.17, Elementor 4.4.3, Hello Elementor 3.5.2 (shared lab) | tested: lifecycle 27/27, visual 21/21 (also with Wordfence), widget matrix 41/41, library security 65/65 |
+| Twenty Twenty-Four, Twenty Twenty-Five (block), Twenty Twenty-One (classic), `ipsum` | tested: widget matrix 41/41 on each (all four themes were re-run for 1.0.0, unlike rc.2) |
+| Gutenberg (core editor, block theme, Elementor off) | tested: 18/18 |
+| Wordfence 9.2.1 active (default settings) | tested: front end 41/41, Elementor editor 21/21; firewall not tuned or attacked |
+| PRO Elements 4.4.2, Elementor Pro | **not installed, not tested**; owner decision pending (`docs/PRO-ELEMENTS-EVALUATION.md`) |
+| Chromium, Firefox 162, WebKit 27.2 (Playwright builds) | showcase: 10 pages x 3 viewports each (`showcase/tests/cross-browser.mjs`), reduced motion (`showcase/tests/reduced-motion-media.mjs`), engine and renderer suites; see the readiness report for results and for what this WebKit build cannot do (blob video, Tab to links) |
+| Real Safari, iOS, physical devices, screen readers | **not tested** |
+| Upgrade rc.2 to 1.0.0, deactivate, reactivate, roll back to rc.2 (lab); clean install, minimum versions, uninstall (wp-env in CI) | tested |
+
+Behaviour worth knowing, found in this pass: a clip the browser cannot decode now leaves the cover picture showing (engine 1.1.0, `tests/engine-cleanup.test.mjs`); before the fix the stage went black.

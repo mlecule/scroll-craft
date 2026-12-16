@@ -6,7 +6,7 @@ Builds live in `OtherWorlds/Ultimate Websites/builds/`; each carries a
 
 ## 2026-12-15: 0.4.0 (HTML Edition)
 
-- Final release of the 0.4.0 candidates. Engine 1.1.0. One engine fix since 0.4.0-rc.2: a clip the browser cannot decode no longer hides the cover picture behind a black video (the poster stays).
+- Final release of the 0.4.0 candidates. Engine 1.1.0. Adds the upstream MIT `LICENSE.txt` to the plugin folder (earlier packages omitted it). One engine fix since 0.4.0-rc.2: a clip the browser cannot decode no longer hides the cover picture behind a black video (the poster stays).
 
 ## 2026-12-14: 0.4.0-rc.2 (HTML Edition)
 

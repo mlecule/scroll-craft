@@ -10,7 +10,7 @@ Scroll Craft is a fork of `nateherkai/scroll-craft` (MIT, Copyright (c) 2026 Nat
 
 | Obligation | Where it is met | Evidence |
 |---|---|---|
-| Keep the copyright and permission notice in "all copies or substantial portions" | Repo `LICENSE` is byte-identical to upstream. The engine copy shipped in the WordPress ZIP carries `assets/engine/LICENSE-ENGINE-MIT.txt`. The HTML Edition plugin ships the repo licence. | `tests/repo.test.mjs` pins the sha256 of `LICENSE`; `tests/wp-zip.test.mjs` asserts the engine notice is in the ZIP |
+| Keep the copyright and permission notice in "all copies or substantial portions" | Repo `LICENSE` is byte-identical to upstream. The engine copy shipped in the WordPress ZIP carries `assets/engine/LICENSE-ENGINE-MIT.txt`. The HTML Edition plugin ships the repo licence as `plugins/nateherk-design/LICENSE.txt` (**added in 1.0.0: the 0.4.0 release candidates and earlier HTML packages did not contain it, although this table said they did; found during the 1.0.0 packaging review**). | `tests/repo.test.mjs` pins the sha256 of `LICENSE`; `tests/wp-zip.test.mjs` asserts the engine notice is in the WordPress ZIP and the MIT notice in the HTML Edition ZIP |
 | Attribution | README opening lines and `docs/CHANGES-FROM-UPSTREAM.md` name the upstream project and author | read by humans only |
 
 Items for review:

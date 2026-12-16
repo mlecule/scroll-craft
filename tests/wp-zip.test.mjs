@@ -109,3 +109,19 @@ test("rc.2 release hygiene: no showcase asset, dev script, test, auth-cookie hel
   assert.match(helper, /'local'\s*!==\s*wp_get_environment_type\(\)/, "the auth-cookie helper only runs on a local environment");
   assert.match(helper, /defined\(\s*'ABSPATH'\s*\)/, "the helper cannot run when loaded directly");
 });
+
+// MIT requires the copyright and permission notice to travel with copies of the upstream code. The HTML Edition ZIP (and a
+// `claude plugin install`, which copies only plugins/nateherk-design) used to omit it although docs/LEGAL-REVIEW.md said it shipped.
+test("the HTML Edition ZIP and the plugin folder carry the upstream MIT notice, identical to the repository LICENSE", () => {
+  const norm = (b) => b.toString("utf8").replace(/\r\n/g, "\n");
+  const repoLicence = norm(fs.readFileSync(path.join(ROOT, "LICENSE")));
+  assert.equal(norm(fs.readFileSync(path.join(ROOT, "plugins", "nateherk-design", "LICENSE.txt"))), repoLicence, "plugin folder licence differs from the repository LICENSE");
+  const out = tmp("zip-html-licence-");
+  const r = spawnSync("node", [path.join(ROOT, "tools", "build-html-zip.mjs"), "--out", out], { encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  const entries = readZip(fs.readFileSync(path.join(out, fs.readdirSync(out)[0])));
+  const lic = entries.find((e) => e.name === "scroll-craft-html/LICENSE.txt");
+  assert.ok(lic, "scroll-craft-html/LICENSE.txt is missing from the HTML Edition ZIP");
+  assert.equal(norm(lic.data), repoLicence);
+  assert.match(norm(lic.data), /Copyright \(c\) 2026 Nate Herk/);
+});

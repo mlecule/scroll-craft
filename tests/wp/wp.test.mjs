@@ -300,12 +300,27 @@ test("Media Library: poster is rendered from a real attachment; video is fetched
   assert.ok(!reduced.requests.some((u) => /scrub-fixture.*\.mp4/.test(u)), "no clip under reduced motion");
 });
 
+// The login submit occasionally does nothing on a loaded CI runner (the page stays on wp-login.php with no error), and waiting for the
+// whole dashboard to load can exceed the default timeout. Same approach as tests/wp/editor-lifecycle.mjs: up to three genuine form
+// submits, waiting for the redirect to begin (not for the dashboard to finish), and the failure says what the login page showed.
+async function loginAsAdmin(p) {
+  const notes = [];
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    await p.goto(`${URL_BASE}/wp-login.php`, { waitUntil: "load" });
+    await p.fill("#user_login", "admin"); await p.fill("#user_pass", "password");
+    await p.click("#wp-submit");
+    try { await p.waitForURL(/\/wp-admin\//, { waitUntil: "commit", timeout: 40000 }); return; } catch (e) {
+      const shown = await p.evaluate(() => ({ url: location.href, error: (document.querySelector("#login_error") || {}).textContent || "", title: document.title })).catch(() => ({}));
+      notes.push(`attempt ${attempt}: ${JSON.stringify(shown)}`);
+    }
+  }
+  throw new Error("login did not redirect: " + notes.join(" | "));
+}
+
 test("Gutenberg: the block can be inserted and edited in the real editor, and the edit appears on the front end", { skip: SKIP }, async () => {
   wp(["theme", "activate", "twentytwentyfour"]);
   const h = await newPage({ viewport: { width: 1500, height: 1000 } });
-  await h.p.goto(`${URL_BASE}/wp-login.php`);
-  await h.p.fill("#user_login", "admin"); await h.p.fill("#user_pass", "password");
-  await Promise.all([h.p.waitForURL(/wp-admin/), h.p.click("#wp-submit")]);
+  await loginAsAdmin(h.p);
   await h.p.goto(`${URL_BASE}/wp-admin/post-new.php?post_type=page`);
   await h.p.waitForFunction(() => window.wp && wp.data && wp.data.select("core/block-editor") && wp.blocks.getBlockType("scroll-craft/section"), null, { timeout: 60000 });
   await h.p.evaluate(() => { try { wp.data.dispatch("core/preferences").set("core/edit-post", "welcomeGuide", false); wp.data.dispatch("core/preferences").set("core/edit-post", "fullscreenMode", false); } catch (e) {} });
